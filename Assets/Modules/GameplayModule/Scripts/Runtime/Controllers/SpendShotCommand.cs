@@ -1,0 +1,21 @@
+using FlowIoC.BaseModule.Controller;
+using FlowIoC.BaseModule.Injectable.Attributes;
+using Modules.GameplayModule.Models;
+using Modules.GameplayModule.Signals;
+
+namespace Modules.GameplayModule.Controllers
+{
+    /// <summary>A throw costs one ball, however many balls leave in it.</summary>
+    internal class SpendShotCommand : Command
+    {
+        [Inject]       private IRunModel       _runModel { get; set; }
+        [InjectSignal] private GameplaySignals _signals  { get; set; }
+
+        public override void Execute()
+        {
+            _runModel.SpendBall();
+            _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
+            _signals.Outgoing.ShotGranted.Dispatch(_runModel.BallsPerShot);
+        }
+    }
+}

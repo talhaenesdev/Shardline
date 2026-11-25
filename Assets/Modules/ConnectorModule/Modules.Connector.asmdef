@@ -1,0 +1,24 @@
+{
+    "name": "Modules.Connector",
+    "rootNamespace": "",
+    "references": [
+        "FlowIoC",
+        "Modules.Main.Signals",
+        "Modules.Main.Screen.Signals",
+        "Modules.Gameplay.Screen.Signals",
+        "Modules.Gameplay.Signals",
+        "Modules.Shooter.Signals",
+        "Modules.Loading.Signals",
+        "Modules.Loading.Shared",
+        "Modules.Loading.Screen.Signals"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,34 @@
+using FlowIoC.BaseModule.Signals;
+
+namespace Modules.GameplayModule.Signals
+{
+    public class GameplaySignals : ISignalHolder
+    {
+        public GameplaySignalsIncoming Incoming = new();
+        public GameplaySignalsOutgoing Outgoing = new();
+    }
+
+    public class GameplaySignalsIncoming
+    {
+        /// <summary>Begin a fresh run: full ball count, camera back at the start.</summary>
+        public Signal StartRun = new();
+
+        /// <summary>The player wants to throw. The run decides whether there is a ball to spend.</summary>
+        public Signal RequestShot = new();
+    }
+
+    public class GameplaySignalsOutgoing
+    {
+        /// <summary>A run has begun.</summary>
+        public Signal RunStarted = new();
+
+        /// <summary>A shot was allowed: this many balls leave in one throw.</summary>
+        public Signal<int> ShotGranted = new();
+
+        /// <summary>The number of balls the player has left.</summary>
+        public Signal<int> BallsChanged = new();
+
+        /// <summary>The run is over: the player ran out of balls.</summary>
+        public Signal RunEnded = new();
+    }
+}

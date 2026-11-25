@@ -1,0 +1,16 @@
+using FlowIoC.BaseModule.Signals;
+
+namespace Modules.GameplayModule.Signals
+{
+    /// <summary>
+    /// What the module says to its own commands and its view. None of these leave the module.
+    /// </summary>
+    internal class GameplayInternalSignals : ISignalHolder
+    {
+        /// <summary>One frame of a run.</summary>
+        public Signal Tick = new(hideCommandLog: true);
+
+        /// <summary>Place the run camera this far along the track.</summary>
+        public Signal<float> DrawCamera = new(hideCommandLog: true);
+    }
+}
