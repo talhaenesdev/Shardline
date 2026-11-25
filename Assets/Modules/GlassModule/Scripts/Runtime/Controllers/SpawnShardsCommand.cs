@@ -1,0 +1,33 @@
+using FlowIoC.BaseModule.Controller;
+using FlowIoC.BaseModule.Injectable.Attributes;
+using FlowIoC.ConsoleModule;
+using FlowIoC.PoolModule.Services;
+using Modules.GlassModule.Constants;
+using Modules.GlassModule.Data.ValueObjects;
+using Modules.GlassModule.Entities;
+using Modules.GlassModule.Models;
+
+namespace Modules.GlassModule.Controllers
+{
+    /// <summary>Puts the pre-fractured pane where the whole one stood and blows it apart from the hit.</summary>
+    internal class SpawnShardsCommand : Command
+    {
+        [Inject]      private IPoolService _poolService { get; set; }
+        [Inject]      private IGlassModel  _glassModel  { get; set; }
+        [SignalParam] private PaneHitVO    _hit         { get; set; }
+
+        public override void Execute()
+        {
+            GlassShards shards = _poolService.Get<GlassShards>(GlassConstants.ShardsPoolKey);
+            if (shards == null)
+            {
+                FlowLogger.LogError("SpawnShardsCommand - the pool handed out no shards. Is Pool_Glass registered on GlassSystemRoot?");
+                return;
+            }
+
+            PaneVO pane = _glassModel.GetPane(_hit.PaneId);
+            shards.transform.SetPositionAndRotation(pane.Position, pane.Rotation);
+            shards.Shatter(_hit.Point, _hit.Velocity);
+        }
+    }
+}

@@ -1,0 +1,261 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using Modules.GlassModule.Constants;
+using Modules.GlassModule.Entities;
+using UnityEditor;
+using UnityEngine;
+
+namespace Modules.GlassModule.Editor
+{
+    /// <summary>
+    /// Writes the glass material, the whole pane mesh and the pre-fractured pane. The pane is cut
+    /// with a 2D Voronoi diagram in its own plane and each cell is extruded to the pane's thickness,
+    /// so every shard is a convex prism its MeshCollider can take as it is.
+    /// </summary>
+    internal class GlassShardsBuilder
+    {
+        private const string ArtFolder      = "Assets/Modules/GlassModule/Art";
+        private const string MaterialPath   = ArtFolder + "/MT_Glass.mat";
+        private const string MeshesPath     = ArtFolder + "/SM_GlassShards.asset";
+        private const string ShardsPrefab   = "Assets/Modules/GlassModule/Prefabs/PB_GlassPane_Shattered.prefab";
+        private const string PanePrefab     = "Assets/Modules/GlassModule/Prefabs/PB_GlassPane.prefab";
+
+        private readonly int _cellCount;
+        private readonly int _seed;
+
+        public GlassShardsBuilder(int cellCount, int seed)
+        {
+            _cellCount = cellCount;
+            _seed = seed;
+        }
+
+        [MenuItem("Tools/FlowIoC-Modules/Glass/Build Glass Prefabs")]
+        private static void BuildFromMenu() => new GlassShardsBuilder(18, 7).Build();
+
+        public void Build()
+        {
+            if (!AssetDatabase.IsValidFolder(ArtFolder))
+                AssetDatabase.CreateFolder("Assets/Modules/GlassModule", "Art");
+
+            Material material = BuildMaterial();
+            Vector3 size = GlassConstants.PaneSize;
+
+            List<Mesh> meshes = new();
+            List<Vector3> centres = new();
+            foreach (List<Vector2> cell in CutCells(size))
+            {
+                Vector2 centre = Centroid(cell);
+                Mesh mesh = Extrude(cell, centre, size.z);
+                mesh.name = $"SM_GlassShard_{meshes.Count:00}";
+                meshes.Add(mesh);
+                centres.Add(centre);
+            }
+
+            Mesh whole = Extrude(Rectangle(size), Vector2.zero, size.z);
+            whole.name = "SM_GlassPane";
+
+            AssetDatabase.DeleteAsset(MeshesPath);
+            AssetDatabase.CreateAsset(whole, MeshesPath);
+            foreach (Mesh mesh in meshes)
+                AssetDatabase.AddObjectToAsset(mesh, MeshesPath);
+            AssetDatabase.SaveAssets();
+
+            SaveShardsPrefab(meshes, centres, material, size);
+            SavePanePrefab(whole, material);
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"GlassShardsBuilder - wrote {meshes.Count} shards to {ShardsPrefab} and the pane to {PanePrefab}.");
+        }
+
+        private static Material BuildMaterial()
+        {
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+            if (material != null)
+                return material;
+
+            material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_SrcBlend", (float) UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float) UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.SetFloat("_Cull", 0f);
+            material.SetFloat("_Smoothness", 0.95f);
+            material.SetFloat("_Metallic", 0f);
+            material.SetColor("_BaseColor", new Color(0.72f, 0.9f, 1f, 0.28f));
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.renderQueue = (int) UnityEngine.Rendering.RenderQueue.Transparent;
+
+            AssetDatabase.CreateAsset(material, MaterialPath);
+            return material;
+        }
+
+        private IEnumerable<List<Vector2>> CutCells(Vector3 size)
+        {
+            System.Random random = new(_seed);
+            Vector2 half = new(size.x * 0.5f, size.y * 0.5f);
+
+            Vector2[] seeds = new Vector2[_cellCount];
+            for (int i = 0; i < seeds.Length; i++)
+                seeds[i] = new Vector2(Lerp(random, -half.x, half.x), Lerp(random, -half.y, half.y));
+
+            for (int i = 0; i < seeds.Length; i++)
+            {
+                List<Vector2> cell = Rectangle(size);
+                for (int j = 0; j < seeds.Length && cell.Count >= 3; j++)
+                {
+                    if (i != j)
+                        cell = ClipCloserTo(cell, seeds[i], seeds[j]);
+                }
+
+                if (cell.Count >= 3)
+                    yield return cell;
+            }
+        }
+
+        private static float Lerp(System.Random random, float a, float b) => a + (float) random.NextDouble() * (b - a);
+
+        private static List<Vector2> Rectangle(Vector3 size)
+        {
+            float x = size.x * 0.5f, y = size.y * 0.5f;
+            return new List<Vector2> { new(-x, -y), new(x, -y), new(x, y), new(-x, y) };
+        }
+
+        /// <summary>Keeps the part of the polygon nearer <paramref name="own"/> than <paramref name="other"/>.</summary>
+        private static List<Vector2> ClipCloserTo(List<Vector2> polygon, Vector2 own, Vector2 other)
+        {
+            Vector2 normal = other - own;
+            float limit = Vector2.Dot(normal, (own + other) * 0.5f);
+            List<Vector2> result = new();
+
+            for (int i = 0; i < polygon.Count; i++)
+            {
+                Vector2 a = polygon[i];
+                Vector2 b = polygon[(i + 1) % polygon.Count];
+                float da = Vector2.Dot(normal, a) - limit;
+                float db = Vector2.Dot(normal, b) - limit;
+
+                if (da <= 0f)
+                    result.Add(a);
+                if ((da < 0f && db > 0f) || (da > 0f && db < 0f))
+                    result.Add(Vector2.Lerp(a, b, da / (da - db)));
+            }
+
+            return result;
+        }
+
+        private static Vector2 Centroid(List<Vector2> polygon)
+        {
+            Vector2 sum = Vector2.zero;
+            foreach (Vector2 point in polygon)
+                sum += point;
+            return sum / polygon.Count;
+        }
+
+        /// <summary>A prism of the polygon, centred on <paramref name="centre"/>, with flat-shaded faces.</summary>
+        private static Mesh Extrude(List<Vector2> polygon, Vector2 centre, float thickness)
+        {
+            float front = -thickness * 0.5f, back = thickness * 0.5f;
+            List<Vector3> vertices = new();
+            List<Vector3> normals = new();
+            List<int> triangles = new();
+
+            void Cap(float z, Vector3 normal, bool flip)
+            {
+                int start = vertices.Count;
+                foreach (Vector2 point in polygon)
+                {
+                    vertices.Add(new Vector3(point.x - centre.x, point.y - centre.y, z));
+                    normals.Add(normal);
+                }
+
+                for (int i = 1; i < polygon.Count - 1; i++)
+                {
+                    if (flip) triangles.AddRange(new[] { start, start + i + 1, start + i });
+                    else      triangles.AddRange(new[] { start, start + i, start + i + 1 });
+                }
+            }
+
+            Cap(front, Vector3.back, true);
+            Cap(back, Vector3.forward, false);
+
+            for (int i = 0; i < polygon.Count; i++)
+            {
+                Vector2 a = polygon[i] - centre;
+                Vector2 b = polygon[(i + 1) % polygon.Count] - centre;
+                Vector2 edge = b - a;
+                Vector3 normal = new Vector3(edge.y, -edge.x, 0f).normalized;
+
+                int start = vertices.Count;
+                vertices.Add(new Vector3(a.x, a.y, front));
+                vertices.Add(new Vector3(b.x, b.y, front));
+                vertices.Add(new Vector3(b.x, b.y, back));
+                vertices.Add(new Vector3(a.x, a.y, back));
+                for (int n = 0; n < 4; n++)
+                    normals.Add(normal);
+
+                triangles.AddRange(new[] { start, start + 2, start + 1, start, start + 3, start + 2 });
+            }
+
+            Mesh mesh = new();
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private static void SaveShardsPrefab(List<Mesh> meshes, List<Vector3> centres, Material material, Vector3 size)
+        {
+            GameObject root = new("PB_GlassPane_Shattered");
+            root.AddComponent<GlassShards>();
+            float paneArea = size.x * size.y;
+
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                GameObject piece = new(meshes[i].name);
+                piece.transform.SetParent(root.transform, false);
+                piece.transform.localPosition = centres[i];
+                piece.AddComponent<MeshFilter>().sharedMesh = meshes[i];
+                piece.AddComponent<MeshRenderer>().sharedMaterial = material;
+
+                MeshCollider collider = piece.AddComponent<MeshCollider>();
+                collider.sharedMesh = meshes[i];
+                collider.convex = true;
+
+                Rigidbody body = piece.AddComponent<Rigidbody>();
+                Vector3 extent = meshes[i].bounds.size;
+                body.mass = Mathf.Max(0.02f, extent.x * extent.y / paneArea);
+                body.interpolation = RigidbodyInterpolation.Interpolate;
+            }
+
+            PrefabUtility.SaveAsPrefabAsset(root, ShardsPrefab);
+            Object.DestroyImmediate(root);
+        }
+
+        private static void SavePanePrefab(Mesh whole, Material material)
+        {
+            GameObject pane = new("PB_GlassPane");
+            pane.AddComponent<MeshFilter>().sharedMesh = whole;
+            MeshRenderer renderer = pane.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+
+            BoxCollider collider = pane.AddComponent<BoxCollider>();
+            // Deep on purpose: a ball covers most of a metre each physics step, and a trigger as
+            // thin as the glass would let it pass between two steps without a hit.
+            collider.size = new Vector3(GlassConstants.PaneSize.x, GlassConstants.PaneSize.y, 1.2f);
+            collider.isTrigger = true;
+
+            Modules.GlassModule.ViewsMediators.GlassPaneView view = pane.AddComponent<Modules.GlassModule.ViewsMediators.GlassPaneView>();
+            SerializedObject serialized = new(view);
+            serialized.FindProperty("_renderer").objectReferenceValue = renderer;
+            serialized.FindProperty("_collider").objectReferenceValue = collider;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(pane, PanePrefab);
+            Object.DestroyImmediate(pane);
+        }
+    }
+}
+#endif
