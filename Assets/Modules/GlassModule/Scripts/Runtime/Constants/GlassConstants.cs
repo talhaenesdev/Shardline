@@ -4,7 +4,8 @@ namespace Modules.GlassModule.Constants
 {
     internal static class GlassConstants
     {
-        /// <summary>The pool key the shattered pane is registered under in Pool_Glass.</summary>
+        /// <summary>Pool keys in Pool_Glass.</summary>
+        public const string PanePoolKey   = "glass.pane";
         public const string ShardsPoolKey = "glass.pane_shards";
 
         /// <summary>What a pane reacts to. Balls carry this tag.</summary>
@@ -15,5 +16,20 @@ namespace Modules.GlassModule.Constants
         /// never scaled: a scaled parent skews the shards as they spin.
         /// </summary>
         public static readonly Vector3 PaneSize = new(1.6f, 2.2f, 0.06f);
+
+        /// <summary>Where panes may stand across the open track, around its centre line.</summary>
+        public const float SpreadHalfWidth = 7f;
+        public const float MinHeight       = 0.9f;
+        public const float MaxHeight       = 4.6f;
+
+        /// <summary>How many panes one track segment holds, the upper bound exclusive.</summary>
+        public const int MinPanesPerSegment = 2;
+        public const int MaxPanesPerSegment = 5;
+
+        /// <summary>No glass before this distance, so a run starts with a moment of open air.</summary>
+        public const float ClearStart = 18f;
+
+        /// <summary>Panes turn a little towards or away from the track, never more than this.</summary>
+        public const float MaxYaw = 25f;
     }
 }

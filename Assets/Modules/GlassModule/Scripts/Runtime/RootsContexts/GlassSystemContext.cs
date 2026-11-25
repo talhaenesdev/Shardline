@@ -3,7 +3,6 @@ using FlowIoC.BaseModule.Controller.Commands;
 using Modules.GlassModule.Controllers;
 using Modules.GlassModule.Models;
 using Modules.GlassModule.Signals;
-using Modules.GlassModule.ViewsMediators;
 
 namespace Modules.GlassModule.RootsContexts
 {
@@ -25,25 +24,19 @@ namespace Modules.GlassModule.RootsContexts
             InjectionBinder.Bind<IGlassModel, GlassModel>();
         }
 
-        public override void MediationBindings()
-        {
-            base.MediationBindings();
-            MediationBinder.Bind<GlassPaneView>().To<GlassPaneMediator>();
-        }
-
         public override void CommandBindings()
         {
             base.CommandBindings();
 
-            CommandBinder.Bind(_internalSignals.RegisterPane).ToSequence<RegisterPaneCommand>();
+            CommandBinder.Bind(_signals.Incoming.SpawnPanes).ToSequence<SpawnPanesCommand>();
+            CommandBinder.Bind(_signals.Incoming.ClearPanesBehind).ToSequence<ClearPanesBehindCommand>();
+            CommandBinder.Bind(_signals.Incoming.ClearAllPanes).ToSequence<ClearAllPanesCommand>();
 
             CommandBinder.Bind(_internalSignals.PaneHit)
                 .ToSequence<JudgePaneHitCommand>()
-                .ToSequence<BreakPaneCommand>()
                 .ToSequence<SpawnShardsCommand>()
+                .ToSequence<BreakPaneCommand>()
                 .ToSequence<SignalDispatchCommand>(_signals.Outgoing.PaneShattered);
-
-            CommandBinder.Bind(_signals.Incoming.RestorePanes).ToSequence<RestorePanesCommand>();
         }
     }
 }

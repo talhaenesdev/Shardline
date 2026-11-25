@@ -42,7 +42,8 @@ namespace Modules.GameplayModule.RootsContexts
 
             CommandBinder.Bind(_internalSignals.Tick)
                 .ToSequence<AdvanceRunCommand>()
-                .ToSequence<DrawRunCameraCommand>();
+                .ToSequence<DrawRunCameraCommand>()
+                .ToSequence<ReportDistanceCommand>();
 
             CommandBinder.Bind(_signals.Incoming.RequestShot)
                 .ToSequence<JudgeShotCommand>()

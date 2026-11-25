@@ -8,6 +8,8 @@
         "Modules.Gameplay.Screen.Signals",
         "Modules.Gameplay.Signals",
         "Modules.Shooter.Signals",
+        "Modules.Glass.Signals",
+        "Modules.Track.Signals",
         "Modules.Loading.Signals",
         "Modules.Loading.Shared",
         "Modules.Loading.Screen.Signals"

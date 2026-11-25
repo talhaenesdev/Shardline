@@ -247,11 +247,7 @@ namespace Modules.GlassModule.Editor
             collider.size = new Vector3(GlassConstants.PaneSize.x, GlassConstants.PaneSize.y, 1.2f);
             collider.isTrigger = true;
 
-            Modules.GlassModule.ViewsMediators.GlassPaneView view = pane.AddComponent<Modules.GlassModule.ViewsMediators.GlassPaneView>();
-            SerializedObject serialized = new(view);
-            serialized.FindProperty("_renderer").objectReferenceValue = renderer;
-            serialized.FindProperty("_collider").objectReferenceValue = collider;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            pane.AddComponent<GlassPane>();
 
             PrefabUtility.SaveAsPrefabAsset(pane, PanePrefab);
             Object.DestroyImmediate(pane);

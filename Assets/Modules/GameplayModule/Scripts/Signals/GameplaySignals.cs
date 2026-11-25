@@ -28,6 +28,9 @@ namespace Modules.GameplayModule.Signals
         /// <summary>The number of balls the player has left.</summary>
         public Signal<int> BallsChanged = new();
 
+        /// <summary>How far along the run the camera is. Sent every frame of a run.</summary>
+        public Signal<float> DistanceChanged = new(hideCommandLog: true);
+
         /// <summary>The run is over: the player ran out of balls.</summary>
         public Signal RunEnded = new();
     }

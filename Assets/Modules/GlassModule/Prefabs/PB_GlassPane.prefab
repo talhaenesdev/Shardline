@@ -12,8 +12,7 @@ GameObject:
   - component: {fileID: 1597974019257365951}
   - component: {fileID: 6343979565338514901}
   - component: {fileID: 8765082276272070626}
-  - component: {fileID: 1907932056087871743}
-  - component: {fileID: 5614047818057807662}
+  - component: {fileID: 3942182084849499820}
   m_Layer: 0
   m_Name: PB_GlassPane
   m_TagString: Untagged
@@ -114,7 +113,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.6, y: 2.2, z: 1.2}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &1907932056087871743
+--- !u!114 &3942182084849499820
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -123,21 +122,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 3828391581101263156}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 03cab3481c6e0644b9556052741d16c8, type: 3}
+  m_Script: {fileID: 11500000, guid: 78f7eba3b35b47f4dbaabd4a7f9418be, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: FlowIoC::FlowIoC.BaseModule.Injectable.Components.ViewInjector
-  viewDataList: []
---- !u!114 &5614047818057807662
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3828391581101263156}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 181318b7b2daf074b84c829fa1719275, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Modules.Glass::Modules.GlassModule.ViewsMediators.GlassPaneView
-  _renderer: {fileID: 6343979565338514901}
-  _collider: {fileID: 8765082276272070626}
+  m_EditorClassIdentifier: Modules.Glass::Modules.GlassModule.Entities.GlassPane

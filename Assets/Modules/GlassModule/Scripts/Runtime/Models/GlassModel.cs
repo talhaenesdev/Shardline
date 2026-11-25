@@ -6,6 +6,10 @@ namespace Modules.GlassModule.Models
     public class GlassModel : IGlassModel
     {
         private readonly Dictionary<int, PaneVO> _panes = new();
+        private readonly List<PaneVO> _removed = new();
+        private int _nextId = 1;
+
+        public int TakeId() => _nextId++;
 
         public void AddPane(PaneVO pane) => _panes[pane.Id] = pane;
 
@@ -17,10 +21,27 @@ namespace Modules.GlassModule.Models
                 pane.IsBroken = true;
         }
 
-        public void RestoreAll()
+        public List<PaneVO> RemoveBehind(float z)
         {
+            _removed.Clear();
             foreach (PaneVO pane in _panes.Values)
-                pane.IsBroken = false;
+            {
+                if (pane.Position.z < z)
+                    _removed.Add(pane);
+            }
+
+            foreach (PaneVO pane in _removed)
+                _panes.Remove(pane.Id);
+
+            return _removed;
+        }
+
+        public List<PaneVO> RemoveAll()
+        {
+            _removed.Clear();
+            _removed.AddRange(_panes.Values);
+            _panes.Clear();
+            return _removed;
         }
     }
 }

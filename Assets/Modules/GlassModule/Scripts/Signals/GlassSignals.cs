@@ -10,8 +10,14 @@ namespace Modules.GlassModule.Signals
 
     public class GlassSignalsIncoming
     {
-        /// <summary>Put every pane back whole, for a new run.</summary>
-        public Signal RestorePanes = new();
+        /// <summary>Put glass over this stretch of track: it starts at the first value and is the second long.</summary>
+        public Signal<float, float> SpawnPanes = new();
+
+        /// <summary>Everything before this distance is behind the camera: take its glass away.</summary>
+        public Signal<float> ClearPanesBehind = new();
+
+        /// <summary>Take every pane away, for a new run.</summary>
+        public Signal ClearAllPanes = new();
     }
 
     public class GlassSignalsOutgoing

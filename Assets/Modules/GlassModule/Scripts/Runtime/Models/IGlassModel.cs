@@ -1,15 +1,24 @@
+using System.Collections.Generic;
 using Modules.GlassModule.Data.ValueObjects;
 
 namespace Modules.GlassModule.Models
 {
     public interface IGlassModel
     {
+        /// <summary>A fresh id for the next pane.</summary>
+        int TakeId();
+
         void AddPane(PaneVO pane);
 
-        /// <summary>The pane with this id, or null when no pane registered under it.</summary>
+        /// <summary>The pane with this id, or null when no pane stands under it.</summary>
         PaneVO GetPane(int id);
 
         void BreakPane(int id);
-        void RestoreAll();
+
+        /// <summary>Forgets every pane standing before this distance and hands them back.</summary>
+        List<PaneVO> RemoveBehind(float z);
+
+        /// <summary>Forgets every pane and hands them back.</summary>
+        List<PaneVO> RemoveAll();
     }
 }
