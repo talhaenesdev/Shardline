@@ -15,6 +15,7 @@ namespace Modules.GameplayModule.Controllers
         {
             _runModel.Begin(RunConstants.StartBalls, RunConstants.BallsPerShot, RunConstants.StartSpeed);
             _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
+            _signals.Outgoing.DistanceChanged.Dispatch(0f);
         }
     }
 }

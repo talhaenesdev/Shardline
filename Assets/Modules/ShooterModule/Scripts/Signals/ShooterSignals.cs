@@ -12,6 +12,9 @@ namespace Modules.ShooterModule.Signals
     {
         /// <summary>The run allowed the shot the player asked for: launch this many balls at the stored aim.</summary>
         public Signal<int> Fire = new();
+
+        /// <summary>The run ended: remove every ball that still belongs to it.</summary>
+        public Signal ClearBalls = new();
     }
 
     public class ShooterSignalsOutgoing

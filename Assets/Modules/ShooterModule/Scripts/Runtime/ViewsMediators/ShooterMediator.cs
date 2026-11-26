@@ -14,12 +14,14 @@ namespace Modules.ShooterModule.ViewsMediators
         {
             _view.Tapped += OnTapped;
             _internalSignals.LaunchBalls.AddListener(_view.LaunchBalls);
+            _internalSignals.ClearBalls.AddListener(_view.ClearBalls);
         }
 
         public void OnRemove()
         {
             _view.Tapped -= OnTapped;
             _internalSignals.LaunchBalls.RemoveListener(_view.LaunchBalls);
+            _internalSignals.ClearBalls.RemoveListener(_view.ClearBalls);
         }
 
         private void OnTapped(Vector2 screenPoint) => _internalSignals.Tapped.Dispatch(screenPoint);

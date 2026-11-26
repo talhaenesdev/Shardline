@@ -11,9 +11,9 @@ namespace Modules.GameplayModule.Constants
         public const int BallsPerPane = 1;
 
         /// <summary>How long a run with no balls left waits for balls still in the air to hit something.</summary>
-        public const float LastBallGrace = 1.5f;
+        public const float LastBallGrace = 1.1f;
 
         /// <summary>How long after a run ends the next one starts.</summary>
-        public const float RestartDelay = 2f;
+        public const float RestartDelay = 1f;
     }
 }

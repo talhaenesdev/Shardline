@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using FlowIoC.BaseModule.Injectable.Components;
 using FlowIoC.BaseModule.ViewsMediators.View;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace Modules.ShooterModule.ViewsMediators
         [SerializeField] private float     _ballLifetime  = 4f;
 
         private Material _trailMaterial;
+        private readonly List<Rigidbody> _activeBalls = new();
 
         public bool IsRegistered { get; set; }
 
@@ -48,10 +50,25 @@ namespace Modules.ShooterModule.ViewsMediators
                     : Quaternion.AngleAxis(360f * i / count, ray.direction) * cam.transform.up * _spreadRadius;
 
                 Rigidbody ball = Instantiate(_ballPrefab, origin + offset, Quaternion.identity);
+                ball.useGravity = false;
+                ball.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
                 ball.linearVelocity = ray.direction * _launchSpeed;
+                _activeBalls.Add(ball);
                 AddTrail(ball.gameObject);
                 Destroy(ball.gameObject, _ballLifetime);
             }
+        }
+
+        public void ClearBalls()
+        {
+            for (int i = _activeBalls.Count - 1; i >= 0; i--)
+            {
+                Rigidbody ball = _activeBalls[i];
+                if (ball != null)
+                    Destroy(ball.gameObject);
+            }
+
+            _activeBalls.Clear();
         }
 
         private void AddTrail(GameObject ball)

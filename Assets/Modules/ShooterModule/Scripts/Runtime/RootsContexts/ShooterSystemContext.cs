@@ -40,6 +40,8 @@ namespace Modules.ShooterModule.RootsContexts
                 .ToSequence<SignalDispatchCommand>(_signals.Outgoing.ShotRequested);
 
             CommandBinder.Bind(_signals.Incoming.Fire).ToSequence<LaunchBallsCommand>();
+            CommandBinder.Bind(_signals.Incoming.ClearBalls)
+                .ToSequence<SignalDispatchCommand>(_internalSignals.ClearBalls);
         }
     }
 }

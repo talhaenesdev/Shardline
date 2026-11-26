@@ -21,8 +21,11 @@ namespace Modules.ConnectorModule.RootsContexts
             OutgoingSignals();
         }
 
-        private void IncomingSignals() =>
+        private void IncomingSignals()
+        {
             _gameplaySignals.Outgoing.ShotGranted.Connect(_shooterSignals.Incoming.Fire);
+            _gameplaySignals.Outgoing.RunEnded.Connect(_shooterSignals.Incoming.ClearBalls);
+        }
 
         private void OutgoingSignals() =>
             _shooterSignals.Outgoing.ShotRequested.Connect(_gameplaySignals.Incoming.RequestShot);
@@ -34,7 +37,11 @@ namespace Modules.ConnectorModule.RootsContexts
             base.DestroyContext();
         }
 
-        private void UnbindIncomingSignals() => _gameplaySignals.Outgoing.ShotGranted.Disconnect();
+        private void UnbindIncomingSignals()
+        {
+            _gameplaySignals.Outgoing.ShotGranted.Disconnect();
+            _gameplaySignals.Outgoing.RunEnded.Disconnect();
+        }
 
         private void UnbindOutgoingSignals() => _shooterSignals.Outgoing.ShotRequested.Disconnect();
     }

@@ -13,5 +13,8 @@ namespace Modules.ShooterModule.Signals
 
         /// <summary>The view should launch this many balls towards this screen point.</summary>
         public Signal<Vector2, int> LaunchBalls = new();
+
+        /// <summary>The view should remove every active ball.</summary>
+        public Signal ClearBalls = new();
     }
 }
