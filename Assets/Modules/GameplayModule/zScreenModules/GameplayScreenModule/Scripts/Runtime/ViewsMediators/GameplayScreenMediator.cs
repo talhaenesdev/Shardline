@@ -14,16 +14,20 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         {
             _view.ShowCompleted += OnScreenShown;
             _view.HideCompleted += OnScreenHidden;
+            _view.ToggleAudio += OnToggleAudio;
         }
 
         public void OnRemove()
         {
             _view.ShowCompleted -= OnScreenShown;
             _view.HideCompleted -= OnScreenHidden;
+            _view.ToggleAudio -= OnToggleAudio;
             _signals.Incoming.ShowBalls.RemoveListener(_view.ShowBalls);
             _signals.Incoming.ShowDistance.RemoveListener(_view.ShowDistance);
             _signals.Incoming.ShowCombo.RemoveListener(_view.ShowCombo);
         }
+
+        private void OnToggleAudio() => _signals.Outgoing.ToggleAudio.Dispatch();
 
         private void OnScreenShown(IScreenBody screen)
         {

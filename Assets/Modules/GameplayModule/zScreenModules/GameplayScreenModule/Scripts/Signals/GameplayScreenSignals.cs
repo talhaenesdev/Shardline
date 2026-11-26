@@ -21,5 +21,6 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
 
     public class GameplayScreenSignalsOutgoing
     {
+        public Signal ToggleAudio = new();
     }
 }

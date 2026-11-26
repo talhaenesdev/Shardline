@@ -24,12 +24,14 @@ namespace Modules.GameplayModule.RootsContexts
         {
             base.InjectionBindings();
             InjectionBinder.Bind<IRunModel, RunModel>();
+            InjectionBinder.Bind<IAudioFeedbackModel, AudioFeedbackModel>();
         }
 
         public override void MediationBindings()
         {
             base.MediationBindings();
             MediationBinder.Bind<RunCameraView>().To<RunCameraMediator>();
+            MediationBinder.Bind<AudioFeedbackView>().To<AudioFeedbackMediator>();
         }
 
         public override void CommandBindings()
@@ -64,6 +66,9 @@ namespace Modules.GameplayModule.RootsContexts
             CommandBinder.Bind(_signals.Incoming.AwardPaneBalls)
                 .ToSequence<AwardPaneBallsCommand>()
                 .ToSequence<PlayHitPauseCommand>();
+
+            CommandBinder.Bind(_signals.Incoming.ToggleAudio)
+                .ToSequence<ToggleAudioCommand>();
         }
     }
 }

@@ -21,10 +21,12 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
                     new Vector2(0f, -70f), new Vector2(460f, 90f), 46, new Color(0.73f, 0.94f, 1f));
                 var combo = CreateLabel(root.transform, "ComboLabel", new Vector2(0.5f, 0.72f),
                     Vector2.zero, new Vector2(680f, 110f), 58, new Color(0.25f, 0.95f, 1f));
+                var audioButton = CreateAudioButton(root.transform);
 
                 var serializedView = new SerializedObject(view);
                 serializedView.FindProperty("_distanceLabel").objectReferenceValue = distance;
                 serializedView.FindProperty("_comboLabel").objectReferenceValue = combo;
+                serializedView.FindProperty("_audioButton").objectReferenceValue = audioButton;
                 serializedView.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             }
@@ -35,6 +37,32 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
 
             AssetDatabase.SaveAssets();
             Debug.Log("Shardline gameplay HUD polish applied.");
+        }
+
+        private static Button CreateAudioButton(Transform parent)
+        {
+            var existing = parent.Find("AudioButton");
+            var go = existing != null ? existing.gameObject : new GameObject("AudioButton", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-34f, -34f);
+            rect.sizeDelta = new Vector2(190f, 68f);
+
+            var image = go.GetComponent<Image>() ?? go.AddComponent<Image>();
+            image.color = new Color(0.02f, 0.1f, 0.17f, 0.72f);
+            var button = go.GetComponent<Button>() ?? go.AddComponent<Button>();
+            button.targetGraphic = image;
+
+            var label = CreateLabel(go.transform, "Label", new Vector2(0.5f, 0.5f), Vector2.zero,
+                Vector2.zero, 26, new Color(0.65f, 0.94f, 1f));
+            var labelRect = label.rectTransform;
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.sizeDelta = Vector2.zero;
+            label.text = "SOUND";
+            return button;
         }
 
         private static Text CreateLabel(Transform parent, string name, Vector2 anchor, Vector2 position,

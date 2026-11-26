@@ -12,8 +12,14 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Text _ballsLabel;
         [SerializeField] private Text _distanceLabel;
         [SerializeField] private Text _comboLabel;
+        [SerializeField] private Button _audioButton;
 
         private float _comboPulse;
+        public System.Action ToggleAudio;
+
+        private void OnEnable() => _audioButton.onClick.AddListener(AudioClicked);
+        private void OnDisable() => _audioButton.onClick.RemoveListener(AudioClicked);
+        private void AudioClicked() => ToggleAudio?.Invoke();
 
         public override void BeforeScreenActivation()
         {

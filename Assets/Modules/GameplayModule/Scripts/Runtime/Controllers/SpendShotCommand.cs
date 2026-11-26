@@ -10,12 +10,14 @@ namespace Modules.GameplayModule.Controllers
     {
         [Inject]       private IRunModel       _runModel { get; set; }
         [InjectSignal] private GameplaySignals _signals  { get; set; }
+        [InjectSignal] private GameplayInternalSignals _internalSignals { get; set; }
 
         public override void Execute()
         {
             _runModel.SpendBall();
             _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
             _signals.Outgoing.ShotGranted.Dispatch(_runModel.BallsPerShot);
+            _internalSignals.ShotAudio.Dispatch();
         }
     }
 }

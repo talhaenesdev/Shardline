@@ -15,5 +15,9 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>Give the camera a short impact response after a valid pane hit.</summary>
         public Signal ImpactFeedback = new();
+
+        public Signal ShotAudio = new();
+        public Signal GlassAudio = new();
+        public Signal<bool> ApplyAudioMute = new();
     }
 }

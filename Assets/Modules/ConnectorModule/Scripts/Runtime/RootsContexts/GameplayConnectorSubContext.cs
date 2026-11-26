@@ -26,6 +26,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplaySignals.Outgoing.BallsChanged.Connect(_gameplayScreenSignals.Incoming.ShowBalls);
             _gameplaySignals.Outgoing.DistanceChanged.Connect(_gameplayScreenSignals.Incoming.ShowDistance);
             _gameplaySignals.Outgoing.ComboChanged.Connect(_gameplayScreenSignals.Incoming.ShowCombo);
+            _gameplayScreenSignals.Outgoing.ToggleAudio.Connect(_gameplaySignals.Incoming.ToggleAudio);
         }
 
         public override void DestroyContext()
@@ -40,6 +41,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplaySignals.Outgoing.BallsChanged.Disconnect();
             _gameplaySignals.Outgoing.DistanceChanged.Disconnect();
             _gameplaySignals.Outgoing.ComboChanged.Disconnect();
+            _gameplayScreenSignals.Outgoing.ToggleAudio.Disconnect();
         }
     }
 }
