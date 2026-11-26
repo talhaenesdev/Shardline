@@ -2,7 +2,9 @@
   "name": "Modules.Track",
   "references": [
     "FlowIoC",
-    "Modules.Track.Signals"
+    "Modules.Track.Signals",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
