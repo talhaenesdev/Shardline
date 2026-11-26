@@ -17,6 +17,7 @@ namespace Modules.GameplayModule.Models
         void Begin(int balls, int ballsPerShot, float speed);
         void End();
         void SpendBall();
+        void AddBalls(int count);
         void Advance(float deltaTime);
     }
 }

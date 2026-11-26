@@ -9,7 +9,8 @@ namespace Modules.GameplayModule.GameplayScreenModule.Controllers
 {
     internal class OpenGameplayScreenCommand : Command
     {
-        [Inject] private IScreenService _screenService { get; set; }
+        [Inject]      private IScreenService _screenService { get; set; }
+        [SignalParam] private int            _balls         { get; set; }
 
         /// <summary>
         /// Three ways out, and every one of them resolves the retain: the screen opened, the screen
@@ -21,6 +22,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.Controllers
             Retain();
 
             FlowLogger.Log("Execute - OpenGameplayScreenCommand");
+            int balls = _balls;
 
             try
             {
@@ -33,6 +35,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.Controllers
                     return;
                 }
 
+                screen.ShowBalls(balls);
                 Release();
             }
             catch (Exception exception)

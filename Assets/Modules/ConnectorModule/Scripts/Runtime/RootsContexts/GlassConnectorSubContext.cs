@@ -1,5 +1,6 @@
 using FlowIoC.BaseModule.Connectors;
 using FlowIoC.BaseModule.Contexts;
+using Modules.GameplayModule.Signals;
 using Modules.GlassModule.Signals;
 using Modules.TrackModule.Signals;
 
@@ -7,8 +8,9 @@ namespace Modules.ConnectorModule.RootsContexts
 {
     public class GlassConnectorSubContext : Context
     {
-        private GlassSignals _glassSignals;
-        private TrackSignals _trackSignals;
+        private GlassSignals    _glassSignals;
+        private TrackSignals    _trackSignals;
+        private GameplaySignals _gameplaySignals;
 
         public override void Setup()
         {
@@ -16,9 +18,14 @@ namespace Modules.ConnectorModule.RootsContexts
 
             _glassSignals = InjectionBinderCrossContext.GetInstance<GlassSignals>();
             _trackSignals = InjectionBinderCrossContext.GetInstance<TrackSignals>();
+            _gameplaySignals = InjectionBinderCrossContext.GetInstance<GameplaySignals>();
 
             IncomingSignals();
+            OutgoingSignals();
         }
+
+        private void OutgoingSignals() =>
+            _glassSignals.Outgoing.PaneShattered.Connect(_gameplaySignals.Incoming.AwardPaneBalls);
 
         private void IncomingSignals()
         {
@@ -30,8 +37,11 @@ namespace Modules.ConnectorModule.RootsContexts
         public override void DestroyContext()
         {
             UnbindIncomingSignals();
+            UnbindOutgoingSignals();
             base.DestroyContext();
         }
+
+        private void UnbindOutgoingSignals() => _glassSignals.Outgoing.PaneShattered.Disconnect();
 
         private void UnbindIncomingSignals()
         {

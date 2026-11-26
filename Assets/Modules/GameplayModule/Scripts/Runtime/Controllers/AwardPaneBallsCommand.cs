@@ -1,0 +1,24 @@
+using FlowIoC.BaseModule.Controller;
+using FlowIoC.BaseModule.Injectable.Attributes;
+using Modules.GameplayModule.Constants;
+using Modules.GameplayModule.Models;
+using Modules.GameplayModule.Signals;
+
+namespace Modules.GameplayModule.Controllers
+{
+    /// <summary>A pane broken during a run pays out; one broken after the run ended pays nothing.</summary>
+    internal class AwardPaneBallsCommand : Command
+    {
+        [Inject]       private IRunModel       _runModel { get; set; }
+        [InjectSignal] private GameplaySignals _signals  { get; set; }
+
+        public override void Execute()
+        {
+            if (!_runModel.IsRunning)
+                return;
+
+            _runModel.AddBalls(RunConstants.BallsPerPane);
+            _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
+        }
+    }
+}

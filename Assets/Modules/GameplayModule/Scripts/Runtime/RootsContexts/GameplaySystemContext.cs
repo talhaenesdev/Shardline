@@ -1,5 +1,6 @@
 using FlowIoC.BaseModule.Contexts;
 using FlowIoC.BaseModule.Controller.Commands;
+using Modules.GameplayModule.Constants;
 using Modules.GameplayModule.Controllers;
 using Modules.GameplayModule.Models;
 using Modules.GameplayModule.Signals;
@@ -38,19 +39,29 @@ namespace Modules.GameplayModule.RootsContexts
             CommandBinder.Bind(_signals.Incoming.StartRun)
                 .ToSequence<BeginRunCommand>()
                 .ToSequence<StartFrameTickCommand>()
-                .ToSequence<SignalDispatchCommand>(_signals.Outgoing.RunStarted);
+                .ToSequence<AnnounceRunStartedCommand>();
 
             CommandBinder.Bind(_internalSignals.Tick)
                 .ToSequence<AdvanceRunCommand>()
                 .ToSequence<DrawRunCameraCommand>()
                 .ToSequence<ReportDistanceCommand>();
 
+            // The last ball may still be flying towards a pane that pays it back, so an empty run
+            // waits a moment and looks again before it ends. Until a game over screen exists, the
+            // next run starts on its own - without RunStarted, whose screen is still open.
             CommandBinder.Bind(_signals.Incoming.RequestShot)
                 .ToSequence<JudgeShotCommand>()
                 .ToSequence<SpendShotCommand>()
                 .ToSequence<JudgeOutOfBallsCommand>()
+                .ToSequence<WaitSecondsCommand>(RunConstants.LastBallGrace)
+                .ToSequence<JudgeOutOfBallsCommand>()
                 .ToSequence<EndRunCommand>()
-                .ToSequence<SignalDispatchCommand>(_signals.Outgoing.RunEnded);
+                .ToSequence<SignalDispatchCommand>(_signals.Outgoing.RunEnded)
+                .ToSequence<WaitSecondsCommand>(RunConstants.RestartDelay)
+                .ToSequence<BeginRunCommand>()
+                .ToSequence<StartFrameTickCommand>();
+
+            CommandBinder.Bind(_signals.Incoming.AwardPaneBalls).ToSequence<AwardPaneBallsCommand>();
         }
     }
 }

@@ -10,7 +10,11 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
 
     public class GameplayScreenSignalsIncoming
     {
-        public Signal OpenGameplayScreen = new();
+        /// <summary>Open the run screen, showing this many balls from its first frame.</summary>
+        public Signal<int> OpenGameplayScreen = new();
+
+        /// <summary>The ball count changed while the screen is up.</summary>
+        public Signal<int> ShowBalls = new();
     }
 
     public class GameplayScreenSignalsOutgoing

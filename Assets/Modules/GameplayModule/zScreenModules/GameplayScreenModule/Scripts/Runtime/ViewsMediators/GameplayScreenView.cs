@@ -1,32 +1,20 @@
 using FlowIoC.BaseModule.Injectable.Components;
-using Modules.GameplayModule.GameplayScreenModule.ViewsMediators;
 using FlowIoC.ScreenModule.ViewsMediators.Screen;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
 {
+    /// <summary>The run's HUD: how many balls the player has left.</summary>
     [RequireComponent(typeof(ViewInjector))]
     public class GameplayScreenView : ScreenView
     {
+        [SerializeField] private Text _ballsLabel;
 
-        /// <summary>
-        /// This method runs if screenData.HasShowAnimation bool is true.
-        /// If you don't use custom animations delete this method.
-        /// </summary>
-        protected override void PlayShowAnimation()
-        {
-            // Do some animation
-            ShowCompleted?.Invoke(this);
-        }
+        public void ShowBalls(int balls) => _ballsLabel.text = balls.ToString();
 
-        /// <summary>
-        /// This method runs if screenData.HasHideAnimation bool is true.
-        /// If you don't use custom animations delete this method.
-        /// </summary>
-        protected override void PlayHideAnimation()
-        {
-            // Do some animation
-            HideCompleted?.Invoke(this);
-        }
+        protected override void PlayShowAnimation() => ShowCompleted?.Invoke(this);
+
+        protected override void PlayHideAnimation() => HideCompleted?.Invoke(this);
     }
 }

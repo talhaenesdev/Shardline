@@ -6,5 +6,14 @@ namespace Modules.GameplayModule.Constants
         public const int   StartBalls    = 25;
         public const int   BallsPerShot  = 1;
         public const float StartSpeed    = 8f;
+
+        /// <summary>Balls a shattered pane gives back: a hit pays for its throw, a miss costs one.</summary>
+        public const int BallsPerPane = 1;
+
+        /// <summary>How long a run with no balls left waits for balls still in the air to hit something.</summary>
+        public const float LastBallGrace = 1.5f;
+
+        /// <summary>How long after a run ends the next one starts.</summary>
+        public const float RestartDelay = 2f;
     }
 }

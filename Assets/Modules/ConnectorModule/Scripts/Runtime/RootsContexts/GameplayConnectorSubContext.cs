@@ -20,8 +20,11 @@ namespace Modules.ConnectorModule.RootsContexts
             OutgoingSignals();
         }
 
-        private void OutgoingSignals() =>
+        private void OutgoingSignals()
+        {
             _gameplaySignals.Outgoing.RunStarted.Connect(_gameplayScreenSignals.Incoming.OpenGameplayScreen);
+            _gameplaySignals.Outgoing.BallsChanged.Connect(_gameplayScreenSignals.Incoming.ShowBalls);
+        }
 
         public override void DestroyContext()
         {
@@ -29,6 +32,10 @@ namespace Modules.ConnectorModule.RootsContexts
             base.DestroyContext();
         }
 
-        private void UnbindOutgoingSignals() => _gameplaySignals.Outgoing.RunStarted.Disconnect();
+        private void UnbindOutgoingSignals()
+        {
+            _gameplaySignals.Outgoing.RunStarted.Disconnect();
+            _gameplaySignals.Outgoing.BallsChanged.Disconnect();
+        }
     }
 }

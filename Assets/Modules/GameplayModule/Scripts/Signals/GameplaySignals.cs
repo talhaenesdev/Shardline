@@ -15,12 +15,15 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>The player wants to throw. The run decides whether there is a ball to spend.</summary>
         public Signal RequestShot = new();
+
+        /// <summary>A pane broke: the run pays balls for it.</summary>
+        public Signal AwardPaneBalls = new();
     }
 
     public class GameplaySignalsOutgoing
     {
-        /// <summary>A run has begun.</summary>
-        public Signal RunStarted = new();
+        /// <summary>A run has begun with this many balls.</summary>
+        public Signal<int> RunStarted = new();
 
         /// <summary>A shot was allowed: this many balls leave in one throw.</summary>
         public Signal<int> ShotGranted = new();

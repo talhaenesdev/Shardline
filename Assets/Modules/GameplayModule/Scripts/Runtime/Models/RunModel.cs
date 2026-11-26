@@ -28,6 +28,12 @@ namespace Modules.GameplayModule.Models
                 Balls--;
         }
 
+        public void AddBalls(int count)
+        {
+            if (count > 0)
+                Balls += count;
+        }
+
         public void Advance(float deltaTime) => Distance += Speed * deltaTime;
     }
 }
