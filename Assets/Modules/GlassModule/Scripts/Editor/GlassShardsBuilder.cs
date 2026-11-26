@@ -32,6 +32,8 @@ namespace Modules.GlassModule.Editor
         [MenuItem("Tools/FlowIoC-Modules/Glass/Build Glass Prefabs")]
         private static void BuildFromMenu() => new GlassShardsBuilder(18, 7).Build();
 
+        public static void BuildPolished() => new GlassShardsBuilder(24, 7).Build();
+
         public void Build()
         {
             if (!AssetDatabase.IsValidFolder(ArtFolder))
@@ -119,7 +121,12 @@ namespace Modules.GlassModule.Editor
         private static List<Vector2> Rectangle(Vector3 size)
         {
             float x = size.x * 0.5f, y = size.y * 0.5f;
-            return new List<Vector2> { new(-x, -y), new(x, -y), new(x, y), new(-x, y) };
+            float bevel = Mathf.Min(x, y) * 0.18f;
+            return new List<Vector2>
+            {
+                new(-x + bevel, -y), new(x - bevel, -y), new(x, -y + bevel), new(x, y - bevel),
+                new(x - bevel, y), new(-x + bevel, y), new(-x, y - bevel), new(-x, -y + bevel),
+            };
         }
 
         /// <summary>Keeps the part of the polygon nearer <paramref name="own"/> than <paramref name="other"/>.</summary>

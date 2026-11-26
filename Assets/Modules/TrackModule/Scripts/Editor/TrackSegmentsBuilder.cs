@@ -37,6 +37,8 @@ namespace Modules.TrackModule.Editor
         [MenuItem("Tools/FlowIoC-Modules/Track/Build Track Segments")]
         private static void BuildFromMenu() => new TrackSegmentsBuilder(11).Build();
 
+        public static void BuildPolished() => new TrackSegmentsBuilder(11).Build();
+
         public void Build()
         {
             EnsureFolder(ArtFolder, "Art");
@@ -107,7 +109,7 @@ namespace Modules.TrackModule.Editor
 
         private static void BuildWalkway(Kit kit, GameObject root, float length)
         {
-            int tiles = 4;
+            int tiles = 8;
             float tile = length / tiles;
             for (int i = 0; i < tiles; i++)
             {
@@ -132,6 +134,12 @@ namespace Modules.TrackModule.Editor
                 kit.Box(Role.Accent, new Vector3(x, -0.05f, length * 0.5f), new Vector3(0.6f, 0.9f, length));
                 kit.Box(Role.Glow, new Vector3(x - side * 0.32f, 0.22f, length * 0.5f), new Vector3(0.08f, 0.08f, length));
                 kit.Box(Role.Ground, new Vector3(x + side * 0.15f, 0.45f, length * 0.5f), new Vector3(0.9f, 0.18f, length));
+                for (int post = 0; post <= 8; post++)
+                {
+                    float postZ = length * post / 8f;
+                    kit.Box(Role.Accent, new Vector3(x, 0.9f, postZ), new Vector3(0.34f, 1.1f, 0.34f));
+                    kit.Box(Role.Glow, new Vector3(x - side * 0.19f, 0.95f, postZ), new Vector3(0.06f, 0.72f, 0.08f));
+                }
             }
 
             // The underside narrows in steps, with fins under each tile.
@@ -191,6 +199,9 @@ namespace Modules.TrackModule.Editor
                 y += h;
                 kit.Box(Role.Glow, new Vector3(basePosition.x, y + 0.08f, basePosition.z), new Vector3(w * 0.92f, 0.16f, w * 0.92f));
                 kit.Box(Role.Ground, new Vector3(basePosition.x, y + 0.3f, basePosition.z), new Vector3(w * 0.88f, 0.3f, w * 0.88f));
+                for (int cornerX = -1; cornerX <= 1; cornerX += 2)
+                for (int cornerZ = -1; cornerZ <= 1; cornerZ += 2)
+                    kit.Box(Role.Accent, new Vector3(basePosition.x + cornerX * w * 0.42f, y - h * 0.3f, basePosition.z + cornerZ * w * 0.42f), new Vector3(0.28f * k, h * 0.42f, 0.28f * k));
                 y += 0.4f;
             }
 
@@ -274,6 +285,7 @@ namespace Modules.TrackModule.Editor
             kit.Box(Role.Ground, centre, new Vector3(w, 1f * k, w));
             kit.Box(Role.Glow, centre + new Vector3(0f, 0.52f * k, 0f), new Vector3(w * 0.98f, 0.06f, w * 0.98f));
             kit.Box(Role.Accent, centre + new Vector3(0f, 0.55f * k, 0f), new Vector3(w * 0.6f, 0.1f, w * 0.6f));
+            kit.Box(Role.Glow, centre - new Vector3(0f, 0.65f * k, 0f), new Vector3(w * 0.36f, 0.9f * k, w * 0.36f));
             for (int s = 1; s <= 3; s++)
                 kit.Box(Role.Ground, centre - new Vector3(0f, (0.5f + s * 0.9f) * k, 0f), new Vector3(w * (1f - s * 0.24f), 0.9f * k, w * (1f - s * 0.24f)));
         }
@@ -304,6 +316,8 @@ namespace Modules.TrackModule.Editor
                 Vector3 point = new(Mathf.Cos(angle) * radius, 12f + Mathf.Sin(angle) * radius * 0.45f, z);
                 Quaternion tilt = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg - 90f);
                 kit.Box(Role.Accent, point, new Vector3(3.2f, 1.2f, 2.2f), tilt);
+                if (b % 2 == 0)
+                    kit.Box(Role.Glow, point + new Vector3(0f, 0f, -1.13f), new Vector3(1.6f, 0.14f, 0.08f), tilt);
             }
 
             kit.Box(Role.Glow, new Vector3(0f, 11.6f, z), new Vector3(18f, 0.1f, 0.3f));
