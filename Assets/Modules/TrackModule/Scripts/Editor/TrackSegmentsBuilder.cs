@@ -6,13 +6,15 @@ using Modules.TrackModule.Data.ValueObjects;
 using Modules.TrackModule.Entities;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Modules.TrackModule.Editor
 {
     /// <summary>
-    /// Writes the open-air track: three segment variants, their three role materials and the theme
-    /// list. A segment is a floating walkway with glowing edges and monoliths scattered far out on
-    /// both sides; nothing walls the track in, the fog does the closing.
+    /// Writes the open-air track after the Art Brief 2 references: a railed walkway with a centre
+    /// stripe, stepped towers, arch bridges, ribbed monoliths, floating platforms, spiral columns and
+    /// a sea of clouds. Every piece is a box or a flattened sphere, merged into one mesh per colour
+    /// role, so a segment is four draw calls however much is in it.
     /// </summary>
     internal class TrackSegmentsBuilder
     {
@@ -23,6 +25,10 @@ namespace Modules.TrackModule.Editor
         private const string ThemesPath   = DataFolder + "/CD_TrackThemes.asset";
 
         private const float WalkwayHalfWidth = 8.5f;
+        private const float StructureBase    = -22f;
+
+        /// <summary>Landmark kinds that stand up rather than run along the track: tower, monolith, spiral.</summary>
+        private static readonly int[] NarrowKinds = { 0, 2, 3 };
 
         private readonly int _seed;
 
@@ -37,121 +43,335 @@ namespace Modules.TrackModule.Editor
             EnsureFolder(PrefabFolder, "Prefabs");
             EnsureFolder(DataFolder, "Scriptables");
 
-            Material ground = LitMaterial("MT_Track_Ground", 0.3f, false);
-            Material accent = LitMaterial("MT_Track_Accent", 0.45f, false);
-            Material glow = LitMaterial("MT_Track_Glow", 0.7f, true);
+            Material[] materials =
+            {
+                LitMaterial("MT_Track_Ground", 0.3f, false),
+                LitMaterial("MT_Track_Accent", 0.45f, false),
+                LitMaterial("MT_Track_Glow", 0.7f, true),
+                LitMaterial("MT_Track_Cloud", 0f, true),
+            };
+
+            GameObject cubeSource = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Mesh cube = cubeSource.GetComponent<MeshFilter>().sharedMesh;
+            // Unity's sphere is 515 vertices; a cloud puff needs a tenth of that.
+            Mesh sphere = LowSphere(10, 6);
 
             for (int variant = 0; variant < TrackConstants.SegmentPoolKeys.Length; variant++)
-                BuildSegment(variant, ground, accent, glow);
+                BuildSegment(variant, new Kit(cube, sphere, new System.Random(_seed + variant * 97)), materials);
+
+            Object.DestroyImmediate(cubeSource);
+            Object.DestroyImmediate(sphere);
 
             BuildThemes();
             AssetDatabase.SaveAssets();
             Debug.Log("TrackSegmentsBuilder - wrote the segment variants and CD_TrackThemes.");
         }
 
-        private void BuildSegment(int variant, Material ground, Material accent, Material glow)
+        // ---------------------------------------------------------------- segments
+
+        private void BuildSegment(int variant, Kit kit, Material[] materials)
         {
-            System.Random random = new(_seed + variant * 97);
             float length = TrackConstants.SegmentLength;
-            GameObject root = new($"PB_TrackSegment_{variant + 1:00}");
+            string name = $"PB_TrackSegment_{variant + 1:00}";
+            GameObject root = new(name);
 
-            List<Renderer> grounds = new();
-            List<Renderer> accents = new();
-            List<Renderer> glows = new();
-
-            // The walkway: tiles with thin gaps, so the floor reads as pieces floating in the air.
-            int tiles = 2 + variant;
-            float tileLength = length / tiles;
-            for (int i = 0; i < tiles; i++)
-            {
-                float z = tileLength * (i + 0.5f);
-                grounds.Add(Box(root, $"Walkway_{i}", new Vector3(0f, -0.35f, z),
-                    new Vector3(WalkwayHalfWidth * 2f, 0.7f, tileLength - 0.25f), ground, true));
-            }
+            BuildWalkway(kit, root, length);
 
             for (int side = -1; side <= 1; side += 2)
             {
-                glows.Add(Box(root, $"EdgeGlow_{side}", new Vector3(side * (WalkwayHalfWidth - 0.15f), 0.03f, length * 0.5f),
-                    new Vector3(0.12f, 0.06f, length - 0.3f), glow));
-                accents.Add(Box(root, $"EdgeLip_{side}", new Vector3(side * (WalkwayHalfWidth + 0.4f), -0.6f, length * 0.5f),
-                    new Vector3(0.8f, 1.2f, length), accent));
+                // Open air first: a narrow landmark on only some sides, the long arch bridges only
+                // far out where they read as skyline rather than as a corridor wall.
+                if (kit.Range(0f, 1f) < 0.55f)
+                    Landmark(kit, NarrowKinds[(variant + (side > 0 ? 1 : 0)) % NarrowKinds.Length],
+                        new Vector3(side * kit.Range(26f, 36f), StructureBase, kit.Range(0f, length)), kit.Range(0.8f, 1.05f));
 
-                // Monoliths far out on each side, standing up out of the fog below.
-                int monoliths = 3 + random.Next(3);
-                for (int m = 0; m < monoliths; m++)
-                {
-                    float height = Range(random, 6f, 30f);
-                    float width = Range(random, 1.5f, 5f);
-                    Vector3 position = new(side * Range(random, 13f, 42f), Range(random, -18f, 2f) + height * 0.5f, Range(random, 0f, length));
-                    List<Renderer> role = random.NextDouble() < 0.7 ? grounds : accents;
-                    role.Add(Box(root, $"Monolith_{side}_{m}", position, new Vector3(width, height, Range(random, 1.5f, 5f)), role == grounds ? ground : accent));
-                }
+                Landmark(kit, kit.Next(5), new Vector3(side * kit.Range(48f, 80f), StructureBase - kit.Range(0f, 10f), kit.Range(-10f, length + 10f)), kit.Range(1f, 1.6f));
 
-                // A few slabs drifting high above, turned a little.
-                int slabs = random.Next(1, 3);
-                for (int s = 0; s < slabs; s++)
-                {
-                    Renderer slab = Box(root, $"FloatingSlab_{side}_{s}",
-                        new Vector3(side * Range(random, 10f, 30f), Range(random, 9f, 24f), Range(random, 0f, length)),
-                        new Vector3(Range(random, 3f, 8f), 0.5f, Range(random, 3f, 7f)), accent);
-                    slab.transform.localRotation = Quaternion.Euler(Range(random, -12f, 12f), Range(random, 0f, 90f), Range(random, -12f, 12f));
-                    accents.Add(slab);
-                }
+                if (kit.Range(0f, 1f) < 0.6f)
+                    FloatingPlatform(kit, new Vector3(side * kit.Range(14f, 22f), kit.Range(-4f, 2f), kit.Range(0f, length)), kit.Range(0.5f, 0.8f));
+
+                if (kit.Range(0f, 1f) < 0.5f)
+                    Fragments(kit, new Vector3(side * kit.Range(14f, 34f), kit.Range(10f, 22f), kit.Range(0f, length)));
             }
 
-            // The middle variant carries an open gate over the walkway, lit from underneath.
-            if (variant == 1)
-            {
-                for (int side = -1; side <= 1; side += 2)
-                    accents.Add(Box(root, $"GatePillar_{side}", new Vector3(side * 10.5f, 4.5f, length * 0.5f), new Vector3(1f, 9.6f, 1f), accent));
-                grounds.Add(Box(root, "GateBeam", new Vector3(0f, 9.6f, length * 0.5f), new Vector3(22f, 0.8f, 1.2f), ground));
-                glows.Add(Box(root, "GateGlow", new Vector3(0f, 9.15f, length * 0.5f), new Vector3(20f, 0.08f, 0.3f), glow));
-            }
+            // One variant in four carries a gate the walkway passes under.
+            if (variant == 3)
+                Gate(kit, length * 0.5f);
 
-            TrackSegment segment = root.AddComponent<TrackSegment>();
-            SerializedObject serialized = new(segment);
-            Fill(serialized.FindProperty("_ground"), grounds);
-            Fill(serialized.FindProperty("_accent"), accents);
-            Fill(serialized.FindProperty("_glow"), glows);
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            Clouds(kit, length);
 
-            PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/{root.name}.prefab");
+            kit.Save(root, $"{ArtFolder}/SM_{name.Substring(3)}.asset", materials);
+            PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/{name}.prefab");
             Object.DestroyImmediate(root);
         }
+
+        private static void BuildWalkway(Kit kit, GameObject root, float length)
+        {
+            int tiles = 4;
+            float tile = length / tiles;
+            for (int i = 0; i < tiles; i++)
+            {
+                float z = tile * (i + 0.5f);
+                // Two halves either side of the stripe, with a stepped notch at alternate corners.
+                for (int half = -1; half <= 1; half += 2)
+                {
+                    float x = half * (WalkwayHalfWidth * 0.5f + 0.4f);
+                    kit.Box(Role.Ground, new Vector3(x, -0.35f, z), new Vector3(WalkwayHalfWidth - 0.8f, 0.7f, tile - 0.25f));
+                    float notchZ = z + (i % 2 == 0 ? 1f : -1f) * (tile * 0.5f - 0.9f);
+                    kit.Box(Role.Ground, new Vector3(x + half * 1.2f, -0.33f, notchZ), new Vector3(WalkwayHalfWidth - 3.2f, 0.72f, 1.2f));
+                }
+            }
+
+            // Centre stripe, slightly sunk, with a thin light along it.
+            kit.Box(Role.Accent, new Vector3(0f, -0.38f, length * 0.5f), new Vector3(1.6f, 0.7f, length));
+            kit.Box(Role.Glow, new Vector3(0f, 0.0f, length * 0.5f), new Vector3(0.12f, 0.04f, length));
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * (WalkwayHalfWidth + 0.3f);
+                kit.Box(Role.Accent, new Vector3(x, -0.05f, length * 0.5f), new Vector3(0.6f, 0.9f, length));
+                kit.Box(Role.Glow, new Vector3(x - side * 0.32f, 0.22f, length * 0.5f), new Vector3(0.08f, 0.08f, length));
+                kit.Box(Role.Ground, new Vector3(x + side * 0.15f, 0.45f, length * 0.5f), new Vector3(0.9f, 0.18f, length));
+            }
+
+            // The underside narrows in steps, with fins under each tile.
+            kit.Box(Role.Ground, new Vector3(0f, -1.2f, length * 0.5f), new Vector3(WalkwayHalfWidth * 1.5f, 1f, length));
+            kit.Box(Role.Ground, new Vector3(0f, -2.1f, length * 0.5f), new Vector3(WalkwayHalfWidth * 0.8f, 0.8f, length));
+            for (int i = 0; i < tiles; i++)
+                kit.Box(Role.Accent, new Vector3(0f, -2.4f, tile * (i + 0.5f)), new Vector3(WalkwayHalfWidth * 1.3f, 0.5f, 0.4f));
+
+            // The ball needs a floor; the rest of the segment has no collider.
+            BoxCollider floor = root.AddComponent<BoxCollider>();
+            floor.center = new Vector3(0f, -0.35f, length * 0.5f);
+            floor.size = new Vector3(WalkwayHalfWidth * 2f, 0.7f, length);
+        }
+
+        private static void Landmark(Kit kit, int kind, Vector3 position, float scale)
+        {
+            switch (kind % 5)
+            {
+                case 0: SteppedTower(kit, position, scale); break;
+                case 1: ArchBridge(kit, position, scale); break;
+                case 2: RibbedMonolith(kit, position, scale); break;
+                case 3: SpiralColumn(kit, position, scale); break;
+                default: SteppedTower(kit, position, scale * 0.8f); break;
+            }
+        }
+
+        // ---------------------------------------------------------------- kit pieces
+
+        private static void SteppedTower(Kit kit, Vector3 basePosition, float k)
+        {
+            float width = 9f * k;
+            float y = basePosition.y;
+
+            kit.Box(Role.Ground, new Vector3(basePosition.x, y + 3f * k, basePosition.z), new Vector3(width * 1.3f, 6f * k, width * 1.3f));
+            kit.Box(Role.Glow, new Vector3(basePosition.x, y + 6.05f * k, basePosition.z), new Vector3(width * 1.32f, 0.2f, width * 1.32f));
+            y += 6f * k;
+
+            int tiers = 5;
+            for (int t = 0; t < tiers; t++)
+            {
+                float w = width * (1f - t * 0.16f);
+                float h = (7f - t * 0.6f) * k;
+                Vector3 centre = new(basePosition.x, y + h * 0.5f, basePosition.z);
+                kit.Box(Role.Ground, centre, new Vector3(w, h, w));
+
+                // Grooved inset panels on all four faces.
+                for (int face = 0; face < 4; face++)
+                {
+                    Quaternion turn = Quaternion.Euler(0f, face * 90f, 0f);
+                    for (int g = -1; g <= 1; g++)
+                    {
+                        Vector3 offset = turn * new Vector3(g * w * 0.25f, 0f, w * 0.5f);
+                        kit.Box(Role.Accent, centre + offset, new Vector3(w * 0.08f, h * 0.7f, 0.25f), turn);
+                    }
+                }
+
+                y += h;
+                kit.Box(Role.Glow, new Vector3(basePosition.x, y + 0.08f, basePosition.z), new Vector3(w * 0.92f, 0.16f, w * 0.92f));
+                kit.Box(Role.Ground, new Vector3(basePosition.x, y + 0.3f, basePosition.z), new Vector3(w * 0.88f, 0.3f, w * 0.88f));
+                y += 0.4f;
+            }
+
+            for (int s = -1; s <= 1; s++)
+            {
+                float spire = (s == 0 ? 8f : 5f) * k;
+                kit.Box(Role.Accent, new Vector3(basePosition.x + s * width * 0.18f, y + spire * 0.5f, basePosition.z), new Vector3(0.9f * k, spire, 0.9f * k));
+            }
+        }
+
+        private static void ArchBridge(Kit kit, Vector3 basePosition, float k)
+        {
+            float span = 9f * k, pillar = 2.4f * k, height = 32f * k, depth = 3f * k;
+            int arches = 3;
+            float total = arches * span + (arches + 1) * pillar;
+            float startZ = basePosition.z - total * 0.5f;
+            float top = basePosition.y + height;
+
+            for (int p = 0; p <= arches; p++)
+            {
+                float z = startZ + pillar * 0.5f + p * (span + pillar);
+                kit.Box(Role.Ground, new Vector3(basePosition.x, basePosition.y + height * 0.5f, z), new Vector3(depth, height, pillar));
+                kit.Box(Role.Glow, new Vector3(basePosition.x - depth * 0.51f, top - 6f * k, z), new Vector3(0.1f, 4f * k, 0.25f));
+            }
+
+            kit.Box(Role.Ground, new Vector3(basePosition.x, top + 1.5f * k, basePosition.z), new Vector3(depth, 3f * k, total));
+            kit.Box(Role.Accent, new Vector3(basePosition.x, top + 3.2f * k, basePosition.z), new Vector3(depth * 1.1f, 0.4f * k, total * 1.02f));
+
+            // Each opening is closed at the top by a round arch made of short blocks.
+            for (int a = 0; a < arches; a++)
+            {
+                float centreZ = startZ + pillar + span * 0.5f + a * (span + pillar);
+                float radius = span * 0.5f;
+                float springY = top - radius;
+                for (int b = 0; b <= 8; b++)
+                {
+                    float angle = Mathf.PI * b / 8f;
+                    Vector3 point = new(basePosition.x, springY + Mathf.Sin(angle) * radius, centreZ + Mathf.Cos(angle) * radius);
+                    Quaternion tilt = Quaternion.Euler(-(angle * Mathf.Rad2Deg - 90f), 0f, 0f);
+                    kit.Box(Role.Accent, point, new Vector3(depth * 0.9f, 1f * k, 2.2f * k), tilt);
+                }
+
+                kit.Box(Role.Ground, new Vector3(basePosition.x, top - radius * 0.35f, centreZ), new Vector3(depth * 0.95f, radius * 0.7f, span * 0.25f));
+            }
+        }
+
+        private static void RibbedMonolith(Kit kit, Vector3 basePosition, float k)
+        {
+            float height = 46f * k, width = 10f * k, depth = 6f * k;
+            kit.Box(Role.Ground, basePosition + new Vector3(0f, height * 0.5f, 0f), new Vector3(depth, height, width));
+
+            // Ribs rising in steps towards the track side.
+            for (int r = 0; r < 5; r++)
+            {
+                float ribHeight = height * (0.95f - r * 0.1f);
+                float z = (r - 2) * width * 0.2f;
+                kit.Box(Role.Accent, basePosition + new Vector3(-depth * 0.55f, ribHeight * 0.5f, z), new Vector3(depth * 0.25f, ribHeight, width * 0.08f));
+            }
+
+            kit.Box(Role.Glow, basePosition + new Vector3(-depth * 0.51f, height * 0.6f, width * 0.42f), new Vector3(0.1f, height * 0.5f, 0.3f));
+            kit.Box(Role.Accent, basePosition + new Vector3(0f, height * 0.25f, 0f), new Vector3(depth * 1.4f, height * 0.5f, width * 0.5f));
+        }
+
+        private static void SpiralColumn(Kit kit, Vector3 basePosition, float k)
+        {
+            float y = basePosition.y;
+            for (int b = 0; b < 16; b++)
+            {
+                float h = 2.6f * k;
+                Quaternion turn = Quaternion.Euler(0f, b * 14f, 0f);
+                kit.Box(b % 4 == 3 ? Role.Accent : Role.Ground, new Vector3(basePosition.x, y + h * 0.5f, basePosition.z), new Vector3(4f * k, h, 4f * k), turn);
+                if (b % 4 == 3)
+                    kit.Box(Role.Glow, new Vector3(basePosition.x, y + h + 0.05f, basePosition.z), new Vector3(3.6f * k, 0.12f, 3.6f * k), turn);
+                y += h;
+            }
+        }
+
+        private static void FloatingPlatform(Kit kit, Vector3 centre, float k)
+        {
+            float w = 10f * k;
+            kit.Box(Role.Ground, centre, new Vector3(w, 1f * k, w));
+            kit.Box(Role.Glow, centre + new Vector3(0f, 0.52f * k, 0f), new Vector3(w * 0.98f, 0.06f, w * 0.98f));
+            kit.Box(Role.Accent, centre + new Vector3(0f, 0.55f * k, 0f), new Vector3(w * 0.6f, 0.1f, w * 0.6f));
+            for (int s = 1; s <= 3; s++)
+                kit.Box(Role.Ground, centre - new Vector3(0f, (0.5f + s * 0.9f) * k, 0f), new Vector3(w * (1f - s * 0.24f), 0.9f * k, w * (1f - s * 0.24f)));
+        }
+
+        private static void Fragments(Kit kit, Vector3 centre)
+        {
+            for (int f = 0; f < 4; f++)
+            {
+                Vector3 offset = new(kit.Range(-5f, 5f), kit.Range(-3f, 3f), kit.Range(-5f, 5f));
+                Vector3 size = new(kit.Range(0.8f, 3f), kit.Range(0.4f, 1.2f), kit.Range(0.8f, 3f));
+                Quaternion turn = Quaternion.Euler(kit.Range(-25f, 25f), kit.Range(0f, 90f), kit.Range(-25f, 25f));
+                kit.Box(f == 0 ? Role.Accent : Role.Ground, centre + offset, size, turn);
+            }
+        }
+
+        private static void Gate(Kit kit, float z)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                kit.Box(Role.Ground, new Vector3(side * 11f, 5f, z), new Vector3(1.6f, 14f, 2f));
+                kit.Box(Role.Glow, new Vector3(side * 10.15f, 5f, z), new Vector3(0.08f, 10f, 0.3f));
+            }
+
+            float radius = 11f;
+            for (int b = 0; b <= 12; b++)
+            {
+                float angle = Mathf.PI * b / 12f;
+                Vector3 point = new(Mathf.Cos(angle) * radius, 12f + Mathf.Sin(angle) * radius * 0.45f, z);
+                Quaternion tilt = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg - 90f);
+                kit.Box(Role.Accent, point, new Vector3(3.2f, 1.2f, 2.2f), tilt);
+            }
+
+            kit.Box(Role.Glow, new Vector3(0f, 11.6f, z), new Vector3(18f, 0.1f, 0.3f));
+        }
+
+        private static void Clouds(Kit kit, float length)
+        {
+            int banks = 9;
+            for (int c = 0; c < banks; c++)
+            {
+                float side = c % 2 == 0 ? -1f : 1f;
+                Vector3 centre = new(side * kit.Range(10f, 85f), kit.Range(-9f, -4f), kit.Range(-4f, length + 4f));
+                int puffs = 3 + kit.Next(3);
+                for (int p = 0; p < puffs; p++)
+                {
+                    Vector3 offset = new(kit.Range(-9f, 9f), kit.Range(-1.5f, 2f), kit.Range(-6f, 6f));
+                    float size = kit.Range(9f, 20f);
+                    kit.Sphere(Role.Cloud, centre + offset, new Vector3(size, size * kit.Range(0.3f, 0.45f), size * kit.Range(0.7f, 1f)));
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------- themes
 
         private static void BuildThemes()
         {
             CD_TrackThemes themes = AssetDatabase.LoadAssetAtPath<CD_TrackThemes>(ThemesPath);
-            if (themes != null)
-                return;
+            bool isNew = themes == null;
+            if (isNew)
+                themes = ScriptableObject.CreateInstance<CD_TrackThemes>();
 
-            themes = ScriptableObject.CreateInstance<CD_TrackThemes>();
-            themes.Themes.Add(Theme("Morning",
-                new Color(0.91f, 0.96f, 0.96f), new Color(0.34f, 0.72f, 0.73f), new Color(0.16f, 1.4f, 1.65f),
-                new Color(0.69f, 0.87f, 0.94f), new Color(0.72f, 0.88f, 0.95f), new Color(0.55f, 0.75f, 0.78f), new Color(0.26f, 0.38f, 0.4f),
-                new Color(0.92f, 0.97f, 1f)));
-            themes.Themes.Add(Theme("Sunset",
-                new Color(0.98f, 0.88f, 0.8f), new Color(0.93f, 0.52f, 0.45f), new Color(1.9f, 0.75f, 0.35f),
-                new Color(0.98f, 0.72f, 0.6f), new Color(0.98f, 0.78f, 0.66f), new Color(0.85f, 0.55f, 0.5f), new Color(0.35f, 0.22f, 0.25f),
-                new Color(1f, 0.82f, 0.62f)));
-            themes.Themes.Add(Theme("Night",
-                new Color(0.32f, 0.33f, 0.52f), new Color(0.22f, 0.2f, 0.42f), new Color(0.2f, 1.2f, 2f),
-                new Color(0.1f, 0.1f, 0.22f), new Color(0.22f, 0.24f, 0.45f), new Color(0.14f, 0.14f, 0.3f), new Color(0.05f, 0.05f, 0.1f),
-                new Color(0.55f, 0.62f, 1f)));
-            themes.Themes.Add(Theme("Industrial",
-                new Color(0.62f, 0.62f, 0.6f), new Color(0.45f, 0.43f, 0.4f), new Color(1.8f, 0.95f, 0.3f),
-                new Color(0.58f, 0.56f, 0.52f), new Color(0.65f, 0.63f, 0.58f), new Color(0.48f, 0.46f, 0.42f), new Color(0.2f, 0.18f, 0.16f),
-                new Color(1f, 0.9f, 0.75f)));
+            // Colours picked from the Art Brief 2 concepts, in the order of its colour journey.
+            themes.Themes.Clear();
+            themes.Themes.Add(Theme("Dawn", C(0.92f, 0.95f, 0.95f), C(0.45f, 0.82f, 0.72f), C(0.3f, 1.6f, 1.5f), C(0.9f, 0.93f, 0.97f),
+                C(0.62f, 0.82f, 0.92f), C(0.75f, 0.88f, 0.95f), C(0.7f, 0.82f, 0.86f), C(0.45f, 0.55f, 0.6f), C(1f, 0.97f, 0.92f)));
+            themes.Themes.Add(Theme("Bloom", C(0.97f, 0.9f, 0.93f), C(0.93f, 0.62f, 0.78f), C(1.6f, 0.7f, 1.3f), C(0.98f, 0.86f, 0.93f),
+                C(0.9f, 0.75f, 0.9f), C(0.95f, 0.82f, 0.92f), C(0.85f, 0.72f, 0.82f), C(0.5f, 0.4f, 0.5f), C(1f, 0.9f, 0.95f)));
+            themes.Themes.Add(Theme("Sunset", C(0.98f, 0.8f, 0.66f), C(0.95f, 0.5f, 0.4f), C(2f, 0.85f, 0.35f), C(0.98f, 0.7f, 0.7f),
+                C(0.97f, 0.6f, 0.5f), C(1f, 0.72f, 0.6f), C(0.9f, 0.55f, 0.55f), C(0.45f, 0.25f, 0.3f), C(1f, 0.8f, 0.55f)));
+            themes.Themes.Add(Theme("Dusk", C(0.85f, 0.6f, 0.72f), C(0.75f, 0.3f, 0.65f), C(1.9f, 0.45f, 1.2f), C(0.85f, 0.5f, 0.75f),
+                C(0.45f, 0.28f, 0.62f), C(0.7f, 0.45f, 0.75f), C(0.6f, 0.35f, 0.55f), C(0.25f, 0.15f, 0.3f), C(1f, 0.6f, 0.6f)));
+            themes.Themes.Add(Theme("Night", C(0.35f, 0.38f, 0.6f), C(0.42f, 0.3f, 0.75f), C(0.25f, 1.4f, 2f), C(0.25f, 0.3f, 0.55f),
+                C(0.07f, 0.1f, 0.25f), C(0.25f, 0.3f, 0.55f), C(0.18f, 0.2f, 0.4f), C(0.06f, 0.06f, 0.12f), C(0.55f, 0.65f, 1f)));
+            themes.Themes.Add(Theme("Aurora", C(0.45f, 0.55f, 0.65f), C(0.5f, 0.35f, 0.8f), C(0.3f, 1.9f, 0.9f), C(0.35f, 0.5f, 0.6f),
+                C(0.1f, 0.28f, 0.35f), C(0.3f, 0.5f, 0.55f), C(0.25f, 0.35f, 0.45f), C(0.08f, 0.12f, 0.15f), C(0.6f, 1f, 0.85f)));
+            themes.Themes.Add(Theme("Desert", C(0.93f, 0.84f, 0.7f), C(0.8f, 0.48f, 0.32f), C(1.9f, 1f, 0.4f), C(0.95f, 0.88f, 0.78f),
+                C(0.92f, 0.8f, 0.62f), C(0.95f, 0.85f, 0.7f), C(0.8f, 0.68f, 0.55f), C(0.4f, 0.3f, 0.22f), C(1f, 0.92f, 0.75f)));
+            themes.Themes.Add(Theme("Industrial", C(0.62f, 0.62f, 0.6f), C(0.42f, 0.42f, 0.42f), C(2f, 1.1f, 0.35f), C(0.7f, 0.7f, 0.68f),
+                C(0.55f, 0.55f, 0.53f), C(0.65f, 0.63f, 0.6f), C(0.5f, 0.48f, 0.45f), C(0.2f, 0.18f, 0.16f), C(1f, 0.9f, 0.75f)));
+            themes.ThemeLength = 220f;
+            themes.BlendShare = 0.7f;
 
-            AssetDatabase.CreateAsset(themes, ThemesPath);
+            if (isNew)
+                AssetDatabase.CreateAsset(themes, ThemesPath);
+            else
+                EditorUtility.SetDirty(themes);
         }
 
-        private static TrackThemeCVO Theme(string name, Color ground, Color accent, Color glow,
+        private static Color C(float r, float g, float b) => new(r, g, b);
+
+        private static TrackThemeCVO Theme(string name, Color ground, Color accent, Color glow, Color cloud,
             Color sky, Color ambientSky, Color ambientEquator, Color ambientGround, Color sun) => new()
         {
-            Name = name, Ground = ground, Accent = accent, Glow = glow, Sky = sky,
+            Name = name, Ground = ground, Accent = accent, Glow = glow, Cloud = cloud, Sky = sky,
             AmbientSky = ambientSky, AmbientEquator = ambientEquator, AmbientGround = ambientGround, Sun = sun,
         };
+
+        // ---------------------------------------------------------------- helpers
 
         private static Material LitMaterial(string name, float smoothness, bool emissive)
         {
@@ -174,34 +394,126 @@ namespace Modules.TrackModule.Editor
             return material;
         }
 
-        private static Renderer Box(GameObject root, string name, Vector3 position, Vector3 scale, Material material, bool keepCollider = false)
+        /// <summary>A unit-diameter sphere with few vertices, smooth-shaded.</summary>
+        private static Mesh LowSphere(int longitude, int latitude)
         {
-            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            box.name = name;
-            box.transform.SetParent(root.transform, false);
-            box.transform.localPosition = position;
-            box.transform.localScale = scale;
+            List<Vector3> vertices = new();
+            List<int> triangles = new();
 
-            Renderer renderer = box.GetComponent<Renderer>();
-            renderer.sharedMaterial = material;
-            if (!keepCollider)
-                Object.DestroyImmediate(box.GetComponent<Collider>());
-            return renderer;
+            for (int lat = 0; lat <= latitude; lat++)
+            {
+                float theta = Mathf.PI * lat / latitude;
+                for (int lon = 0; lon <= longitude; lon++)
+                {
+                    float phi = 2f * Mathf.PI * lon / longitude;
+                    vertices.Add(new Vector3(Mathf.Sin(theta) * Mathf.Cos(phi), Mathf.Cos(theta), Mathf.Sin(theta) * Mathf.Sin(phi)) * 0.5f);
+                }
+            }
+
+            for (int lat = 0; lat < latitude; lat++)
+            for (int lon = 0; lon < longitude; lon++)
+            {
+                int a = lat * (longitude + 1) + lon;
+                int b = a + longitude + 1;
+                triangles.AddRange(new[] { a, a + 1, b, b, a + 1, b + 1 });
+            }
+
+            Mesh mesh = new();
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
-
-        private static void Fill(SerializedProperty array, List<Renderer> renderers)
-        {
-            array.arraySize = renderers.Count;
-            for (int i = 0; i < renderers.Count; i++)
-                array.GetArrayElementAtIndex(i).objectReferenceValue = renderers[i];
-        }
-
-        private static float Range(System.Random random, float min, float max) => min + (float) random.NextDouble() * (max - min);
 
         private static void EnsureFolder(string path, string name)
         {
             if (!AssetDatabase.IsValidFolder(path))
                 AssetDatabase.CreateFolder(ModuleFolder, name);
+        }
+
+        internal enum Role
+        {
+            Ground = 0,
+            Accent = 1,
+            Glow = 2,
+            Cloud = 3,
+        }
+
+        /// <summary>Collects boxes and spheres per role, then merges each role into one mesh.</summary>
+        internal class Kit
+        {
+            private static readonly string[] RoleNames = { "Ground", "Accent", "Glow", "Cloud" };
+
+            private readonly Mesh _cube;
+            private readonly Mesh _sphere;
+            private readonly System.Random _random;
+            private readonly List<CombineInstance>[] _parts = { new(), new(), new(), new() };
+
+            public Kit(Mesh cube, Mesh sphere, System.Random random)
+            {
+                _cube = cube;
+                _sphere = sphere;
+                _random = random;
+            }
+
+            public float Range(float min, float max) => min + (float) _random.NextDouble() * (max - min);
+
+            public int Next(int max) => _random.Next(max);
+
+            public void Box(Role role, Vector3 position, Vector3 size, Quaternion? rotation = null) =>
+                Add(role, _cube, position, size, rotation ?? Quaternion.identity);
+
+            public void Sphere(Role role, Vector3 position, Vector3 size) => Add(role, _sphere, position, size, Quaternion.identity);
+
+            private void Add(Role role, Mesh mesh, Vector3 position, Vector3 size, Quaternion rotation) =>
+                _parts[(int) role].Add(new CombineInstance
+                {
+                    mesh = mesh,
+                    transform = Matrix4x4.TRS(position, rotation, new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z))),
+                });
+
+            /// <summary>Writes one mesh per role into <paramref name="meshPath"/> and hangs a renderer for each under the root.</summary>
+            public void Save(GameObject root, string meshPath, Material[] materials)
+            {
+                AssetDatabase.DeleteAsset(meshPath);
+                Renderer[][] roles = new Renderer[_parts.Length][];
+                bool first = true;
+
+                for (int r = 0; r < _parts.Length; r++)
+                {
+                    Mesh merged = new() { name = $"SM_{root.name.Substring(3)}_{RoleNames[r]}", indexFormat = IndexFormat.UInt32 };
+                    merged.CombineMeshes(_parts[r].ToArray(), true, true);
+                    merged.RecalculateBounds();
+
+                    if (first) AssetDatabase.CreateAsset(merged, meshPath);
+                    else AssetDatabase.AddObjectToAsset(merged, meshPath);
+                    first = false;
+
+                    GameObject child = new(RoleNames[r]);
+                    child.transform.SetParent(root.transform, false);
+                    child.AddComponent<MeshFilter>().sharedMesh = merged;
+                    MeshRenderer renderer = child.AddComponent<MeshRenderer>();
+                    renderer.sharedMaterial = materials[r];
+                    renderer.shadowCastingMode = r == (int) Role.Cloud ? ShadowCastingMode.Off : ShadowCastingMode.On;
+                    roles[r] = new Renderer[] { renderer };
+                }
+
+                TrackSegment segment = root.AddComponent<TrackSegment>();
+                SerializedObject serialized = new(segment);
+                Fill(serialized.FindProperty("_ground"), roles[(int) Role.Ground]);
+                Fill(serialized.FindProperty("_accent"), roles[(int) Role.Accent]);
+                Fill(serialized.FindProperty("_glow"), roles[(int) Role.Glow]);
+                Fill(serialized.FindProperty("_cloud"), roles[(int) Role.Cloud]);
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            private static void Fill(SerializedProperty array, Renderer[] renderers)
+            {
+                array.arraySize = renderers.Length;
+                for (int i = 0; i < renderers.Length; i++)
+                    array.GetArrayElementAtIndex(i).objectReferenceValue = renderers[i];
+            }
         }
     }
 }

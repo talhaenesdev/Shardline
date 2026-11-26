@@ -13,7 +13,7 @@ namespace Modules.TrackModule.Controllers
 
         public override void Execute()
         {
-            TrackThemeCVO air = _trackModel.AirAt(_trackModel.Distance);
+            TrackThemeCVO air = _trackModel.ThemeAt(_trackModel.Distance);
             if (air != null)
                 _internalSignals.DrawAir.Dispatch(air);
         }

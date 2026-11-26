@@ -13,41 +13,85 @@ MonoBehaviour:
   m_Name: CD_TrackThemes
   m_EditorClassIdentifier: Modules.Track::Modules.TrackModule.Data.UnityObjects.CD_TrackThemes
   Themes:
-  - Name: Morning
-    Ground: {r: 0.91, g: 0.96, b: 0.96, a: 1}
-    Accent: {r: 0.34, g: 0.72, b: 0.73, a: 1}
-    Glow: {r: 0.16, g: 1.4, b: 1.65, a: 1}
-    Sky: {r: 0.69, g: 0.87, b: 0.94, a: 1}
-    AmbientSky: {r: 0.72, g: 0.88, b: 0.95, a: 1}
-    AmbientEquator: {r: 0.55, g: 0.75, b: 0.78, a: 1}
-    AmbientGround: {r: 0.26, g: 0.38, b: 0.4, a: 1}
-    Sun: {r: 0.92, g: 0.97, b: 1, a: 1}
+  - Name: Dawn
+    Ground: {r: 0.92, g: 0.95, b: 0.95, a: 1}
+    Accent: {r: 0.45, g: 0.82, b: 0.72, a: 1}
+    Glow: {r: 0.3, g: 1.6, b: 1.5, a: 1}
+    Cloud: {r: 0.9, g: 0.93, b: 0.97, a: 1}
+    Sky: {r: 0.62, g: 0.82, b: 0.92, a: 1}
+    AmbientSky: {r: 0.75, g: 0.88, b: 0.95, a: 1}
+    AmbientEquator: {r: 0.7, g: 0.82, b: 0.86, a: 1}
+    AmbientGround: {r: 0.45, g: 0.55, b: 0.6, a: 1}
+    Sun: {r: 1, g: 0.97, b: 0.92, a: 1}
+  - Name: Bloom
+    Ground: {r: 0.97, g: 0.9, b: 0.93, a: 1}
+    Accent: {r: 0.93, g: 0.62, b: 0.78, a: 1}
+    Glow: {r: 1.6, g: 0.7, b: 1.3, a: 1}
+    Cloud: {r: 0.98, g: 0.86, b: 0.93, a: 1}
+    Sky: {r: 0.9, g: 0.75, b: 0.9, a: 1}
+    AmbientSky: {r: 0.95, g: 0.82, b: 0.92, a: 1}
+    AmbientEquator: {r: 0.85, g: 0.72, b: 0.82, a: 1}
+    AmbientGround: {r: 0.5, g: 0.4, b: 0.5, a: 1}
+    Sun: {r: 1, g: 0.9, b: 0.95, a: 1}
   - Name: Sunset
-    Ground: {r: 0.98, g: 0.88, b: 0.8, a: 1}
-    Accent: {r: 0.93, g: 0.52, b: 0.45, a: 1}
-    Glow: {r: 1.9, g: 0.75, b: 0.35, a: 1}
-    Sky: {r: 0.98, g: 0.72, b: 0.6, a: 1}
-    AmbientSky: {r: 0.98, g: 0.78, b: 0.66, a: 1}
-    AmbientEquator: {r: 0.85, g: 0.55, b: 0.5, a: 1}
-    AmbientGround: {r: 0.35, g: 0.22, b: 0.25, a: 1}
-    Sun: {r: 1, g: 0.82, b: 0.62, a: 1}
+    Ground: {r: 0.98, g: 0.8, b: 0.66, a: 1}
+    Accent: {r: 0.95, g: 0.5, b: 0.4, a: 1}
+    Glow: {r: 2, g: 0.85, b: 0.35, a: 1}
+    Cloud: {r: 0.98, g: 0.7, b: 0.7, a: 1}
+    Sky: {r: 0.97, g: 0.6, b: 0.5, a: 1}
+    AmbientSky: {r: 1, g: 0.72, b: 0.6, a: 1}
+    AmbientEquator: {r: 0.9, g: 0.55, b: 0.55, a: 1}
+    AmbientGround: {r: 0.45, g: 0.25, b: 0.3, a: 1}
+    Sun: {r: 1, g: 0.8, b: 0.55, a: 1}
+  - Name: Dusk
+    Ground: {r: 0.85, g: 0.6, b: 0.72, a: 1}
+    Accent: {r: 0.75, g: 0.3, b: 0.65, a: 1}
+    Glow: {r: 1.9, g: 0.45, b: 1.2, a: 1}
+    Cloud: {r: 0.85, g: 0.5, b: 0.75, a: 1}
+    Sky: {r: 0.45, g: 0.28, b: 0.62, a: 1}
+    AmbientSky: {r: 0.7, g: 0.45, b: 0.75, a: 1}
+    AmbientEquator: {r: 0.6, g: 0.35, b: 0.55, a: 1}
+    AmbientGround: {r: 0.25, g: 0.15, b: 0.3, a: 1}
+    Sun: {r: 1, g: 0.6, b: 0.6, a: 1}
   - Name: Night
-    Ground: {r: 0.32, g: 0.33, b: 0.52, a: 1}
-    Accent: {r: 0.22, g: 0.2, b: 0.42, a: 1}
-    Glow: {r: 0.2, g: 1.2, b: 2, a: 1}
-    Sky: {r: 0.1, g: 0.1, b: 0.22, a: 1}
-    AmbientSky: {r: 0.22, g: 0.24, b: 0.45, a: 1}
-    AmbientEquator: {r: 0.14, g: 0.14, b: 0.3, a: 1}
-    AmbientGround: {r: 0.05, g: 0.05, b: 0.1, a: 1}
-    Sun: {r: 0.55, g: 0.62, b: 1, a: 1}
+    Ground: {r: 0.35, g: 0.38, b: 0.6, a: 1}
+    Accent: {r: 0.42, g: 0.3, b: 0.75, a: 1}
+    Glow: {r: 0.25, g: 1.4, b: 2, a: 1}
+    Cloud: {r: 0.25, g: 0.3, b: 0.55, a: 1}
+    Sky: {r: 0.07, g: 0.1, b: 0.25, a: 1}
+    AmbientSky: {r: 0.25, g: 0.3, b: 0.55, a: 1}
+    AmbientEquator: {r: 0.18, g: 0.2, b: 0.4, a: 1}
+    AmbientGround: {r: 0.06, g: 0.06, b: 0.12, a: 1}
+    Sun: {r: 0.55, g: 0.65, b: 1, a: 1}
+  - Name: Aurora
+    Ground: {r: 0.45, g: 0.55, b: 0.65, a: 1}
+    Accent: {r: 0.5, g: 0.35, b: 0.8, a: 1}
+    Glow: {r: 0.3, g: 1.9, b: 0.9, a: 1}
+    Cloud: {r: 0.35, g: 0.5, b: 0.6, a: 1}
+    Sky: {r: 0.1, g: 0.28, b: 0.35, a: 1}
+    AmbientSky: {r: 0.3, g: 0.5, b: 0.55, a: 1}
+    AmbientEquator: {r: 0.25, g: 0.35, b: 0.45, a: 1}
+    AmbientGround: {r: 0.08, g: 0.12, b: 0.15, a: 1}
+    Sun: {r: 0.6, g: 1, b: 0.85, a: 1}
+  - Name: Desert
+    Ground: {r: 0.93, g: 0.84, b: 0.7, a: 1}
+    Accent: {r: 0.8, g: 0.48, b: 0.32, a: 1}
+    Glow: {r: 1.9, g: 1, b: 0.4, a: 1}
+    Cloud: {r: 0.95, g: 0.88, b: 0.78, a: 1}
+    Sky: {r: 0.92, g: 0.8, b: 0.62, a: 1}
+    AmbientSky: {r: 0.95, g: 0.85, b: 0.7, a: 1}
+    AmbientEquator: {r: 0.8, g: 0.68, b: 0.55, a: 1}
+    AmbientGround: {r: 0.4, g: 0.3, b: 0.22, a: 1}
+    Sun: {r: 1, g: 0.92, b: 0.75, a: 1}
   - Name: Industrial
     Ground: {r: 0.62, g: 0.62, b: 0.6, a: 1}
-    Accent: {r: 0.45, g: 0.43, b: 0.4, a: 1}
-    Glow: {r: 1.8, g: 0.95, b: 0.3, a: 1}
-    Sky: {r: 0.58, g: 0.56, b: 0.52, a: 1}
-    AmbientSky: {r: 0.65, g: 0.63, b: 0.58, a: 1}
-    AmbientEquator: {r: 0.48, g: 0.46, b: 0.42, a: 1}
+    Accent: {r: 0.42, g: 0.42, b: 0.42, a: 1}
+    Glow: {r: 2, g: 1.1, b: 0.35, a: 1}
+    Cloud: {r: 0.7, g: 0.7, b: 0.68, a: 1}
+    Sky: {r: 0.55, g: 0.55, b: 0.53, a: 1}
+    AmbientSky: {r: 0.65, g: 0.63, b: 0.6, a: 1}
+    AmbientEquator: {r: 0.5, g: 0.48, b: 0.45, a: 1}
     AmbientGround: {r: 0.2, g: 0.18, b: 0.16, a: 1}
     Sun: {r: 1, g: 0.9, b: 0.75, a: 1}
-  SegmentsPerTheme: 12
-  BlendLength: 60
+  ThemeLength: 220
+  BlendShare: 0.7

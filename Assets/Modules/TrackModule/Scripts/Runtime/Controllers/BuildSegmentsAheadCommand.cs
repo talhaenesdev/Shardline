@@ -33,7 +33,9 @@ namespace Modules.TrackModule.Controllers
                 SegmentVO segment = new() { Index = _trackModel.NextIndex, StartZ = _trackModel.NextStartZ, Body = body };
                 body.Place(segment.StartZ);
 
-                TrackThemeCVO theme = _trackModel.ThemeForSegment(segment.Index);
+                // Each segment wears the colours at its middle, so the track shades from one
+                // theme into the next a segment at a time.
+                TrackThemeCVO theme = _trackModel.ThemeAt(segment.StartZ + TrackConstants.SegmentLength * 0.5f);
                 if (theme != null)
                     body.Wear(theme);
 

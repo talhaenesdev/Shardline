@@ -12,6 +12,6 @@ namespace Modules.TrackModule.Constants
         public const float KeepBehind = 20f;
 
         /// <summary>Pool keys of the segment variants in Pool_Track, picked at random per segment.</summary>
-        public static readonly string[] SegmentPoolKeys = { "track.segment_01", "track.segment_02", "track.segment_03" };
+        public static readonly string[] SegmentPoolKeys = { "track.segment_01", "track.segment_02", "track.segment_03", "track.segment_04" };
     }
 }

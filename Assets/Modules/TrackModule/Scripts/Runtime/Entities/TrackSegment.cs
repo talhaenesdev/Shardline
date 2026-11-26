@@ -16,6 +16,7 @@ namespace Modules.TrackModule.Entities
         [SerializeField] private Renderer[] _ground;
         [SerializeField] private Renderer[] _accent;
         [SerializeField] private Renderer[] _glow;
+        [SerializeField] private Renderer[] _cloud;
 
         private MaterialPropertyBlock _block;
 
@@ -28,6 +29,8 @@ namespace Modules.TrackModule.Entities
             Paint(_ground, theme.Ground, Color.black);
             Paint(_accent, theme.Accent, Color.black);
             Paint(_glow, theme.Glow, theme.Glow);
+            // A little light of their own keeps clouds soft instead of grey in their own shadow.
+            Paint(_cloud, theme.Cloud, theme.Cloud * 0.35f);
         }
 
         private void Paint(Renderer[] renderers, Color baseColor, Color emission)

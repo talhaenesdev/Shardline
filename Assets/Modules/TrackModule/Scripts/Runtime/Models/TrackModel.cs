@@ -17,7 +17,7 @@ namespace Modules.TrackModule.Models
         private GameObject _root { get; set; }
 
         private readonly Queue<SegmentVO> _segments = new();
-        private readonly TrackThemeCVO _air = new();
+        private readonly TrackThemeCVO _blended = new();
         private CD_TrackThemes _config;
 
         public bool IsPostConstructed { get; set; }
@@ -54,24 +54,24 @@ namespace Modules.TrackModule.Models
             _config = null;
         }
 
-        public TrackThemeCVO ThemeForSegment(int index) => _config == null ? null : _config.Themes[ThemeIndexAt(index)];
-
-        public TrackThemeCVO AirAt(float distance)
+        public TrackThemeCVO ThemeAt(float distance)
         {
             if (_config == null)
                 return null;
 
-            float themeLength = _config.SegmentsPerTheme * TrackConstants.SegmentLength;
-            int band = Mathf.FloorToInt(Mathf.Max(0f, distance) / themeLength);
-            float intoBand = distance - band * themeLength;
-            float blendStart = themeLength - _config.BlendLength;
+            float position = Mathf.Max(0f, distance) / _config.ThemeLength;
+            int band = Mathf.FloorToInt(position);
+            float intoBand = position - band;
+            float hold = 1f - _config.BlendShare;
 
             TrackThemeCVO current = _config.Themes[band % _config.Themes.Count];
             TrackThemeCVO next = _config.Themes[(band + 1) % _config.Themes.Count];
-            float t = intoBand <= blendStart ? 0f : Mathf.SmoothStep(0f, 1f, (intoBand - blendStart) / _config.BlendLength);
+            float t = intoBand <= hold || _config.BlendShare <= 0f
+                ? 0f
+                : Mathf.SmoothStep(0f, 1f, (intoBand - hold) / _config.BlendShare);
 
-            _air.BlendAir(current, next, t);
-            return _air;
+            _blended.Blend(current, next, t);
+            return _blended;
         }
 
         public void SetDistance(float distance) => Distance = distance;
@@ -94,7 +94,5 @@ namespace Modules.TrackModule.Models
             NextIndex = 0;
             return built;
         }
-
-        private int ThemeIndexAt(int segmentIndex) => segmentIndex / _config.SegmentsPerTheme % _config.Themes.Count;
     }
 }

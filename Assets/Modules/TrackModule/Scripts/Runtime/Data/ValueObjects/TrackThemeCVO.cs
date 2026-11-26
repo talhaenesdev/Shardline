@@ -3,40 +3,33 @@ using UnityEngine;
 
 namespace Modules.TrackModule.Data.ValueObjects
 {
-    /// <summary>One colour theme of the track: what the segments wear and what the air looks like.</summary>
+    /// <summary>One colour theme of the track: what the structures wear and what the air looks like.</summary>
     [Serializable]
     public class TrackThemeCVO
     {
-        public string Name = "Morning";
+        public string Name = "Dawn";
 
-        [Header("Segments")]
-        public Color Ground = new(0.91f, 0.96f, 0.96f);
-        public Color Accent = new(0.34f, 0.72f, 0.73f);
-        [ColorUsage(false, true)] public Color Glow = new(0.16f, 1.4f, 1.65f);
+        [Header("Structures")]
+        public Color Ground = new(0.92f, 0.95f, 0.95f);
+        public Color Accent = new(0.45f, 0.82f, 0.72f);
+        [ColorUsage(false, true)] public Color Glow = new(0.3f, 1.6f, 1.5f);
+        public Color Cloud = new(0.9f, 0.93f, 0.97f);
 
         [Header("Air")]
-        public Color Sky = new(0.69f, 0.87f, 0.94f);
-        public Color AmbientSky = new(0.72f, 0.88f, 0.95f);
-        public Color AmbientEquator = new(0.55f, 0.75f, 0.78f);
-        public Color AmbientGround = new(0.26f, 0.38f, 0.4f);
-        public Color Sun = new(0.92f, 0.97f, 1f);
+        public Color Sky = new(0.62f, 0.82f, 0.92f);
+        public Color AmbientSky = new(0.75f, 0.88f, 0.95f);
+        public Color AmbientEquator = new(0.7f, 0.82f, 0.86f);
+        public Color AmbientGround = new(0.45f, 0.55f, 0.6f);
+        public Color Sun = new(1f, 0.97f, 0.92f);
 
-        public void CopyFrom(TrackThemeCVO other)
+        /// <summary>Writes <paramref name="from"/> blended towards <paramref name="to"/> into this one.</summary>
+        public void Blend(TrackThemeCVO from, TrackThemeCVO to, float t)
         {
-            Name = other.Name;
-            Ground = other.Ground;
-            Accent = other.Accent;
-            Glow = other.Glow;
-            Sky = other.Sky;
-            AmbientSky = other.AmbientSky;
-            AmbientEquator = other.AmbientEquator;
-            AmbientGround = other.AmbientGround;
-            Sun = other.Sun;
-        }
-
-        /// <summary>Writes the air of <paramref name="from"/> blended towards <paramref name="to"/> into this one.</summary>
-        public void BlendAir(TrackThemeCVO from, TrackThemeCVO to, float t)
-        {
+            Name = t < 0.5f ? from.Name : to.Name;
+            Ground = Color.Lerp(from.Ground, to.Ground, t);
+            Accent = Color.Lerp(from.Accent, to.Accent, t);
+            Glow = Color.Lerp(from.Glow, to.Glow, t);
+            Cloud = Color.Lerp(from.Cloud, to.Cloud, t);
             Sky = Color.Lerp(from.Sky, to.Sky, t);
             AmbientSky = Color.Lerp(from.AmbientSky, to.AmbientSky, t);
             AmbientEquator = Color.Lerp(from.AmbientEquator, to.AmbientEquator, t);

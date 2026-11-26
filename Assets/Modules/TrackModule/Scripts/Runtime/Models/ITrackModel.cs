@@ -16,11 +16,11 @@ namespace Modules.TrackModule.Models
         /// <summary>Built segments, oldest first.</summary>
         IReadOnlyCollection<SegmentVO> Segments { get; }
 
-        /// <summary>The theme a segment wears, or null when the config holds none.</summary>
-        TrackThemeCVO ThemeForSegment(int index);
-
-        /// <summary>The air at this distance, blended near a theme change. Null without config.</summary>
-        TrackThemeCVO AirAt(float distance);
+        /// <summary>
+        /// The colours at this distance: the theme there blended into the next one. The same object
+        /// is handed out every call, so read it before asking again. Null without config.
+        /// </summary>
+        TrackThemeCVO ThemeAt(float distance);
 
         void SetDistance(float distance);
         void AddSegment(SegmentVO segment, float length);
