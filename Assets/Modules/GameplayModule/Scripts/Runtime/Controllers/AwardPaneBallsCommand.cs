@@ -19,7 +19,9 @@ namespace Modules.GameplayModule.Controllers
                 return;
 
             _runModel.AddBalls(RunConstants.BallsPerPane);
+            _runModel.AddCombo();
             _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
+            _signals.Outgoing.ComboChanged.Dispatch(_runModel.Combo);
             _internalSignals.ImpactFeedback.Dispatch();
         }
     }

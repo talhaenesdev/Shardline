@@ -10,6 +10,7 @@ namespace Modules.GameplayModule.Models
         public int   BallsPerShot { get; private set; }
         public float Speed        { get; private set; }
         public float Distance     { get; private set; }
+        public int   Combo        { get; private set; }
 
         public void Begin(int balls, int ballsPerShot, float speed)
         {
@@ -18,6 +19,7 @@ namespace Modules.GameplayModule.Models
             BallsPerShot = ballsPerShot;
             Speed        = speed;
             Distance     = 0f;
+            Combo        = 0;
         }
 
         public void End() => IsRunning = false;
@@ -35,5 +37,7 @@ namespace Modules.GameplayModule.Models
         }
 
         public void Advance(float deltaTime) => Distance += Speed * deltaTime;
+
+        public void AddCombo() => Combo++;
     }
 }

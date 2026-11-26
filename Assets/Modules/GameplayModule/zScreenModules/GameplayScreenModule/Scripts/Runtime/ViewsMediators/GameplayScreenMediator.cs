@@ -21,10 +21,22 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _view.ShowCompleted -= OnScreenShown;
             _view.HideCompleted -= OnScreenHidden;
             _signals.Incoming.ShowBalls.RemoveListener(_view.ShowBalls);
+            _signals.Incoming.ShowDistance.RemoveListener(_view.ShowDistance);
+            _signals.Incoming.ShowCombo.RemoveListener(_view.ShowCombo);
         }
 
-        private void OnScreenShown(IScreenBody screen) => _signals.Incoming.ShowBalls.AddListener(_view.ShowBalls);
+        private void OnScreenShown(IScreenBody screen)
+        {
+            _signals.Incoming.ShowBalls.AddListener(_view.ShowBalls);
+            _signals.Incoming.ShowDistance.AddListener(_view.ShowDistance);
+            _signals.Incoming.ShowCombo.AddListener(_view.ShowCombo);
+        }
 
-        private void OnScreenHidden(IScreenBody screen) => _signals.Incoming.ShowBalls.RemoveListener(_view.ShowBalls);
+        private void OnScreenHidden(IScreenBody screen)
+        {
+            _signals.Incoming.ShowBalls.RemoveListener(_view.ShowBalls);
+            _signals.Incoming.ShowDistance.RemoveListener(_view.ShowDistance);
+            _signals.Incoming.ShowCombo.RemoveListener(_view.ShowCombo);
+        }
     }
 }

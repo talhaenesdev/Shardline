@@ -15,6 +15,8 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
 
         /// <summary>The ball count changed while the screen is up.</summary>
         public Signal<int> ShowBalls = new();
+        public Signal<float> ShowDistance = new();
+        public Signal<int> ShowCombo = new();
     }
 
     public class GameplayScreenSignalsOutgoing

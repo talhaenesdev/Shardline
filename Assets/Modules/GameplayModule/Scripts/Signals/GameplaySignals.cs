@@ -34,6 +34,9 @@ namespace Modules.GameplayModule.Signals
         /// <summary>How far along the run the camera is. Sent every frame of a run.</summary>
         public Signal<float> DistanceChanged = new(hideCommandLog: true);
 
+        /// <summary>Consecutive panes broken in the current run.</summary>
+        public Signal<int> ComboChanged = new();
+
         /// <summary>The run is over: the player ran out of balls.</summary>
         public Signal RunEnded = new();
     }

@@ -13,11 +13,13 @@ namespace Modules.GameplayModule.Models
         int   BallsPerShot { get; }
         float Speed        { get; }
         float Distance     { get; }
+        int   Combo        { get; }
 
         void Begin(int balls, int ballsPerShot, float speed);
         void End();
         void SpendBall();
         void AddBalls(int count);
         void Advance(float deltaTime);
+        void AddCombo();
     }
 }
