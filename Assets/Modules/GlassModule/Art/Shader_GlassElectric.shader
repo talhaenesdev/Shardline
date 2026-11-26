@@ -2,11 +2,11 @@ Shader "Shardline/Electric Glass"
 {
     Properties
     {
-        _BaseColor ("Glass Tint", Color) = (0.04, 0.42, 0.55, 0.16)
+        _BaseColor ("Glass Tint", Color) = (0.025, 0.2, 0.34, 0.34)
         [HDR] _EdgeColor ("Edge Glow", Color) = (0.15, 2.3, 3.6, 1)
         [HDR] _ElectricColor ("Electric Glow", Color) = (0.65, 3.2, 4.8, 1)
         _EdgePower ("Edge Power", Range(0.5, 6)) = 2.1
-        _GlowIntensity ("Glow Intensity", Range(0, 4)) = 1.3
+        _GlowIntensity ("Glow Intensity", Range(0, 4)) = 1.65
         _ElectricScale ("Electric Scale", Range(1, 16)) = 7
         _ElectricSpeed ("Electric Speed", Range(0, 6)) = 1.5
         _ElectricWidth ("Electric Width", Range(0.01, 0.3)) = 0.08
@@ -94,11 +94,19 @@ Shader "Shardline/Electric Glass"
                 half rimGlow = fresnel * pulse;
                 half electricGlow = electric * (0.65h + 0.35h * pulse);
 
-                half3 color = _BaseColor.rgb * (0.75h + fresnel * 0.3h);
+                // A stable outline and faint inner grid keep panes readable head-on, where Fresnel is weakest.
+                float2 edgeDistance = min(input.uv, 1.0 - input.uv);
+                half border = 1.0h - smoothstep(0.025h, 0.085h, min(edgeDistance.x, edgeDistance.y));
+                half gridX = 1.0h - smoothstep(0.025h, 0.07h, abs(frac(input.uv.x * 4.0h) - 0.5h));
+                half gridY = 1.0h - smoothstep(0.025h, 0.07h, abs(frac(input.uv.y * 4.0h) - 0.5h));
+                half grid = saturate(gridX + gridY) * 0.13h;
+
+                half3 color = _BaseColor.rgb * (1.35h + fresnel * 0.3h);
                 color += _EdgeColor.rgb * rimGlow * _GlowIntensity;
                 color += _ElectricColor.rgb * electricGlow * _GlowIntensity;
+                color += _EdgeColor.rgb * (border * 0.62h + grid) * _GlowIntensity;
 
-                half alpha = saturate(_BaseColor.a + fresnel * 0.68h + electric * 0.34h);
+                half alpha = saturate(_BaseColor.a + fresnel * 0.68h + electric * 0.38h + border * 0.58h + grid);
                 return half4(color, alpha);
             }
             ENDHLSL

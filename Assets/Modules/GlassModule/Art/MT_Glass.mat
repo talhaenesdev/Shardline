@@ -121,7 +121,7 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _GlowIntensity: 1.35
+    - _GlowIntensity: 1.65
     - _Metallic: 0.05
     - _OcclusionStrength: 1
     - _Parallax: 0.005
@@ -138,7 +138,7 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 0
     m_Colors:
-    - _BaseColor: {r: 0.035, g: 0.34, b: 0.48, a: 0.16}
+    - _BaseColor: {r: 0.025, g: 0.2, b: 0.34, a: 0.34}
     - _Color: {r: 0.15999997, g: 0.9, b: 1, a: 0.42}
     - _EdgeColor: {r: 0.12, g: 2.4, b: 3.8, a: 1}
     - _ElectricColor: {r: 0.75, g: 3.4, b: 5, a: 1}

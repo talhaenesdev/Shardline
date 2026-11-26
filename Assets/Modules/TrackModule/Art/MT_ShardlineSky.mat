@@ -26,10 +26,13 @@ Material:
     m_Ints: []
     m_Floats:
     - _HorizonWidth: 3.4
+    - _SkyMotion: 0.22
     - _SunSize: 190
     m_Colors:
+    - _AuroraColor: {r: 0.08, g: 0.75, b: 1.15, a: 1}
     - _BottomColor: {r: 0.6, g: 0.8, b: 0.95, a: 1}
     - _HorizonColor: {r: 0.35, g: 0.75, b: 1.1, a: 1}
+    - _StarColor: {r: 0.55, g: 0.9, b: 1.7, a: 1}
     - _SunColor: {r: 2.5, g: 2.1, b: 1.5, a: 1}
     - _SunDirection: {r: 0, g: 0.5, b: 0.5, a: 0}
     - _TopColor: {r: 0.08, g: 0.22, b: 0.5, a: 1}

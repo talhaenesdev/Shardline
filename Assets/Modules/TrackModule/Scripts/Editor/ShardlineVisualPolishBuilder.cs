@@ -92,9 +92,9 @@ namespace Modules.TrackModule.Editor
 
             Bloom bloom = AddComponent<Bloom>(profile);
             bloom.active = true;
-            bloom.threshold.Override(0.72f);
-            bloom.intensity.Override(0.58f);
-            bloom.scatter.Override(0.68f);
+            bloom.threshold.Override(0.95f);
+            bloom.intensity.Override(0.34f);
+            bloom.scatter.Override(0.58f);
             bloom.highQualityFiltering.Override(false);
 
             Tonemapping tonemapping = AddComponent<Tonemapping>(profile);
@@ -103,9 +103,9 @@ namespace Modules.TrackModule.Editor
 
             ColorAdjustments color = AddComponent<ColorAdjustments>(profile);
             color.active = true;
-            color.postExposure.Override(0.12f);
-            color.contrast.Override(13f);
-            color.saturation.Override(9f);
+            color.postExposure.Override(-0.28f);
+            color.contrast.Override(9f);
+            color.saturation.Override(5f);
 
             SplitToning split = AddComponent<SplitToning>(profile);
             split.active = true;
@@ -175,7 +175,7 @@ namespace Modules.TrackModule.Editor
             Light sun = Object.FindFirstObjectByType<Light>();
             if (sun != null)
             {
-                sun.intensity = 1.22f;
+                sun.intensity = 0.88f;
                 sun.shadows = LightShadows.Soft;
                 sun.shadowStrength = 0.82f;
                 sun.shadowBias = 0.04f;
@@ -199,7 +199,7 @@ namespace Modules.TrackModule.Editor
 
             RenderSettings.skybox = sky;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
-            RenderSettings.reflectionIntensity = 0.7f;
+            RenderSettings.reflectionIntensity = 0.45f;
             RenderSettings.fogDensity = 0.008f;
 
             EditorSceneManager.MarkSceneDirty(scene);
