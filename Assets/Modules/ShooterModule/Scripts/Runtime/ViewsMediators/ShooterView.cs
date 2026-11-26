@@ -19,6 +19,8 @@ namespace Modules.ShooterModule.ViewsMediators
         [SerializeField] private float     _spreadRadius  = 0.25f;
         [SerializeField] private float     _ballLifetime  = 4f;
 
+        private Material _trailMaterial;
+
         public bool IsRegistered { get; set; }
 
         public event Action<Vector2> Tapped;
@@ -47,8 +49,30 @@ namespace Modules.ShooterModule.ViewsMediators
 
                 Rigidbody ball = Instantiate(_ballPrefab, origin + offset, Quaternion.identity);
                 ball.linearVelocity = ray.direction * _launchSpeed;
+                AddTrail(ball.gameObject);
                 Destroy(ball.gameObject, _ballLifetime);
             }
+        }
+
+        private void AddTrail(GameObject ball)
+        {
+            if (_trailMaterial == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                _trailMaterial = new Material(shader) { name = "MT_Runtime_BallTrail" };
+                _trailMaterial.SetColor("_BaseColor", new Color(0.2f, 1.8f, 2.8f, 1f));
+            }
+
+            TrailRenderer trail = ball.AddComponent<TrailRenderer>();
+            trail.material = _trailMaterial;
+            trail.time = 0.22f;
+            trail.startWidth = 0.22f;
+            trail.endWidth = 0f;
+            trail.minVertexDistance = 0.06f;
+            trail.numCornerVertices = 2;
+            trail.emitting = true;
+            trail.startColor = new Color(0.55f, 1f, 1f, 0.9f);
+            trail.endColor = new Color(0.1f, 0.65f, 1f, 0f);
         }
     }
 }

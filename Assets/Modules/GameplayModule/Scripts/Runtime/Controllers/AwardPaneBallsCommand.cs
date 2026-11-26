@@ -11,6 +11,7 @@ namespace Modules.GameplayModule.Controllers
     {
         [Inject]       private IRunModel       _runModel { get; set; }
         [InjectSignal] private GameplaySignals _signals  { get; set; }
+        [InjectSignal] private GameplayInternalSignals _internalSignals { get; set; }
 
         public override void Execute()
         {
@@ -19,6 +20,7 @@ namespace Modules.GameplayModule.Controllers
 
             _runModel.AddBalls(RunConstants.BallsPerPane);
             _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
+            _internalSignals.ImpactFeedback.Dispatch();
         }
     }
 }

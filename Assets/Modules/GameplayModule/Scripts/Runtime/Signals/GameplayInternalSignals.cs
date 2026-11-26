@@ -12,5 +12,8 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>Place the run camera this far along the track.</summary>
         public Signal<float> DrawCamera = new(hideCommandLog: true);
+
+        /// <summary>Give the camera a short impact response after a valid pane hit.</summary>
+        public Signal ImpactFeedback = new();
     }
 }
