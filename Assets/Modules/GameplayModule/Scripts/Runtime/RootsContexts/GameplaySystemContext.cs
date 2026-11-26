@@ -61,7 +61,9 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<BeginRunCommand>()
                 .ToSequence<StartFrameTickCommand>();
 
-            CommandBinder.Bind(_signals.Incoming.AwardPaneBalls).ToSequence<AwardPaneBallsCommand>();
+            CommandBinder.Bind(_signals.Incoming.AwardPaneBalls)
+                .ToSequence<AwardPaneBallsCommand>()
+                .ToSequence<PlayHitPauseCommand>();
         }
     }
 }
