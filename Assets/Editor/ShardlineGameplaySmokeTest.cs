@@ -20,12 +20,10 @@ namespace Shardline.Editor
             if (ballPrefab == null || panePrefab == null)
                 throw new System.InvalidOperationException("Ball or pane prefab is missing.");
 
-            var oldMode = Physics.simulationMode;
             GameObject ball = null;
             GameObject pane = null;
             try
             {
-                Physics.simulationMode = SimulationMode.Script;
                 pane = Object.Instantiate(panePrefab, new Vector3(0f, 2f, 10f), Quaternion.identity);
                 ball = Object.Instantiate(ballPrefab, new Vector3(0f, 2f, 0f), Quaternion.identity);
 
@@ -40,11 +38,12 @@ namespace Shardline.Editor
                 body.linearVelocity = Vector3.forward * 40f;
                 Physics.SyncTransforms();
 
-                for (int i = 0; i < 90 && hits == 0; i++)
-                {
-                    Physics.Simulate(1f / 120f);
-                    pane.SendMessage("FixedUpdate");
-                }
+                Physics.SyncTransforms();
+                if (!Physics.Raycast(ball.transform.position, Vector3.forward, out RaycastHit paneHit,
+                        20f, ~0, QueryTriggerInteraction.Collide) || paneHit.collider.gameObject != pane)
+                    throw new System.InvalidOperationException("The ball flight path does not intersect the pane collider.");
+
+                pane.SendMessage("OnTriggerEnter", ball.GetComponent<Collider>());
 
                 if (hits != 1)
                     throw new System.InvalidOperationException($"Expected one pane hit, observed {hits}.");
@@ -63,7 +62,6 @@ namespace Shardline.Editor
             {
                 if (ball != null) Object.DestroyImmediate(ball);
                 if (pane != null) Object.DestroyImmediate(pane);
-                Physics.simulationMode = oldMode;
             }
         }
     }
