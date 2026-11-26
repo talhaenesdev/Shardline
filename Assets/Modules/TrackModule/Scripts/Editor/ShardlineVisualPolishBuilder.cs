@@ -15,6 +15,8 @@ namespace Modules.TrackModule.Editor
         private const string ScenePath = "Assets/Modules/MainModule/Scenes/MainScene.unity";
         private const string SkyShaderPath = "Assets/Modules/TrackModule/Art/Shader_ShardlineSky.shader";
         private const string SkyMaterialPath = "Assets/Modules/TrackModule/Art/MT_ShardlineSky.mat";
+        private const string EnergyShaderPath = "Assets/Modules/TrackModule/Art/Shader_TrackEnergy.shader";
+        private const string EnergyMaterialPath = "Assets/Modules/TrackModule/Art/MT_Track_Glow.mat";
         private const string VolumePath = "Assets/Modules/TrackModule/Art/Volume_Shardline.asset";
         private const string MobilePipelinePath = "Assets/Settings/Mobile_RPAsset.asset";
         private const string PcPipelinePath = "Assets/Settings/PC_RPAsset.asset";
@@ -23,6 +25,7 @@ namespace Modules.TrackModule.Editor
         public static void Apply()
         {
             Material sky = CreateSkyMaterial();
+            ConfigureEnergyMaterial();
             VolumeProfile profile = CreateVolumeProfile();
             ConfigurePipeline(MobilePipelinePath, 0.9f, 75f, 1024, 2);
             ConfigurePipeline(PcPipelinePath, 1f, 120f, 2048, 3);
@@ -30,6 +33,21 @@ namespace Modules.TrackModule.Editor
 
             AssetDatabase.SaveAssets();
             Debug.Log("ShardlineVisualPolishBuilder - applied sky, post-processing, lighting and shadow polish.");
+        }
+
+        private static void ConfigureEnergyMaterial()
+        {
+            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(EnergyShaderPath);
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(EnergyMaterialPath);
+            if (shader == null || material == null)
+                throw new System.InvalidOperationException("Track energy shader or glow material is missing.");
+
+            material.shader = shader;
+            material.SetFloat("_FlowSpeed", 2.4f);
+            material.SetFloat("_FlowScale", 1.2f);
+            material.SetFloat("_PulseStrength", 0.7f);
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
         }
 
         private static Material CreateSkyMaterial()
