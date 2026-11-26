@@ -22,11 +22,14 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
                 var combo = CreateLabel(root.transform, "ComboLabel", new Vector2(0.5f, 0.72f),
                     Vector2.zero, new Vector2(680f, 110f), 58, new Color(0.25f, 0.95f, 1f));
                 var audioButton = CreateAudioButton(root.transform);
+                var qualityButton = CreateQualityButton(root.transform, out var qualityLabel);
 
                 var serializedView = new SerializedObject(view);
                 serializedView.FindProperty("_distanceLabel").objectReferenceValue = distance;
                 serializedView.FindProperty("_comboLabel").objectReferenceValue = combo;
                 serializedView.FindProperty("_audioButton").objectReferenceValue = audioButton;
+                serializedView.FindProperty("_qualityButton").objectReferenceValue = qualityButton;
+                serializedView.FindProperty("_qualityLabel").objectReferenceValue = qualityLabel;
                 serializedView.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             }
@@ -62,6 +65,30 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
             labelRect.anchorMax = Vector2.one;
             labelRect.sizeDelta = Vector2.zero;
             label.text = "SOUND";
+            return button;
+        }
+
+        private static Button CreateQualityButton(Transform parent, out Text label)
+        {
+            var existing = parent.Find("QualityButton");
+            var go = existing != null ? existing.gameObject : new GameObject("QualityButton", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-34f, -112f);
+            rect.sizeDelta = new Vector2(190f, 68f);
+
+            var image = go.GetComponent<Image>() ?? go.AddComponent<Image>();
+            image.color = new Color(0.02f, 0.1f, 0.17f, 0.72f);
+            var button = go.GetComponent<Button>() ?? go.AddComponent<Button>();
+            button.targetGraphic = image;
+            label = CreateLabel(go.transform, "Label", new Vector2(0.5f, 0.5f), Vector2.zero,
+                Vector2.zero, 22, new Color(0.65f, 0.94f, 1f));
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.sizeDelta = Vector2.zero;
+            label.text = "BALANCED";
             return button;
         }
 

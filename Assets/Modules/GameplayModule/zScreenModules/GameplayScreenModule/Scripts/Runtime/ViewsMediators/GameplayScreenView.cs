@@ -13,13 +13,28 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Text _distanceLabel;
         [SerializeField] private Text _comboLabel;
         [SerializeField] private Button _audioButton;
+        [SerializeField] private Button _qualityButton;
+        [SerializeField] private Text _qualityLabel;
 
         private float _comboPulse;
         public System.Action ToggleAudio;
+        public System.Action CycleGraphicsQuality;
 
-        private void OnEnable() => _audioButton.onClick.AddListener(AudioClicked);
-        private void OnDisable() => _audioButton.onClick.RemoveListener(AudioClicked);
+        private void OnEnable()
+        {
+            _audioButton.onClick.AddListener(AudioClicked);
+            _qualityButton.onClick.AddListener(QualityClicked);
+        }
+
+        private void OnDisable()
+        {
+            _audioButton.onClick.RemoveListener(AudioClicked);
+            _qualityButton.onClick.RemoveListener(QualityClicked);
+        }
+
         private void AudioClicked() => ToggleAudio?.Invoke();
+        private void QualityClicked() => CycleGraphicsQuality?.Invoke();
+        public void ShowGraphicsQuality(int level) => _qualityLabel.text = level == 0 ? "BATTERY" : level == 2 ? "ULTRA" : "BALANCED";
 
         public override void BeforeScreenActivation()
         {

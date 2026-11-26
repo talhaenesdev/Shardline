@@ -27,6 +27,8 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplaySignals.Outgoing.DistanceChanged.Connect(_gameplayScreenSignals.Incoming.ShowDistance);
             _gameplaySignals.Outgoing.ComboChanged.Connect(_gameplayScreenSignals.Incoming.ShowCombo);
             _gameplayScreenSignals.Outgoing.ToggleAudio.Connect(_gameplaySignals.Incoming.ToggleAudio);
+            _gameplayScreenSignals.Outgoing.CycleGraphicsQuality.Connect(_gameplaySignals.Incoming.CycleGraphicsQuality);
+            _gameplaySignals.Outgoing.GraphicsQualityChanged.Connect(_gameplayScreenSignals.Incoming.ShowGraphicsQuality);
         }
 
         public override void DestroyContext()
@@ -42,6 +44,8 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplaySignals.Outgoing.DistanceChanged.Disconnect();
             _gameplaySignals.Outgoing.ComboChanged.Disconnect();
             _gameplayScreenSignals.Outgoing.ToggleAudio.Disconnect();
+            _gameplayScreenSignals.Outgoing.CycleGraphicsQuality.Disconnect();
+            _gameplaySignals.Outgoing.GraphicsQualityChanged.Disconnect();
         }
     }
 }

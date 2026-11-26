@@ -19,6 +19,7 @@ namespace Modules.GameplayModule.Signals
         /// <summary>A pane broke: the run pays balls for it.</summary>
         public Signal AwardPaneBalls = new();
         public Signal ToggleAudio = new();
+        public Signal CycleGraphicsQuality = new();
     }
 
     public class GameplaySignalsOutgoing
@@ -38,6 +39,7 @@ namespace Modules.GameplayModule.Signals
         /// <summary>Consecutive panes broken in the current run.</summary>
         public Signal<int> ComboChanged = new();
         public Signal<bool> AudioMuteChanged = new();
+        public Signal<int> GraphicsQualityChanged = new();
 
         /// <summary>The run is over: the player ran out of balls.</summary>
         public Signal RunEnded = new();

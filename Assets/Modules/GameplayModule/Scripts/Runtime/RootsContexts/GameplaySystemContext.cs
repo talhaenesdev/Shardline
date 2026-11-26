@@ -25,6 +25,7 @@ namespace Modules.GameplayModule.RootsContexts
             base.InjectionBindings();
             InjectionBinder.Bind<IRunModel, RunModel>();
             InjectionBinder.Bind<IAudioFeedbackModel, AudioFeedbackModel>();
+            InjectionBinder.Bind<IGraphicsQualityModel, GraphicsQualityModel>();
         }
 
         public override void MediationBindings()
@@ -41,7 +42,8 @@ namespace Modules.GameplayModule.RootsContexts
             CommandBinder.Bind(_signals.Incoming.StartRun)
                 .ToSequence<BeginRunCommand>()
                 .ToSequence<StartFrameTickCommand>()
-                .ToSequence<AnnounceRunStartedCommand>();
+                .ToSequence<AnnounceRunStartedCommand>()
+                .ToSequence<ApplyGraphicsQualityCommand>();
 
             CommandBinder.Bind(_internalSignals.Tick)
                 .ToSequence<AdvanceRunCommand>()
@@ -69,6 +71,10 @@ namespace Modules.GameplayModule.RootsContexts
 
             CommandBinder.Bind(_signals.Incoming.ToggleAudio)
                 .ToSequence<ToggleAudioCommand>();
+
+            CommandBinder.Bind(_signals.Incoming.CycleGraphicsQuality)
+                .ToSequence<CycleGraphicsQualityCommand>()
+                .ToSequence<ApplyGraphicsQualityCommand>();
         }
     }
 }
