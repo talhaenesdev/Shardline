@@ -43,7 +43,8 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<BeginRunCommand>()
                 .ToSequence<StartFrameTickCommand>()
                 .ToSequence<AnnounceRunStartedCommand>()
-                .ToSequence<ApplyGraphicsQualityCommand>();
+                .ToSequence<ApplyGraphicsQualityCommand>()
+                .ToSequence<ApplySavedAudioMuteCommand>();
 
             CommandBinder.Bind(_internalSignals.Tick)
                 .ToSequence<AdvanceRunCommand>()

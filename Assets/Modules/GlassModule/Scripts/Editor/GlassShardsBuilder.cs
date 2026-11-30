@@ -160,13 +160,21 @@ namespace Modules.GlassModule.Editor
             return sum / polygon.Count;
         }
 
-        /// <summary>A prism of the polygon, centred on <paramref name="centre"/>, with flat-shaded faces.</summary>
+        /// <summary>
+        /// A prism of the polygon, centred on <paramref name="centre"/>, with flat-shaded faces. UVs
+        /// span the whole pane, so a shard carries the part of the pane it was cut from and a
+        /// shader's edge glow sits on the pane's border rather than everywhere.
+        /// </summary>
         private static Mesh Extrude(List<Vector2> polygon, Vector2 centre, float thickness)
         {
             float front = -thickness * 0.5f, back = thickness * 0.5f;
+            Vector3 paneSize = GlassConstants.PaneSize;
             List<Vector3> vertices = new();
             List<Vector3> normals = new();
+            List<Vector2> uvs = new();
             List<int> triangles = new();
+
+            Vector2 PaneUv(Vector2 local) => new(local.x / paneSize.x + 0.5f, local.y / paneSize.y + 0.5f);
 
             void Cap(float z, Vector3 normal, bool flip)
             {
@@ -175,6 +183,7 @@ namespace Modules.GlassModule.Editor
                 {
                     vertices.Add(new Vector3(point.x - centre.x, point.y - centre.y, z));
                     normals.Add(normal);
+                    uvs.Add(PaneUv(point));
                 }
 
                 for (int i = 1; i < polygon.Count - 1; i++)
@@ -202,12 +211,19 @@ namespace Modules.GlassModule.Editor
                 for (int n = 0; n < 4; n++)
                     normals.Add(normal);
 
+                // Side faces are cut edges: give them the pane border's UV so they glow as rims.
+                uvs.Add(Vector2.zero);
+                uvs.Add(Vector2.zero);
+                uvs.Add(Vector2.zero);
+                uvs.Add(Vector2.zero);
+
                 triangles.AddRange(new[] { start, start + 2, start + 1, start, start + 3, start + 2 });
             }
 
             Mesh mesh = new();
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
             return mesh;

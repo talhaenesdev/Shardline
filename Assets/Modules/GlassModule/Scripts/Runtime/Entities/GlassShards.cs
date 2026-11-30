@@ -65,6 +65,8 @@ namespace Modules.GlassModule.Entities
             GameObject effect = new("Electric Shockwave");
             effect.transform.SetParent(transform, false);
             ParticleSystem particles = effect.AddComponent<ParticleSystem>();
+            // A new system starts playing at once, and its duration can only be set while stopped.
+            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             ParticleSystem.MainModule main = particles.main;
             main.loop = false;

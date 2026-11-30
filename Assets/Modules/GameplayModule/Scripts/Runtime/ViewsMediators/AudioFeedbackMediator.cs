@@ -8,7 +8,6 @@ namespace Modules.GameplayModule.ViewsMediators
     internal class AudioFeedbackMediator : IMediator
     {
         [Inject] private AudioFeedbackView _view { get; set; }
-        [Inject] private IAudioFeedbackModel _model { get; set; }
         [InjectSignal] private GameplayInternalSignals _signals { get; set; }
 
         public void OnRegister()
@@ -16,7 +15,6 @@ namespace Modules.GameplayModule.ViewsMediators
             _signals.ShotAudio.AddListener(_view.PlayShot);
             _signals.GlassAudio.AddListener(_view.PlayGlassBreak);
             _signals.ApplyAudioMute.AddListener(_view.SetMuted);
-            _view.SetMuted(_model.IsMuted);
         }
 
         public void OnRemove()

@@ -50,7 +50,6 @@ namespace Modules.ShooterModule.ViewsMediators
                     : Quaternion.AngleAxis(360f * i / count, ray.direction) * cam.transform.up * _spreadRadius;
 
                 Rigidbody ball = Instantiate(_ballPrefab, origin + offset, Quaternion.identity);
-                ball.useGravity = false;
                 ball.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
                 ball.linearVelocity = ray.direction * _launchSpeed;
                 _activeBalls.Add(ball);
