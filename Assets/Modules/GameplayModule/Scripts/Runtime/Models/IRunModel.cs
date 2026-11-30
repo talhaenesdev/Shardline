@@ -8,6 +8,10 @@ namespace Modules.GameplayModule.Models
         /// <summary>A frame callback is on the update provider.</summary>
         bool IsHooked { get; set; }
 
+        /// <summary>The run is frozen by the player.</summary>
+        bool IsPaused { get; }
+        void SetPaused(bool paused);
+
         bool  IsRunning    { get; }
         int   Balls        { get; }
         int   BallsPerShot { get; }

@@ -46,6 +46,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _mainScreenSignals.Outgoing.ToggleAudioClicked.Connect(_gameplaySignals.Incoming.ToggleAudio);
             _mainScreenSignals.Outgoing.CycleGraphicsQualityClicked.Connect(_gameplaySignals.Incoming.CycleGraphicsQuality);
             _gameplayScreenSignals.Outgoing.Menu.Connect(_mainScreenSignals.Incoming.OpenMainScreen);
+            _gameplaySignals.Outgoing.RunQuit.Connect(_mainScreenSignals.Incoming.OpenMainScreen);
         }
 
         public override void DestroyContext()
@@ -70,6 +71,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _mainScreenSignals.Outgoing.ToggleAudioClicked.Disconnect();
             _mainScreenSignals.Outgoing.CycleGraphicsQualityClicked.Disconnect();
             _gameplayScreenSignals.Outgoing.Menu.Disconnect();
+            _gameplaySignals.Outgoing.RunQuit.Disconnect();
         }
     }
 }

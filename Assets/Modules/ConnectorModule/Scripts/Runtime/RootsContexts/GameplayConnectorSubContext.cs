@@ -30,6 +30,10 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplayScreenSignals.Outgoing.CycleGraphicsQuality.Connect(_gameplaySignals.Incoming.CycleGraphicsQuality);
             _gameplaySignals.Outgoing.GraphicsQualityChanged.Connect(_gameplayScreenSignals.Incoming.ShowGraphicsQuality);
             _gameplaySignals.Outgoing.AudioMuteChanged.Connect(_gameplayScreenSignals.Incoming.ShowMuted);
+            _gameplaySignals.Outgoing.RunPaused.Connect(_gameplayScreenSignals.Incoming.ShowPaused);
+            _gameplayScreenSignals.Outgoing.Pause.Connect(_gameplaySignals.Incoming.PauseRun);
+            _gameplayScreenSignals.Outgoing.Resume.Connect(_gameplaySignals.Incoming.ResumeRun);
+            _gameplayScreenSignals.Outgoing.QuitToMenu.Connect(_gameplaySignals.Incoming.QuitRun);
             _gameplaySignals.Outgoing.RunResultReady.Connect(_gameplayScreenSignals.Incoming.ShowRunResult);
             _gameplayScreenSignals.Outgoing.Retry.Connect(_gameplaySignals.Incoming.StartRun);
         }
@@ -50,6 +54,10 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplayScreenSignals.Outgoing.CycleGraphicsQuality.Disconnect();
             _gameplaySignals.Outgoing.GraphicsQualityChanged.Disconnect();
             _gameplaySignals.Outgoing.AudioMuteChanged.Disconnect();
+            _gameplaySignals.Outgoing.RunPaused.Disconnect();
+            _gameplayScreenSignals.Outgoing.Pause.Disconnect();
+            _gameplayScreenSignals.Outgoing.Resume.Disconnect();
+            _gameplayScreenSignals.Outgoing.QuitToMenu.Disconnect();
             _gameplaySignals.Outgoing.RunResultReady.Disconnect();
             _gameplayScreenSignals.Outgoing.Retry.Disconnect();
         }

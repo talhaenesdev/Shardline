@@ -8,7 +8,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
 {
     public class GameplayScreenMediator : IMediator
     {
-        private enum ExitAction { None, Retry, Menu }
+        private enum ExitAction { None, Retry, Menu, Quit }
         [Inject]       private GameplayScreenView    _view    { get; set; }
         [InjectSignal] private GameplayScreenSignals _signals { get; set; }
         private ExitAction _exitAction;
@@ -29,6 +29,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _signals.Incoming.ShowGraphicsQuality.RemoveListener(_view.ShowGraphicsQuality);
             _signals.Incoming.ShowMuted.RemoveListener(_view.ShowMuted);
             _signals.Incoming.ShowRunResult.RemoveListener(_view.ShowRunResult);
+            _signals.Incoming.ShowPaused.RemoveListener(_view.ShowPaused);
         }
 
         private void OnToggleAudio()
@@ -44,6 +45,20 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         }
 
         private void OnRetry() => RequestExit(ExitAction.Retry);
+        private void OnRestart() => RequestExit(ExitAction.Retry);
+        private void OnQuit() => RequestExit(ExitAction.Quit);
+
+        private void OnPause()
+        {
+            if (_view.Data.State == ScreenState.AvailableToSendSignal)
+                _signals.Outgoing.Pause.Dispatch();
+        }
+
+        private void OnResume()
+        {
+            if (_view.Data.State == ScreenState.AvailableToSendSignal)
+                _signals.Outgoing.Resume.Dispatch();
+        }
         private void OnMenu() => RequestExit(ExitAction.Menu);
 
         private void RequestExit(ExitAction action)
@@ -66,6 +81,11 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _view.CycleGraphicsQuality += OnCycleGraphicsQuality;
             _view.Retry += OnRetry;
             _view.Menu += OnMenu;
+            _view.Pause += OnPause;
+            _view.Resume += OnResume;
+            _view.Restart += OnRestart;
+            _view.Quit += OnQuit;
+            _signals.Incoming.ShowPaused.AddListener(_view.ShowPaused);
         }
 
         private void OnScreenHidden(IScreenBody screen)
@@ -80,6 +100,11 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _view.CycleGraphicsQuality -= OnCycleGraphicsQuality;
             _view.Retry -= OnRetry;
             _view.Menu -= OnMenu;
+            _view.Pause -= OnPause;
+            _view.Resume -= OnResume;
+            _view.Restart -= OnRestart;
+            _view.Quit -= OnQuit;
+            _signals.Incoming.ShowPaused.RemoveListener(_view.ShowPaused);
 
             ExitAction action = _exitAction;
             _exitAction = ExitAction.None;
@@ -87,6 +112,8 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
                 _signals.Outgoing.Retry.Dispatch();
             else if (action == ExitAction.Menu)
                 _signals.Outgoing.Menu.Dispatch();
+            else if (action == ExitAction.Quit)
+                _signals.Outgoing.QuitToMenu.Dispatch();
         }
     }
 }

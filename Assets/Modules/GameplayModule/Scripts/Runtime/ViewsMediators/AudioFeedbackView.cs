@@ -10,7 +10,8 @@ namespace Modules.GameplayModule.ViewsMediators
         private AudioSource _sfx;
         private AudioSource _music;
         private AudioClip _shot;
-        private AudioClip _glass;
+        private readonly AudioClip[] _glassVariations = new AudioClip[4];
+        private AudioSource _glassSource;
         private AudioClip _drone;
 
         public bool IsRegistered { get; set; }
@@ -21,14 +22,21 @@ namespace Modules.GameplayModule.ViewsMediators
             _sfx.playOnAwake = false;
             _sfx.spatialBlend = 0f;
 
+            // Glass gets a source of its own, so its pitch can vary per break without bending the throw.
+            _glassSource = gameObject.AddComponent<AudioSource>();
+            _glassSource.playOnAwake = false;
+            _glassSource.spatialBlend = 0f;
+
             _music = gameObject.AddComponent<AudioSource>();
             _music.playOnAwake = false;
             _music.loop = true;
             _music.volume = 0.16f;
             _music.spatialBlend = 0f;
 
-            _shot = CreateTone("SND_SFX_Shot", 0.13f, 190f, 620f, 0.36f, 0.08f);
-            _glass = CreateTone("SND_SFX_GlassBreak", 0.34f, 1100f, 260f, 0.48f, 0.42f);
+            GlassShatterSynth synth = new(7919);
+            _shot = synth.CreateThrow("SND_SFX_Shot");
+            for (int i = 0; i < _glassVariations.Length; i++)
+                _glassVariations[i] = synth.CreateShatter($"SND_SFX_GlassBreak_{i + 1:00}");
             _drone = CreateDrone();
             _music.clip = _drone;
             _music.Play();
@@ -37,14 +45,16 @@ namespace Modules.GameplayModule.ViewsMediators
         public void SetMuted(bool muted)
         {
             _sfx.mute = muted;
+            _glassSource.mute = muted;
             _music.mute = muted;
         }
 
-        public void PlayShot() => _sfx.PlayOneShot(_shot, 0.85f);
+        public void PlayShot() => _sfx.PlayOneShot(_shot, 0.55f);
 
         public void PlayGlassBreak()
         {
-            _sfx.PlayOneShot(_glass, 1f);
+            _glassSource.pitch = Random.Range(0.92f, 1.1f);
+            _glassSource.PlayOneShot(_glassVariations[Random.Range(0, _glassVariations.Length)], 1f);
 #if UNITY_ANDROID || UNITY_IOS
             Handheld.Vibrate();
 #endif

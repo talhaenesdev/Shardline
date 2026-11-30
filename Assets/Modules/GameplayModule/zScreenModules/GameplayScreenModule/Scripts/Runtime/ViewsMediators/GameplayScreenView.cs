@@ -20,6 +20,12 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Image _soundIcon;
         [SerializeField] private Sprite _soundOnSprite;
         [SerializeField] private Sprite _soundOffSprite;
+        [Header("Pause")]
+        [SerializeField] private Button _pauseButton;
+        [SerializeField] private GameObject _pauseRoot;
+        [SerializeField] private Button _resumeButton;
+        [SerializeField] private Button _restartButton;
+        [SerializeField] private Button _quitButton;
         [Header("Run Over")]
         [SerializeField] private GameObject _runOverRoot;
         [SerializeField] private CanvasGroup _runOverCanvas;
@@ -41,6 +47,10 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         public System.Action CycleGraphicsQuality;
         public System.Action Retry;
         public System.Action Menu;
+        public System.Action Pause;
+        public System.Action Resume;
+        public System.Action Restart;
+        public System.Action Quit;
 
         private void OnEnable()
         {
@@ -48,6 +58,10 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _qualityButton.onClick.AddListener(QualityClicked);
             _retryButton.onClick.AddListener(RetryClicked);
             _menuButton.onClick.AddListener(MenuClicked);
+            _pauseButton.onClick.AddListener(PauseClicked);
+            _resumeButton.onClick.AddListener(ResumeClicked);
+            _restartButton.onClick.AddListener(RestartClicked);
+            _quitButton.onClick.AddListener(QuitClicked);
         }
 
         private void OnDisable()
@@ -56,12 +70,27 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _qualityButton.onClick.RemoveListener(QualityClicked);
             _retryButton.onClick.RemoveListener(RetryClicked);
             _menuButton.onClick.RemoveListener(MenuClicked);
+            _pauseButton.onClick.RemoveListener(PauseClicked);
+            _resumeButton.onClick.RemoveListener(ResumeClicked);
+            _restartButton.onClick.RemoveListener(RestartClicked);
+            _quitButton.onClick.RemoveListener(QuitClicked);
         }
 
         private void AudioClicked() => ToggleAudio?.Invoke();
         private void QualityClicked() => CycleGraphicsQuality?.Invoke();
         private void RetryClicked() => Retry?.Invoke();
         private void MenuClicked() => Menu?.Invoke();
+        private void PauseClicked() => Pause?.Invoke();
+        private void ResumeClicked() => Resume?.Invoke();
+        private void RestartClicked() => Restart?.Invoke();
+        private void QuitClicked() => Quit?.Invoke();
+
+        /// <summary>The pause panel replaces the pause button while the run is frozen.</summary>
+        public void ShowPaused(bool paused)
+        {
+            _pauseRoot.SetActive(paused);
+            _pauseButton.gameObject.SetActive(!paused);
+        }
         public void ShowGraphicsQuality(int level) => _qualityLabel.text = level == 0 ? "BATTERY" : level == 2 ? "ULTRA" : "BALANCED";
 
         public void ShowMuted(bool muted)
@@ -80,6 +109,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             StopAllCoroutines();
             SetHudVisible(true);
             _runOverRoot.SetActive(false);
+            _pauseRoot.SetActive(false);
         }
 
         public void ShowBalls(int balls) => _ballsLabel.text = balls.ToString();
@@ -157,8 +187,10 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             (counter != null && counter != transform ? counter.gameObject : _ballsLabel.gameObject).SetActive(visible);
             _distanceLabel.gameObject.SetActive(visible);
             _comboLabel.gameObject.SetActive(visible);
-            _audioButton.gameObject.SetActive(visible);
-            _qualityButton.gameObject.SetActive(visible);
+            // Sound and quality live on the pause panel; during play only the pause button shows.
+            _pauseButton.gameObject.SetActive(visible);
+            if (!visible)
+                _pauseRoot.SetActive(false);
         }
 
         private void ApplyResponsiveLayout()

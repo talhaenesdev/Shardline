@@ -22,6 +22,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
 
         /// <summary>Sound was muted (true) or unmuted while the screen is up.</summary>
         public Signal<bool> ShowMuted = new();
+
+        /// <summary>The run was frozen (true) or carries on (false): show or hide the pause panel.</summary>
+        public Signal<bool> ShowPaused = new();
         public Signal<RunResultVO> ShowRunResult = new();
     }
 
@@ -31,5 +34,14 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
         public Signal CycleGraphicsQuality = new();
         public Signal Retry = new();
         public Signal Menu = new();
+
+        /// <summary>The player pressed the pause button.</summary>
+        public Signal Pause = new();
+
+        /// <summary>The player pressed Resume on the pause panel.</summary>
+        public Signal Resume = new();
+
+        /// <summary>The player left a paused run for the main menu.</summary>
+        public Signal QuitToMenu = new();
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FlowIoC.BaseModule.Injectable.Components;
 using FlowIoC.BaseModule.ViewsMediators.View;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Modules.ShooterModule.ViewsMediators
@@ -27,11 +28,34 @@ namespace Modules.ShooterModule.ViewsMediators
 
         public event Action<Vector2> Tapped;
 
+        private readonly List<RaycastResult> _uiHits = new();
+        private PointerEventData _uiPointer;
+
         private void Update()
         {
             Pointer pointer = Pointer.current;
-            if (pointer != null && pointer.press.wasPressedThisFrame)
-                Tapped?.Invoke(pointer.position.ReadValue());
+            if (pointer == null || !pointer.press.wasPressedThisFrame)
+                return;
+
+            Vector2 position = pointer.position.ReadValue();
+            if (IsOverUi(position))
+                return;
+
+            Tapped?.Invoke(position);
+        }
+
+        /// <summary>A tap that lands on a button, a panel or any other UI is the UI's, not a throw.</summary>
+        private bool IsOverUi(Vector2 screenPoint)
+        {
+            EventSystem events = EventSystem.current;
+            if (events == null)
+                return false;
+
+            _uiPointer ??= new PointerEventData(events);
+            _uiPointer.position = screenPoint;
+            _uiHits.Clear();
+            events.RaycastAll(_uiPointer, _uiHits);
+            return _uiHits.Count > 0;
         }
 
         public void LaunchBalls(Vector2 screenPoint, int count)

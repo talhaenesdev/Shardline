@@ -21,12 +21,27 @@ namespace Modules.GameplayModule.Signals
         public Signal AwardPaneBalls = new();
         public Signal ToggleAudio = new();
         public Signal CycleGraphicsQuality = new();
+
+        /// <summary>Freeze the run where it is.</summary>
+        public Signal PauseRun = new();
+
+        /// <summary>Carry on from where the run was frozen.</summary>
+        public Signal ResumeRun = new();
+
+        /// <summary>Leave the run for the main menu without a result.</summary>
+        public Signal QuitRun = new();
     }
 
     public class GameplaySignalsOutgoing
     {
         /// <summary>A run has begun with this many balls.</summary>
         public Signal<int> RunStarted = new();
+
+        /// <summary>The run was frozen (true) or carries on (false).</summary>
+        public Signal<bool> RunPaused = new();
+
+        /// <summary>The player left the run for the main menu.</summary>
+        public Signal RunQuit = new();
 
         /// <summary>A shot was allowed: this many balls leave in one throw.</summary>
         public Signal<int> ShotGranted = new();

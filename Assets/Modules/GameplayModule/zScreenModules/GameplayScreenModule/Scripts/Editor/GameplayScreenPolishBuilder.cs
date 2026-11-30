@@ -20,6 +20,8 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
                 ImportSprites();
                 BuildHud(root.transform, out Text distance, out Text balls, out Text combo,
                     out Button audioButton, out Image soundIcon, out Button qualityButton, out Text qualityLabel);
+                BuildPause(root.transform, audioButton, qualityButton, out Button pauseButton, out GameObject pauseRoot,
+                    out Button resumeButton, out Button restartButton, out Button quitButton);
                 CreateRunOverUi(root.transform, out var runOverRoot, out var runOverCanvas,
                     out var resultPanel, out var actions, out var outOfBalls, out var title,
                     out var resultDistance, out var best, out var maxCombo, out var panes,
@@ -35,6 +37,11 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
                 serializedView.FindProperty("_audioButton").objectReferenceValue = audioButton;
                 serializedView.FindProperty("_qualityButton").objectReferenceValue = qualityButton;
                 serializedView.FindProperty("_qualityLabel").objectReferenceValue = qualityLabel;
+                serializedView.FindProperty("_pauseButton").objectReferenceValue = pauseButton;
+                serializedView.FindProperty("_pauseRoot").objectReferenceValue = pauseRoot;
+                serializedView.FindProperty("_resumeButton").objectReferenceValue = resumeButton;
+                serializedView.FindProperty("_restartButton").objectReferenceValue = restartButton;
+                serializedView.FindProperty("_quitButton").objectReferenceValue = quitButton;
                 serializedView.FindProperty("_runOverRoot").objectReferenceValue = runOverRoot;
                 serializedView.FindProperty("_runOverCanvas").objectReferenceValue = runOverCanvas;
                 serializedView.FindProperty("_resultPanel").objectReferenceValue = resultPanel;
@@ -126,6 +133,94 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
                 new Vector2(420f, 70f), 44, HudText);
             qualityLabel.text = "BALANCED";
             Soften(qualityLabel);
+        }
+
+        /// <summary>
+        /// The pause button in the top-right corner, and the pause panel after the Art Brief 3
+        /// concept: PAUSED, Resume, Restart, Menu, and the sound and quality buttons moved in from
+        /// the HUD corner so play shows nothing there but the pause button.
+        /// </summary>
+        private static void BuildPause(Transform parent, Button audioButton, Button qualityButton,
+            out Button pauseButton, out GameObject pauseRoot, out Button resume, out Button restart, out Button quit)
+        {
+            foreach (string old in new[] { "PauseButton", "PauseRoot" })
+            {
+                Transform child = parent.Find(old);
+                if (child != null)
+                    Object.DestroyImmediate(child.gameObject);
+            }
+
+            pauseButton = RoundButton(parent, "PauseButton", Art("SPR_UI_Icon_Pause"), new Vector2(-150f, -150f), out _);
+
+            pauseRoot = new GameObject("PauseRoot", typeof(RectTransform));
+            pauseRoot.transform.SetParent(parent, false);
+            Stretch((RectTransform)pauseRoot.transform);
+
+            // Like the Run Over shade, it reaches past the safe area, and it swallows every tap so
+            // nothing behind the panel - and no throw - answers while the game is frozen.
+            Image shade = NewImage(pauseRoot.transform, "Shade", Art("SPR_UI_RunOverShade"), false);
+            Stretch(shade.rectTransform);
+            shade.rectTransform.offsetMin = new Vector2(-2400f, -1200f);
+            shade.rectTransform.offsetMax = new Vector2(2400f, 1200f);
+            shade.raycastTarget = true;
+
+            Image panel = NewImage(pauseRoot.transform, "PausePanel", Art("SPR_UI_GlassPanel"), false);
+            panel.type = Image.Type.Sliced;
+            panel.pixelsPerUnitMultiplier = 0.35f;
+            panel.raycastTarget = false;
+            panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            panel.rectTransform.sizeDelta = new Vector2(1240f, 1500f);
+
+            Text title = CreateLabel(panel.transform, "Title", new Vector2(0.5f, 0.5f), new Vector2(0f, 590f),
+                new Vector2(1100f, 140f), 92, Color.white);
+            title.text = "P A U S E D";
+            Soften(title);
+
+            resume = TextButton(panel.transform, "ResumeButton", Art("SPR_UI_Icon_Play"), "R E S U M E", 340f, true);
+            restart = TextButton(panel.transform, "RestartButton", Art("SPR_UI_Icon_Restart"), "R E S T A R T", 120f, false);
+            quit = TextButton(panel.transform, "MenuButton", Art("SPR_UI_Icon_Home"), "M E N U", -100f, false);
+
+            // The HUD built these in the corner; on the panel they sit side by side at the bottom.
+            foreach ((Button button, float x) in new[] { (audioButton, -170f), (qualityButton, 170f) })
+            {
+                RectTransform rect = (RectTransform)button.transform;
+                rect.SetParent(panel.transform, false);
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = new Vector2(x, -430f);
+            }
+
+            pauseRoot.SetActive(false);
+        }
+
+        private static Button TextButton(Transform parent, string name, Sprite icon, string caption, float y, bool primary)
+        {
+            Image background = NewImage(parent, name, Art("SPR_UI_GlassPanel"), false);
+            background.type = Image.Type.Sliced;
+            background.pixelsPerUnitMultiplier = 0.6f;
+            background.color = primary ? new Color(0.35f, 0.85f, 1f, 1f) : new Color(0.65f, 0.85f, 0.95f, 0.9f);
+            RectTransform rect = background.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(0f, y);
+            rect.sizeDelta = new Vector2(940f, 180f);
+
+            Image glyph = NewImage(background.transform, "Icon", icon, true);
+            glyph.raycastTarget = false;
+            glyph.rectTransform.anchorMin = glyph.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            glyph.rectTransform.anchoredPosition = new Vector2(130f, 0f);
+            glyph.rectTransform.sizeDelta = new Vector2(150f, 150f);
+
+            Text label = CreateLabel(background.transform, "Label", new Vector2(0.5f, 0.5f), new Vector2(70f, 0f),
+                new Vector2(700f, 160f), 70, Color.white);
+            label.text = caption;
+            Soften(label);
+
+            Button button = background.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            ColorBlock colors = button.colors;
+            colors.pressedColor = new Color(0.75f, 0.95f, 1f, 1f);
+            colors.fadeDuration = 0.06f;
+            button.colors = colors;
+            return button;
         }
 
         private static Button RoundButton(Transform parent, string name, Sprite sprite, Vector2 position, out Image icon)

@@ -11,7 +11,7 @@ namespace Modules.GameplayModule.Controllers
 
         public override void Execute()
         {
-            if (_runModel.IsRunning && _runModel.Balls > 0)
+            if (_runModel.IsRunning && !_runModel.IsPaused && _runModel.Balls > 0)
                 return;
 
             Retain();

@@ -7,6 +7,9 @@ namespace Modules.GameplayModule.Models
         private const string BestDistanceKey = "shardline.bestDistance";
         public bool IsTicking { get; set; }
         public bool IsHooked  { get; set; }
+        public bool IsPaused  { get; private set; }
+
+        public void SetPaused(bool paused) => IsPaused = paused;
 
         public bool  IsRunning    { get; private set; }
         public int   Balls        { get; private set; }

@@ -48,6 +48,7 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<ReportDistanceCommand>();
 
             CommandBinder.Bind(_signals.Incoming.StartRun)
+                .ToSequence<ClearPauseCommand>()
                 .ToSequence<BeginRunCommand>()
                 .ToSequence<StartFrameTickCommand>()
                 .ToSequence<AnnounceRunStartedCommand>()
@@ -83,6 +84,16 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<CycleGraphicsQualityCommand>()
                 .ToSequence<ApplyGraphicsQualityCommand>()
                 .ToSequence<PublishGameplayRecordCommand>();
+
+            CommandBinder.Bind(_signals.Incoming.PauseRun).ToSequence<PauseRunCommand>();
+            CommandBinder.Bind(_signals.Incoming.ResumeRun).ToSequence<ResumeRunCommand>();
+
+            // Leaving mid-run: time runs again, the run ends without a result, the menu is asked for.
+            CommandBinder.Bind(_signals.Incoming.QuitRun)
+                .ToSequence<ClearPauseCommand>()
+                .ToSequence<QuitRunCommand>()
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<SignalDispatchCommand>(_signals.Outgoing.RunQuit);
         }
 
         public override void Launch()
