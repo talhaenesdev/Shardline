@@ -27,6 +27,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _signals.Incoming.ShowDistance.RemoveListener(_view.ShowDistance);
             _signals.Incoming.ShowCombo.RemoveListener(_view.ShowCombo);
             _signals.Incoming.ShowGraphicsQuality.RemoveListener(_view.ShowGraphicsQuality);
+            _signals.Incoming.ShowMuted.RemoveListener(_view.ShowMuted);
             _signals.Incoming.ShowRunResult.RemoveListener(_view.ShowRunResult);
         }
 
@@ -59,6 +60,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _signals.Incoming.ShowDistance.AddListener(_view.ShowDistance);
             _signals.Incoming.ShowCombo.AddListener(_view.ShowCombo);
             _signals.Incoming.ShowGraphicsQuality.AddListener(_view.ShowGraphicsQuality);
+            _signals.Incoming.ShowMuted.AddListener(_view.ShowMuted);
             _signals.Incoming.ShowRunResult.AddListener(_view.ShowRunResult);
             _view.ToggleAudio += OnToggleAudio;
             _view.CycleGraphicsQuality += OnCycleGraphicsQuality;
@@ -72,6 +74,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _signals.Incoming.ShowDistance.RemoveListener(_view.ShowDistance);
             _signals.Incoming.ShowCombo.RemoveListener(_view.ShowCombo);
             _signals.Incoming.ShowGraphicsQuality.RemoveListener(_view.ShowGraphicsQuality);
+            _signals.Incoming.ShowMuted.RemoveListener(_view.ShowMuted);
             _signals.Incoming.ShowRunResult.RemoveListener(_view.ShowRunResult);
             _view.ToggleAudio -= OnToggleAudio;
             _view.CycleGraphicsQuality -= OnCycleGraphicsQuality;

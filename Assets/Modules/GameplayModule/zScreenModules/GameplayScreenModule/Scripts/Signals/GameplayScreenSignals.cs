@@ -19,6 +19,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
         public Signal<float> ShowDistance = new();
         public Signal<int> ShowCombo = new();
         public Signal<int> ShowGraphicsQuality = new();
+
+        /// <summary>Sound was muted (true) or unmuted while the screen is up.</summary>
+        public Signal<bool> ShowMuted = new();
         public Signal<RunResultVO> ShowRunResult = new();
     }
 

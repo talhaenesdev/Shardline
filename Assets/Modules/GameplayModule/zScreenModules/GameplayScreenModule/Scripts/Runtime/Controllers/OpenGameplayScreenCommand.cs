@@ -1,6 +1,8 @@
 using System;
 using FlowIoC.BaseModule.Controller;
 using FlowIoC.BaseModule.Injectable.Attributes;
+using FlowIoC.BaseModule.SharedData;
+using Modules.GameplayModule.Shared.Data.UnityObjects;
 using FlowIoC.ConsoleModule;
 using FlowIoC.ScreenModule.Service;
 using Modules.GameplayModule.GameplayScreenModule.ViewsMediators;
@@ -9,8 +11,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.Controllers
 {
     internal class OpenGameplayScreenCommand : Command
     {
-        [Inject]      private IScreenService _screenService { get; set; }
-        [SignalParam] private int            _balls         { get; set; }
+        [Inject]      private IScreenService   _screenService { get; set; }
+        [Inject]      private ISharedDataModel _sharedData    { get; set; }
+        [SignalParam] private int              _balls         { get; set; }
 
         /// <summary>
         /// Three ways out, and every one of them resolves the retain: the screen opened, the screen
@@ -23,6 +26,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.Controllers
 
             FlowLogger.Log("Execute - OpenGameplayScreenCommand");
             int balls = _balls;
+            RD_GameplayRecord record = _sharedData.GetScriptable<RD_GameplayRecord>();
 
             try
             {
@@ -36,6 +40,12 @@ namespace Modules.GameplayModule.GameplayScreenModule.Controllers
                 }
 
                 screen.ShowBalls(balls);
+                if (record != null)
+                {
+                    screen.ShowMuted(record.IsMuted);
+                    screen.ShowGraphicsQuality(record.GraphicsQuality);
+                }
+
                 Release();
             }
             catch (Exception exception)

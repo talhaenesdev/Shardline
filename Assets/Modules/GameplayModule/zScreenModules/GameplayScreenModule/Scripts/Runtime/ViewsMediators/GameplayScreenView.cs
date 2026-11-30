@@ -17,6 +17,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Button _audioButton;
         [SerializeField] private Button _qualityButton;
         [SerializeField] private Text _qualityLabel;
+        [SerializeField] private Image _soundIcon;
+        [SerializeField] private Sprite _soundOnSprite;
+        [SerializeField] private Sprite _soundOffSprite;
         [Header("Run Over")]
         [SerializeField] private GameObject _runOverRoot;
         [SerializeField] private CanvasGroup _runOverCanvas;
@@ -60,6 +63,12 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         private void RetryClicked() => Retry?.Invoke();
         private void MenuClicked() => Menu?.Invoke();
         public void ShowGraphicsQuality(int level) => _qualityLabel.text = level == 0 ? "BATTERY" : level == 2 ? "ULTRA" : "BALANCED";
+
+        public void ShowMuted(bool muted)
+        {
+            if (_soundIcon != null)
+                _soundIcon.sprite = muted ? _soundOffSprite : _soundOnSprite;
+        }
 
         public override void BeforeScreenActivation()
         {

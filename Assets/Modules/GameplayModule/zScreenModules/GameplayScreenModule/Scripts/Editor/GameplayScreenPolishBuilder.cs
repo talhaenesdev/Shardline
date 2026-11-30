@@ -17,12 +17,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
             try
             {
                 var view = root.GetComponent<GameplayScreenView>();
-                var distance = CreateLabel(root.transform, "DistanceLabel", new Vector2(0.5f, 1f),
-                    new Vector2(0f, -70f), new Vector2(460f, 90f), 46, new Color(0.73f, 0.94f, 1f));
-                var combo = CreateLabel(root.transform, "ComboLabel", new Vector2(0.5f, 0.72f),
-                    Vector2.zero, new Vector2(680f, 110f), 58, new Color(0.25f, 0.95f, 1f));
-                var audioButton = CreateAudioButton(root.transform);
-                var qualityButton = CreateQualityButton(root.transform, out var qualityLabel);
+                ImportSprites();
+                BuildHud(root.transform, out Text distance, out Text balls, out Text combo,
+                    out Button audioButton, out Image soundIcon, out Button qualityButton, out Text qualityLabel);
                 CreateRunOverUi(root.transform, out var runOverRoot, out var runOverCanvas,
                     out var resultPanel, out var actions, out var outOfBalls, out var title,
                     out var resultDistance, out var best, out var maxCombo, out var panes,
@@ -30,6 +27,10 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
 
                 var serializedView = new SerializedObject(view);
                 serializedView.FindProperty("_distanceLabel").objectReferenceValue = distance;
+                serializedView.FindProperty("_ballsLabel").objectReferenceValue = balls;
+                serializedView.FindProperty("_soundIcon").objectReferenceValue = soundIcon;
+                serializedView.FindProperty("_soundOnSprite").objectReferenceValue = Art("SPR_UI_Icon_SoundOn");
+                serializedView.FindProperty("_soundOffSprite").objectReferenceValue = Art("SPR_UI_Icon_SoundOff");
                 serializedView.FindProperty("_comboLabel").objectReferenceValue = combo;
                 serializedView.FindProperty("_audioButton").objectReferenceValue = audioButton;
                 serializedView.FindProperty("_qualityButton").objectReferenceValue = qualityButton;
@@ -61,6 +62,99 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
         }
 
         private const string ArtFolder = "Assets/Modules/GameplayModule/zScreenModules/GameplayScreenModule/Art";
+
+        private static readonly Color HudText  = new(0.93f, 0.99f, 1f);
+        private static readonly Color HudCyan  = new(0.42f, 0.97f, 1f);
+        private static readonly Color HudGlass = new(0.08f, 0.2f, 0.3f, 0.78f);
+
+        /// <summary>
+        /// The run HUD after the Art Brief 3 concept, kept to the top of the screen so the centre
+        /// stays clear: distance, then the ball count in a dark glass capsule, then the combo; round
+        /// glass sound and quality buttons in the top-right corner. Sized for the ScreenManager
+        /// canvas, which is about 4800 units wide on a landscape phone.
+        /// </summary>
+        private static void BuildHud(Transform parent, out Text distance, out Text balls, out Text combo,
+            out Button audioButton, out Image soundIcon, out Button qualityButton, out Text qualityLabel)
+        {
+            foreach (string old in new[] { "DistanceLabel", "BallCounter", "ComboLabel", "AudioButton", "QualityButton" })
+            {
+                Transform child = parent.Find(old);
+                if (child != null)
+                    Object.DestroyImmediate(child.gameObject);
+            }
+
+            distance = CreateLabel(parent, "DistanceLabel", new Vector2(0.5f, 1f), new Vector2(0f, -85f),
+                new Vector2(900f, 110f), 74, HudText);
+            distance.text = "0 m";
+            Soften(distance);
+
+            // Dark glass keeps white numbers readable over the brightest themes.
+            Image capsule = NewImage(parent, "BallCounter", Art("SPR_UI_GlassPanel"), false);
+            capsule.type = Image.Type.Sliced;
+            capsule.pixelsPerUnitMultiplier = 0.5f;
+            capsule.color = HudGlass;
+            capsule.raycastTarget = false;
+            RectTransform capsuleRect = capsule.rectTransform;
+            capsuleRect.anchorMin = capsuleRect.anchorMax = new Vector2(0.5f, 1f);
+            capsuleRect.pivot = new Vector2(0.5f, 1f);
+            capsuleRect.anchoredPosition = new Vector2(0f, -150f);
+            capsuleRect.sizeDelta = new Vector2(560f, 210f);
+
+            Image ball = NewImage(capsule.transform, "BallIcon", Art("SPR_UI_Icon_Ball"), true);
+            ball.raycastTarget = false;
+            ball.rectTransform.anchorMin = ball.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            ball.rectTransform.anchoredPosition = new Vector2(140f, 0f);
+            ball.rectTransform.sizeDelta = new Vector2(150f, 150f);
+
+            balls = CreateLabel(capsule.transform, "BallsLabel", new Vector2(0f, 0.5f), new Vector2(345f, 0f),
+                new Vector2(300f, 190f), 150, Color.white);
+            balls.alignment = TextAnchor.MiddleCenter;
+            balls.text = "25";
+            Soften(balls);
+
+            combo = CreateLabel(parent, "ComboLabel", new Vector2(0.5f, 1f), new Vector2(0f, -455f),
+                new Vector2(1200f, 150f), 104, HudCyan);
+            combo.text = string.Empty;
+            Soften(combo);
+            Shadow glow = combo.gameObject.AddComponent<Shadow>();
+            glow.effectColor = new Color(0.1f, 0.75f, 1f, 0.45f);
+            glow.effectDistance = new Vector2(0f, -8f);
+
+            audioButton = RoundButton(parent, "AudioButton", Art("SPR_UI_Icon_SoundOn"), new Vector2(-420f, -150f), out soundIcon);
+            qualityButton = RoundButton(parent, "QualityButton", Art("SPR_UI_Icon_Quality"), new Vector2(-150f, -150f), out _);
+            qualityLabel = CreateLabel(qualityButton.transform, "Label", new Vector2(0.5f, 0f), new Vector2(0f, -40f),
+                new Vector2(420f, 70f), 44, HudText);
+            qualityLabel.text = "BALANCED";
+            Soften(qualityLabel);
+        }
+
+        private static Button RoundButton(Transform parent, string name, Sprite sprite, Vector2 position, out Image icon)
+        {
+            icon = NewImage(parent, name, sprite, true);
+            RectTransform rect = icon.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(220f, 220f);
+            Button button = icon.gameObject.AddComponent<Button>();
+            button.targetGraphic = icon;
+            ColorBlock colors = button.colors;
+            colors.pressedColor = new Color(0.7f, 0.95f, 1f, 1f);
+            colors.fadeDuration = 0.06f;
+            button.colors = colors;
+            return button;
+        }
+
+        /// <summary>A soft dark outline instead of the hard black one, so text sits on any theme.</summary>
+        private static void Soften(Text label)
+        {
+            Outline outline = label.GetComponent<Outline>();
+            if (outline == null)
+                return;
+
+            outline.effectColor = new Color(0.02f, 0.08f, 0.16f, 0.55f);
+            outline.effectDistance = new Vector2(4f, -4f);
+        }
 
         /// <summary>
         /// The Run Over screen after Art Brief 5: a frosted glass panel with the distance large in
