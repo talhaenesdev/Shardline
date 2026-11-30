@@ -45,6 +45,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
                 serializedView.FindProperty("_comboResultLabel").objectReferenceValue = maxCombo;
                 serializedView.FindProperty("_panesLabel").objectReferenceValue = panes;
                 serializedView.FindProperty("_newBestLabel").objectReferenceValue = newBest;
+                serializedView.FindProperty("_newBestBadge").objectReferenceValue = newBest.transform.parent.gameObject;
                 serializedView.FindProperty("_retryButton").objectReferenceValue = retry;
                 serializedView.FindProperty("_menuButton").objectReferenceValue = menu;
                 serializedView.ApplyModifiedPropertiesWithoutUndo();
@@ -59,102 +60,165 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
             Debug.Log("Shardline gameplay HUD polish applied.");
         }
 
+        private const string ArtFolder = "Assets/Modules/GameplayModule/zScreenModules/GameplayScreenModule/Art";
+
+        /// <summary>
+        /// The Run Over screen after Art Brief 5: a frosted glass panel with the distance large in
+        /// the middle, best and max combo on one row, panes under it, and the brief's own RETRY and
+        /// round MENU buttons. Sizes are for the ScreenManager canvas (reference 1080x2400, so a
+        /// landscape phone sees a canvas about 4800 units wide).
+        /// </summary>
         private static void CreateRunOverUi(Transform parent, out GameObject root, out CanvasGroup canvas,
             out RectTransform panel, out RectTransform actions, out Text outOfBalls, out Text title,
             out Text distance, out Text best, out Text combo, out Text panes, out Text newBest,
             out Button retry, out Button menu)
         {
+            ImportSprites();
+
             Transform old = parent.Find("RunOverRoot");
             if (old != null)
                 Object.DestroyImmediate(old.gameObject);
 
-            root = new GameObject("RunOverRoot", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+            root = new GameObject("RunOverRoot", typeof(RectTransform), typeof(CanvasGroup));
             root.transform.SetParent(parent, false);
-            var rootRect = (RectTransform)root.transform;
-            Stretch(rootRect);
+            Stretch((RectTransform)root.transform);
             canvas = root.GetComponent<CanvasGroup>();
-            var shade = root.GetComponent<Image>();
-            shade.color = new Color(0.015f, 0.035f, 0.075f, 0.48f);
+
+            // The screen sits inside the safe area; the shade reaches well past it so its edges
+            // never show as a hard frame on wide phones.
+            Image shade = NewImage(root.transform, "Shade", Art("SPR_UI_RunOverShade"), false);
+            Stretch(shade.rectTransform);
+            shade.rectTransform.offsetMin = new Vector2(-2400f, -1200f);
+            shade.rectTransform.offsetMax = new Vector2(2400f, 1200f);
             shade.raycastTarget = true;
 
             outOfBalls = CreateLabel(root.transform, "OutOfBalls", new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(800f, 130f), 54, new Color(0.78f, 0.97f, 1f));
-            outOfBalls.text = "OUT OF BALLS";
+                new Vector2(2600f, 260f), 110, new Color(0.82f, 0.98f, 1f));
+            outOfBalls.text = "O U T    O F    B A L L S";
 
-            var panelGo = new GameObject("ResultPanel", typeof(RectTransform), typeof(Image), typeof(Outline));
-            panelGo.transform.SetParent(root.transform, false);
-            panel = panelGo.GetComponent<RectTransform>();
-            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.56f);
-            panel.sizeDelta = new Vector2(690f, 460f);
-            var panelImage = panelGo.GetComponent<Image>();
-            panelImage.color = new Color(0.035f, 0.1f, 0.16f, 0.84f);
+            Image panelImage = NewImage(root.transform, "ResultPanel", Art("SPR_UI_GlassPanel"), false);
+            panelImage.type = Image.Type.Sliced;
+            panelImage.pixelsPerUnitMultiplier = 0.35f;
             panelImage.raycastTarget = false;
-            var panelOutline = panelGo.GetComponent<Outline>();
-            panelOutline.effectColor = new Color(0.25f, 0.95f, 1f, 0.9f);
-            panelOutline.effectDistance = new Vector2(3f, -3f);
+            panel = panelImage.rectTransform;
+            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.6f);
+            panel.sizeDelta = new Vector2(1560f, 1080f);
 
-            newBest = PanelLabel(panel, "NewBest", 172f, 27, new Color(0.35f, 1f, 1f), "NEW BEST");
-            title = PanelLabel(panel, "Title", 122f, 38, Color.white, "RUN OVER");
-            distance = PanelLabel(panel, "Distance", 48f, 78, Color.white, "1240 m");
-            best = PanelLabel(panel, "Best", -38f, 27, new Color(0.72f, 0.93f, 1f), "BEST 2310 m");
-            combo = PanelLabel(panel, "MaxCombo", -82f, 27, new Color(0.72f, 0.93f, 1f), "MAX COMBO x12");
-            panes = PanelLabel(panel, "Panes", -136f, 25, new Color(0.45f, 0.95f, 1f), "◇  PANES 86");
+            // The view shows and hides _newBestLabel's GameObject, so the ribbon itself carries the
+            // label's Text and appears and disappears as one piece.
+            Image ribbon = NewImage(panel, "NewBest", Art("SPR_UI_GlassPanel"), false);
+            ribbon.type = Image.Type.Sliced;
+            ribbon.pixelsPerUnitMultiplier = 0.9f;
+            ribbon.color = new Color(0.55f, 1f, 1f, 1f);
+            ribbon.raycastTarget = false;
+            ribbon.rectTransform.anchorMin = ribbon.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            ribbon.rectTransform.anchoredPosition = new Vector2(0f, 300f);
+            ribbon.rectTransform.sizeDelta = new Vector2(560f, 110f);
+            Text ribbonText = CreateLabel(ribbon.transform, "Label", new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(560f, 110f), 50, new Color(0.75f, 1f, 1f));
+            ribbonText.text = "N E W   B E S T";
+            newBest = ribbonText;
 
-            var actionsGo = new GameObject("Actions", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            title = PanelLabel(panel, "Title", 410f, 68, Color.white, "R U N    O V E R");
+            distance = PanelLabel(panel, "Distance", 140f, 250, Color.white, "1240 m");
+
+            Image divider = NewImage(panel, "Divider", null, false);
+            divider.color = new Color(0.55f, 0.95f, 1f, 0.55f);
+            divider.raycastTarget = false;
+            divider.rectTransform.anchorMin = divider.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            divider.rectTransform.anchoredPosition = new Vector2(0f, -30f);
+            divider.rectTransform.sizeDelta = new Vector2(1200f, 5f);
+
+            best = PanelLabel(panel, "Best", -150f, 60, new Color(0.78f, 0.95f, 1f), "BEST  2310 m");
+            best.rectTransform.anchoredPosition = new Vector2(-330f, -150f);
+            best.rectTransform.sizeDelta = new Vector2(620f, 100f);
+            Text separator = PanelLabel(panel, "Separator", -150f, 60, new Color(0.55f, 0.95f, 1f, 0.7f), "|");
+            separator.rectTransform.sizeDelta = new Vector2(60f, 100f);
+            combo = PanelLabel(panel, "MaxCombo", -150f, 60, new Color(0.78f, 0.95f, 1f), "MAX COMBO  x12");
+            combo.rectTransform.anchoredPosition = new Vector2(330f, -150f);
+            combo.rectTransform.sizeDelta = new Vector2(620f, 100f);
+            panes = PanelLabel(panel, "Panes", -300f, 58, new Color(0.5f, 0.97f, 1f), "PANES  86");
+
+            GameObject actionsGo = new("Actions", typeof(RectTransform), typeof(HorizontalLayoutGroup));
             actionsGo.transform.SetParent(root.transform, false);
             actions = actionsGo.GetComponent<RectTransform>();
-            actions.anchorMin = actions.anchorMax = new Vector2(0.5f, 0.14f);
-            actions.sizeDelta = new Vector2(620f, 120f);
-            var layout = actionsGo.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 24f;
+            actions.anchorMin = actions.anchorMax = new Vector2(0.5f, 0.16f);
+            actions.sizeDelta = new Vector2(1500f, 460f);
+            HorizontalLayoutGroup layout = actionsGo.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 60f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = false;
             layout.childControlHeight = false;
 
-            retry = CreateGlassButton(actions, "RetryButton", "↻  RETRY", new Vector2(410f, 105f), true);
-            menu = CreateGlassButton(actions, "MenuButton", "⌂  MENU", new Vector2(180f, 105f), false);
+            retry = CreateGlassButton(actions, "RetryButton", Art("SPR_UI_Button_Retry"), new Vector2(900f, 330f));
+            menu = CreateGlassButton(actions, "MenuButton", Art("SPR_UI_Button_Menu"), new Vector2(400f, 446f));
             root.SetActive(false);
         }
 
         private static Text PanelLabel(Transform parent, string name, float y, int size, Color color, string value)
         {
             Text label = CreateLabel(parent, name, new Vector2(0.5f, 0.5f), new Vector2(0f, y),
-                new Vector2(620f, size + 32f), size, color);
+                new Vector2(1400f, size + 60f), size, color);
             label.text = value;
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 18;
+            label.resizeTextMinSize = 24;
             label.resizeTextMaxSize = size;
             return label;
         }
 
-        private static Button CreateGlassButton(Transform parent, string name, string caption, Vector2 size, bool primary)
+        private static Button CreateGlassButton(Transform parent, string name, Sprite sprite, Vector2 size)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Outline), typeof(Button), typeof(LayoutElement));
+            GameObject go = new(name, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
             go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.sizeDelta = size;
-            var layout = go.GetComponent<LayoutElement>();
+            go.GetComponent<RectTransform>().sizeDelta = size;
+            LayoutElement layout = go.GetComponent<LayoutElement>();
             layout.preferredWidth = size.x;
             layout.preferredHeight = size.y;
-            var image = go.GetComponent<Image>();
-            image.color = primary ? new Color(0.04f, 0.28f, 0.36f, 0.94f) : new Color(0.03f, 0.1f, 0.17f, 0.9f);
-            var outline = go.GetComponent<Outline>();
-            outline.effectColor = new Color(0.25f, 0.96f, 1f, primary ? 1f : 0.72f);
-            outline.effectDistance = new Vector2(3f, -3f);
-            var button = go.GetComponent<Button>();
+            Image image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            Button button = go.GetComponent<Button>();
             button.targetGraphic = image;
             ColorBlock colors = button.colors;
             colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1f, 1f, 1f, 1f);
-            colors.pressedColor = new Color(0.65f, 1f, 1f, 1f);
-            colors.colorMultiplier = 1.25f;
-            colors.fadeDuration = 0.08f;
+            colors.highlightedColor = Color.white;
+            colors.pressedColor = new Color(0.7f, 0.95f, 1f, 1f);
+            colors.fadeDuration = 0.06f;
             button.colors = colors;
-            Text label = CreateLabel(go.transform, "Label", new Vector2(0.5f, 0.5f), Vector2.zero,
-                Vector2.zero, primary ? 34 : 28, Color.white);
-            Stretch(label.rectTransform);
-            label.text = caption;
             return button;
+        }
+
+        private static Image NewImage(Transform parent, string name, Sprite sprite, bool preserveAspect)
+        {
+            GameObject go = new(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(parent, false);
+            Image image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.preserveAspect = preserveAspect;
+            return image;
+        }
+
+        private static Sprite Art(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtFolder}/{name}.png");
+
+        private static void ImportSprites()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { ArtFolder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (AssetImporter.GetAtPath(path) is not TextureImporter importer)
+                    continue;
+
+                Vector4 border = path.EndsWith("SPR_UI_GlassPanel.png") ? new Vector4(80f, 80f, 80f, 80f) : Vector4.zero;
+                if (importer.textureType == TextureImporterType.Sprite && importer.spriteBorder == border)
+                    continue;
+
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.spriteBorder = border;
+                importer.SaveAndReimport();
+            }
         }
 
         private static void Stretch(RectTransform rect)

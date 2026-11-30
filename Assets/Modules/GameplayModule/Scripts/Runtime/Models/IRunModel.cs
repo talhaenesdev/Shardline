@@ -22,7 +22,14 @@ namespace Modules.GameplayModule.Models
         void SpendBall();
         void AddBalls(int count);
         void Advance(float deltaTime);
-        void AddCombo();
+        int MaxCombo    { get; }
+        int PanesBroken { get; }
+
+        /// <summary>A throw left the hand. True when it broke the combo because the throw before missed.</summary>
+        bool RegisterShot();
+
+        /// <summary>A pane broke: one more pane, one more combo step.</summary>
+        void RecordPane();
         void CompleteRun();
     }
 }

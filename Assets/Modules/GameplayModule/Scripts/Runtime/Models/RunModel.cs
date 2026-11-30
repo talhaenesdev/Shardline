@@ -16,6 +16,18 @@ namespace Modules.GameplayModule.Models
         public int   Combo        { get; private set; }
         public float BestDistance { get; private set; } = PlayerPrefs.GetFloat(BestDistanceKey, 0f);
         public bool  LastRunWasBest { get; private set; }
+        public int   MaxCombo     { get; private set; }
+        public int   PanesBroken  { get; private set; }
+
+        /// <summary>
+        /// How far the camera may travel after a throw before that throw counts as a miss. A ball
+        /// reaches the panes ahead well within this, so a quick second tap never breaks a combo
+        /// the first ball is still on its way to keep.
+        /// </summary>
+        private const float MissWindow = 6f;
+
+        private bool  _shotUnscored;
+        private float _lastShotDistance;
 
         public void Begin(int balls, int ballsPerShot, float speed)
         {
@@ -25,7 +37,30 @@ namespace Modules.GameplayModule.Models
             Speed        = speed;
             Distance     = 0f;
             Combo        = 0;
+            MaxCombo     = 0;
+            PanesBroken  = 0;
             LastRunWasBest = false;
+            _shotUnscored = false;
+        }
+
+        public bool RegisterShot()
+        {
+            bool missed = _shotUnscored && Distance - _lastShotDistance > MissWindow && Combo > 0;
+            if (missed)
+                Combo = 0;
+
+            _shotUnscored = true;
+            _lastShotDistance = Distance;
+            return missed;
+        }
+
+        public void RecordPane()
+        {
+            PanesBroken++;
+            Combo++;
+            if (Combo > MaxCombo)
+                MaxCombo = Combo;
+            _shotUnscored = false;
         }
 
         public void End() => IsRunning = false;
@@ -44,7 +79,6 @@ namespace Modules.GameplayModule.Models
 
         public void Advance(float deltaTime) => Distance += Speed * deltaTime;
 
-        public void AddCombo() => Combo++;
 
         public void CompleteRun()
         {

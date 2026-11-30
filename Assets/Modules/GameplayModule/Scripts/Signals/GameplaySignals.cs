@@ -1,4 +1,5 @@
 using FlowIoC.BaseModule.Signals;
+using Modules.GameplayModule.Shared.Data.ValueObjects;
 
 namespace Modules.GameplayModule.Signals
 {
@@ -45,6 +46,6 @@ namespace Modules.GameplayModule.Signals
         public Signal RunEnded = new();
 
         /// <summary>Final distance, previous/best distance, panes, max combo and new-best state.</summary>
-        public Signal<float, float, int, bool> RunResultReady = new();
+        public Signal<RunResultVO> RunResultReady = new();
     }
 }

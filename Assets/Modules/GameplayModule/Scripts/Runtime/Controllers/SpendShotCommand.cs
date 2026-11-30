@@ -15,6 +15,8 @@ namespace Modules.GameplayModule.Controllers
         public override void Execute()
         {
             _runModel.SpendBall();
+            if (_runModel.RegisterShot())
+                _signals.Outgoing.ComboChanged.Dispatch(_runModel.Combo);
             _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
             _signals.Outgoing.ShotGranted.Dispatch(_runModel.BallsPerShot);
             _internalSignals.ShotAudio.Dispatch();

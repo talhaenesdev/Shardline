@@ -1,6 +1,7 @@
 using System.Collections;
 using FlowIoC.BaseModule.Injectable.Components;
 using FlowIoC.ScreenModule.ViewsMediators.Screen;
+using Modules.GameplayModule.Shared.Data.ValueObjects;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,6 +29,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Text _comboResultLabel;
         [SerializeField] private Text _panesLabel;
         [SerializeField] private Text _newBestLabel;
+        [SerializeField] private GameObject _newBestBadge;
         [SerializeField] private Button _retryButton;
         [SerializeField] private Button _menuButton;
 
@@ -79,17 +81,17 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _comboPulse = combo > 1 ? 1f : 0f;
         }
 
-        public void ShowRunResult(float distance, float bestDistance, int panes, bool isNewBest)
+        public void ShowRunResult(RunResultVO result)
         {
             StopAllCoroutines();
-            _distanceResultLabel.text = $"{Mathf.FloorToInt(distance)} m";
-            _bestLabel.text = $"BEST {Mathf.FloorToInt(bestDistance)} m";
-            _comboResultLabel.text = $"MAX COMBO x{panes}";
-            _panesLabel.text = $"◇  PANES {panes}";
-            _titleLabel.text = "RUN OVER";
-            _newBestLabel.gameObject.SetActive(isNewBest);
-            _distanceResultLabel.color = isNewBest
-                ? new Color(0.45f, 1f, 1f, 1f)
+            _distanceResultLabel.text = $"{Mathf.FloorToInt(result.Distance)} m";
+            _bestLabel.text = $"BEST  {Mathf.FloorToInt(result.BestDistance)} m";
+            _comboResultLabel.text = $"MAX COMBO  x{result.MaxCombo}";
+            _panesLabel.text = $"PANES  {result.PanesBroken}";
+            _titleLabel.text = "R U N    O V E R";
+            (_newBestBadge != null ? _newBestBadge : _newBestLabel.gameObject).SetActive(result.IsNewBest);
+            _distanceResultLabel.color = result.IsNewBest
+                ? new Color(0.55f, 1f, 1f, 1f)
                 : Color.white;
             ApplyResponsiveLayout();
             StartCoroutine(PlayRunOverSequence());
@@ -141,7 +143,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
 
         private void SetHudVisible(bool visible)
         {
-            _ballsLabel.gameObject.SetActive(visible);
+            // The ball count sits in a counter with its icon; hide the whole counter.
+            Transform counter = _ballsLabel.transform.parent;
+            (counter != null && counter != transform ? counter.gameObject : _ballsLabel.gameObject).SetActive(visible);
             _distanceLabel.gameObject.SetActive(visible);
             _comboLabel.gameObject.SetActive(visible);
             _audioButton.gameObject.SetActive(visible);
@@ -151,25 +155,27 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         private void ApplyResponsiveLayout()
         {
             bool wide = (float)Screen.width / Screen.height >= 2f;
+            // Wide phones (20:9 and wider): the panel on the left, Retry over Menu on the right.
+            // Anything narrower: the panel centred with the two buttons in a row underneath.
             if (wide)
             {
-                _resultPanel.anchorMin = _resultPanel.anchorMax = new Vector2(0.32f, 0.5f);
+                _resultPanel.anchorMin = _resultPanel.anchorMax = new Vector2(0.38f, 0.52f);
                 _resultPanel.anchoredPosition = Vector2.zero;
-                _actions.anchorMin = _actions.anchorMax = new Vector2(0.75f, 0.5f);
+                _actions.anchorMin = _actions.anchorMax = new Vector2(0.78f, 0.5f);
                 _actions.anchoredPosition = Vector2.zero;
-                _actions.sizeDelta = new Vector2(330f, 270f);
+                _actions.sizeDelta = new Vector2(960f, 1000f);
                 var layout = _actions.GetComponent<HorizontalLayoutGroup>();
                 layout.enabled = false;
-                PlaceWideButton(_retryButton, 60f, new Vector2(330f, 112f));
-                PlaceWideButton(_menuButton, -75f, new Vector2(240f, 96f));
+                PlaceWideButton(_retryButton, 190f, new Vector2(900f, 330f));
+                PlaceWideButton(_menuButton, -260f, new Vector2(400f, 446f));
             }
             else
             {
-                _resultPanel.anchorMin = _resultPanel.anchorMax = new Vector2(0.5f, 0.56f);
+                _resultPanel.anchorMin = _resultPanel.anchorMax = new Vector2(0.5f, 0.6f);
                 _resultPanel.anchoredPosition = Vector2.zero;
-                _actions.anchorMin = _actions.anchorMax = new Vector2(0.5f, 0.14f);
+                _actions.anchorMin = _actions.anchorMax = new Vector2(0.5f, 0.16f);
                 _actions.anchoredPosition = Vector2.zero;
-                _actions.sizeDelta = new Vector2(620f, 120f);
+                _actions.sizeDelta = new Vector2(1500f, 460f);
                 _actions.GetComponent<HorizontalLayoutGroup>().enabled = true;
             }
         }

@@ -1,6 +1,7 @@
 using FlowIoC.BaseModule.Controller;
 using FlowIoC.BaseModule.Injectable.Attributes;
 using Modules.GameplayModule.Models;
+using Modules.GameplayModule.Shared.Data.ValueObjects;
 using Modules.GameplayModule.Signals;
 
 namespace Modules.GameplayModule.Controllers
@@ -16,11 +17,14 @@ namespace Modules.GameplayModule.Controllers
             _runModel.IsTicking = false;
             _runModel.CompleteRun();
             _signals.Outgoing.RunEnded.Dispatch();
-            _signals.Outgoing.RunResultReady.Dispatch(
-                _runModel.Distance,
-                _runModel.BestDistance,
-                _runModel.Combo,
-                _runModel.LastRunWasBest);
+            _signals.Outgoing.RunResultReady.Dispatch(new RunResultVO
+            {
+                Distance = _runModel.Distance,
+                BestDistance = _runModel.BestDistance,
+                MaxCombo = _runModel.MaxCombo,
+                PanesBroken = _runModel.PanesBroken,
+                IsNewBest = _runModel.LastRunWasBest,
+            });
         }
     }
 }
