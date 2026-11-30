@@ -39,6 +39,14 @@ namespace Modules.GameplayModule.RootsContexts
         {
             base.CommandBindings();
 
+            // Before any run the world is already built at distance zero, so the main menu sits
+            // over the live sky city instead of empty air.
+            CommandBinder.Bind(_internalSignals.Boot)
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<ApplyGraphicsQualityCommand>()
+                .ToSequence<ApplySavedAudioMuteCommand>()
+                .ToSequence<ReportDistanceCommand>();
+
             CommandBinder.Bind(_signals.Incoming.StartRun)
                 .ToSequence<BeginRunCommand>()
                 .ToSequence<StartFrameTickCommand>()
@@ -60,18 +68,27 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<JudgeOutOfBallsCommand>()
                 .ToSequence<WaitSecondsCommand>(RunConstants.LastBallGrace)
                 .ToSequence<JudgeOutOfBallsCommand>()
-                .ToSequence<EndRunCommand>();
+                .ToSequence<EndRunCommand>()
+                .ToSequence<PublishGameplayRecordCommand>();
 
             CommandBinder.Bind(_signals.Incoming.AwardPaneBalls)
                 .ToSequence<AwardPaneBallsCommand>()
                 .ToSequence<PlayHitPauseCommand>();
 
             CommandBinder.Bind(_signals.Incoming.ToggleAudio)
-                .ToSequence<ToggleAudioCommand>();
+                .ToSequence<ToggleAudioCommand>()
+                .ToSequence<PublishGameplayRecordCommand>();
 
             CommandBinder.Bind(_signals.Incoming.CycleGraphicsQuality)
                 .ToSequence<CycleGraphicsQualityCommand>()
-                .ToSequence<ApplyGraphicsQualityCommand>();
+                .ToSequence<ApplyGraphicsQualityCommand>()
+                .ToSequence<PublishGameplayRecordCommand>();
+        }
+
+        public override void Launch()
+        {
+            base.Launch();
+            _internalSignals.Boot.Dispatch();
         }
     }
 }

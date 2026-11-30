@@ -6,43 +6,66 @@ using UnityEngine.UI;
 
 namespace Modules.MainModule.MainScreenModule.ViewsMediators
 {
+    /// <summary>
+    /// The glass main menu over the live sky city: the Shardline logo, a Play button that breathes,
+    /// the best distance, and round sound and graphics-quality buttons.
+    /// </summary>
     [RequireComponent(typeof(ViewInjector))]
     public class MainScreenView : ScreenView
     {
-        [SerializeField] private Button _playButton;
+        private static readonly string[] QualityNames = { "BATTERY", "BALANCED", "ULTRA" };
+
+        [SerializeField] private Button        _playButton;
+        [SerializeField] private Button        _soundButton;
+        [SerializeField] private Image         _soundIcon;
+        [SerializeField] private Sprite        _soundOnSprite;
+        [SerializeField] private Sprite        _soundOffSprite;
+        [SerializeField] private Button        _qualityButton;
+        [SerializeField] private Text          _qualityLabel;
+        [SerializeField] private Text          _bestLabel;
+        [SerializeField] private RectTransform _logo;
 
         public Action PlayClicked;
+        public Action SoundClicked;
+        public Action QualityClicked;
+
+        private float _time;
 
         private void OnEnable()
         {
             _playButton.onClick.AddListener(OnPlayClicked);
+            _soundButton.onClick.AddListener(OnSoundClicked);
+            _qualityButton.onClick.AddListener(OnQualityClicked);
         }
 
         private void OnDisable()
         {
             _playButton.onClick.RemoveListener(OnPlayClicked);
+            _soundButton.onClick.RemoveListener(OnSoundClicked);
+            _qualityButton.onClick.RemoveListener(OnQualityClicked);
         }
 
         private void OnPlayClicked() => PlayClicked?.Invoke();
+        private void OnSoundClicked() => SoundClicked?.Invoke();
+        private void OnQualityClicked() => QualityClicked?.Invoke();
 
-        /// <summary>
-        /// This method runs if screenData.HasShowAnimation bool is true.
-        /// If you don't use custom animations delete this method.
-        /// </summary>
-        protected override void PlayShowAnimation()
+        public void ShowBest(float bestDistance) =>
+            _bestLabel.text = bestDistance >= 1f ? $"BEST  {Mathf.FloorToInt(bestDistance)} m" : string.Empty;
+
+        public void ShowMuted(bool muted) => _soundIcon.sprite = muted ? _soundOffSprite : _soundOnSprite;
+
+        public void ShowGraphicsQuality(int level) => _qualityLabel.text = QualityNames[Mathf.Clamp(level, 0, QualityNames.Length - 1)];
+
+        private void Update()
         {
-            // Do some animation
-            ShowCompleted?.Invoke(this);
+            // The Play button breathes and the logo floats a little: the menu is never quite still.
+            _time += Time.unscaledDeltaTime;
+            _playButton.transform.localScale = Vector3.one * (1f + Mathf.Sin(_time * 2.4f) * 0.025f);
+            _logo.anchoredPosition = new Vector2(0f, Mathf.Sin(_time * 0.9f) * 12f);
         }
 
-        /// <summary>
-        /// This method runs if screenData.HasHideAnimation bool is true.
-        /// If you don't use custom animations delete this method.
-        /// </summary>
-        protected override void PlayHideAnimation()
-        {
-            // Do some animation
-            HideCompleted?.Invoke(this);
-        }
+        protected override void PlayShowAnimation() => ShowCompleted?.Invoke(this);
+
+        protected override void PlayHideAnimation() => HideCompleted?.Invoke(this);
     }
 }

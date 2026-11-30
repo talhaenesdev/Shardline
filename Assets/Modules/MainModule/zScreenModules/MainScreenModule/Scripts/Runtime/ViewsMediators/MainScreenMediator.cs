@@ -2,23 +2,45 @@ using FlowIoC.BaseModule.Injectable.Attributes;
 using FlowIoC.BaseModule.ViewsMediators.Mediator;
 using FlowIoC.ScreenModule.Enums;
 using FlowIoC.ScreenModule.Extensions;
+using FlowIoC.ScreenModule.ViewsMediators.Screen;
 using Modules.MainModule.MainScreenModule.Signals;
 
 namespace Modules.MainModule.MainScreenModule.ViewsMediators
 {
     public class MainScreenMediator : IMediator
     {
-        [Inject] private MainScreenView _view { get; set; }
+        [Inject]       private MainScreenView    _view    { get; set; }
         [InjectSignal] private MainScreenSignals _signals { get; set; }
 
         public virtual void OnRegister()
         {
             _view.PlayClicked += OnPlayClicked;
+            _view.SoundClicked += OnSoundClicked;
+            _view.QualityClicked += OnQualityClicked;
+            _view.ShowCompleted += OnScreenShown;
+            _view.HideCompleted += OnScreenHidden;
         }
 
         public virtual void OnRemove()
         {
             _view.PlayClicked -= OnPlayClicked;
+            _view.SoundClicked -= OnSoundClicked;
+            _view.QualityClicked -= OnQualityClicked;
+            _view.ShowCompleted -= OnScreenShown;
+            _view.HideCompleted -= OnScreenHidden;
+            OnScreenHidden(null);
+        }
+
+        private void OnScreenShown(IScreenBody screen)
+        {
+            _signals.Incoming.ShowMuted.AddListener(_view.ShowMuted);
+            _signals.Incoming.ShowGraphicsQuality.AddListener(_view.ShowGraphicsQuality);
+        }
+
+        private void OnScreenHidden(IScreenBody screen)
+        {
+            _signals.Incoming.ShowMuted.RemoveListener(_view.ShowMuted);
+            _signals.Incoming.ShowGraphicsQuality.RemoveListener(_view.ShowGraphicsQuality);
         }
 
         private void OnPlayClicked()
@@ -28,6 +50,18 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
 
             _view.Hide();
             _signals.Outgoing.PlayClicked.Dispatch();
+        }
+
+        private void OnSoundClicked()
+        {
+            if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
+                _signals.Outgoing.ToggleAudioClicked.Dispatch();
+        }
+
+        private void OnQualityClicked()
+        {
+            if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
+                _signals.Outgoing.CycleGraphicsQualityClicked.Dispatch();
         }
     }
 }

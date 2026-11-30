@@ -2,7 +2,8 @@
   "name": "Modules.Gameplay.Screen",
   "references": [
     "FlowIoC",
-    "Modules.Gameplay.Screen.Signals"
+    "Modules.Gameplay.Screen.Signals",
+    "Modules.Gameplay.Shared"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

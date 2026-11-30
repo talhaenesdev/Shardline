@@ -11,10 +11,18 @@ namespace Modules.MainModule.MainScreenModule.Signals
     public class MainScreenSignalsIncoming
     {
         public Signal OpenMainScreen = new();
+
+        /// <summary>Sound was muted (true) or unmuted while the menu is up.</summary>
+        public Signal<bool> ShowMuted = new();
+
+        /// <summary>Graphics quality changed while the menu is up: Battery (0), Balanced (1), Ultra (2).</summary>
+        public Signal<int> ShowGraphicsQuality = new();
     }
 
     public class MainScreenSignalsOutgoing
     {
         public Signal PlayClicked = new();
+        public Signal ToggleAudioClicked = new();
+        public Signal CycleGraphicsQualityClicked = new();
     }
 }

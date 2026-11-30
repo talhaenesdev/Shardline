@@ -30,11 +30,11 @@ Material:
     - _SunSize: 190
     m_Colors:
     - _AuroraColor: {r: 0.08, g: 0.75, b: 1.15, a: 1}
-    - _BottomColor: {r: 0.8418512, g: 0.80725956, b: 0.87559927, a: 1}
-    - _HorizonColor: {r: 0.99417937, g: 0.97249615, b: 1.0727481, a: 1.15}
+    - _BottomColor: {r: 0.77, g: 0.8585, b: 0.8985, a: 1}
+    - _HorizonColor: {r: 0.86249995, g: 1.012, b: 1.0925, a: 1.15}
     - _StarColor: {r: 0.55, g: 0.9, b: 1.7, a: 1}
-    - _SunColor: {r: 2.2, g: 2.0458322, b: 2.0617864, a: 2.2}
-    - _SunDirection: {r: 0.41758206, g: 0.61566144, b: -0.66827106, a: 0}
-    - _TopColor: {r: 0.42916793, g: 0.42895803, b: 0.4997023, a: 0.55}
+    - _SunColor: {r: 2.2, g: 2.134, b: 2.0240002, a: 2.2}
+    - _SunDirection: {r: 0.34888536, g: 0.6691306, b: -0.656158, a: 0}
+    - _TopColor: {r: 0.34100002, g: 0.451, b: 0.50600004, a: 0.55}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

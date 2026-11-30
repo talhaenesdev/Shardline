@@ -7,6 +7,9 @@ namespace Modules.GameplayModule.Signals
     /// </summary>
     internal class GameplayInternalSignals : ISignalHolder
     {
+        /// <summary>The game came up: publish what is kept between runs and dress the world behind the menu.</summary>
+        public Signal Boot = new();
+
         /// <summary>One frame of a run.</summary>
         public Signal Tick = new(hideCommandLog: true);
 

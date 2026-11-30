@@ -259,6 +259,7 @@ GameObject:
   m_Component:
   - component: {fileID: 206382358}
   - component: {fileID: 206382359}
+  - component: {fileID: 206382360}
   m_Layer: 0
   m_Name: Structure Rim Light
   m_TagString: Untagged
@@ -346,6 +347,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &206382360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206382357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &346050387
 GameObject:
   m_ObjectHideFlags: 0
@@ -964,7 +994,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6714883090345358872, guid: d52ec3f107f299d41ac5135880d2506a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 487344583}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4486889424014116514, guid: d52ec3f107f299d41ac5135880d2506a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 760686980}
   m_SourcePrefab: {fileID: 100100000, guid: d52ec3f107f299d41ac5135880d2506a, type: 3}
 --- !u!4 &565868618 stripped
 Transform:
@@ -1136,6 +1169,37 @@ Transform:
   - {fileID: 206382358}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &760686978 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4486889424014116514, guid: d52ec3f107f299d41ac5135880d2506a, type: 3}
+  m_PrefabInstance: {fileID: 565868617}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &760686980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 760686978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f39bbf08b2e417abc79bcaf1de79c9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FlowIoC::FlowIoC.BaseModule.Adapters.RootAdapter
+  _scriptableMap:
+    m_Keys: []
+    m_Values: []
+  _sharedScriptableMap:
+    m_Keys:
+    - RD_GameplayRecord
+    m_Values:
+    - {fileID: 11400000, guid: 7eb94873dd488b54b9af3358747eeaa9, type: 2}
+  _monoMap:
+    m_Keys: []
+    m_Values: []
+  _sharedMonoMap:
+    m_Keys: []
+    m_Values: []
 --- !u!1 &1134475391
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,7 +2,8 @@
   "name": "Modules.Gameplay",
   "references": [
     "FlowIoC",
-    "Modules.Gameplay.Signals"
+    "Modules.Gameplay.Signals",
+    "Modules.Gameplay.Shared"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
