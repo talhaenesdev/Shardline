@@ -20,8 +20,11 @@ namespace Modules.ConnectorModule.RootsContexts
             IncomingSignals();
         }
 
-        private void IncomingSignals() =>
+        private void IncomingSignals()
+        {
             _gameplaySignals.Outgoing.DistanceChanged.Connect(_trackSignals.Incoming.Advance);
+            _gameplaySignals.Outgoing.GraphicsQualityChanged.Connect(_trackSignals.Incoming.ApplyVisualQuality);
+        }
 
         public override void DestroyContext()
         {
@@ -29,6 +32,10 @@ namespace Modules.ConnectorModule.RootsContexts
             base.DestroyContext();
         }
 
-        private void UnbindIncomingSignals() => _gameplaySignals.Outgoing.DistanceChanged.Disconnect();
+        private void UnbindIncomingSignals()
+        {
+            _gameplaySignals.Outgoing.DistanceChanged.Disconnect();
+            _gameplaySignals.Outgoing.GraphicsQualityChanged.Disconnect();
+        }
     }
 }

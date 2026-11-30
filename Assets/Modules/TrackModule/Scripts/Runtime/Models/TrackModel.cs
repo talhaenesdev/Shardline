@@ -26,6 +26,7 @@ namespace Modules.TrackModule.Models
         public float Distance   { get; private set; }
         public float NextStartZ { get; private set; }
         public int   NextIndex  { get; private set; }
+        public int   VisualQuality { get; private set; } = 1;
 
         public IReadOnlyCollection<SegmentVO> Segments => _segments;
 
@@ -75,6 +76,8 @@ namespace Modules.TrackModule.Models
         }
 
         public void SetDistance(float distance) => Distance = distance;
+
+        public void SetVisualQuality(int level) => VisualQuality = Mathf.Clamp(level, 0, 2);
 
         public void AddSegment(SegmentVO segment, float length)
         {

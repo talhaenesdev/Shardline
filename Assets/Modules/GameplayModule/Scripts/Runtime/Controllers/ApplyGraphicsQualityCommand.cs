@@ -16,12 +16,13 @@ namespace Modules.GameplayModule.Controllers
             switch (_model.Level)
             {
                 case 0:
-                    Application.targetFrameRate = 45;
+                    Application.targetFrameRate = 60;
                     QualitySettings.shadowDistance = 28f;
                     QualitySettings.shadowCascades = 1;
                     QualitySettings.antiAliasing = 0;
                     QualitySettings.lodBias = 0.72f;
                     QualitySettings.globalTextureMipmapLimit = 1;
+                    QualitySettings.realtimeReflectionProbes = false;
                     break;
                 case 2:
                     Application.targetFrameRate = 60;
@@ -30,6 +31,7 @@ namespace Modules.GameplayModule.Controllers
                     QualitySettings.antiAliasing = 4;
                     QualitySettings.lodBias = 1.35f;
                     QualitySettings.globalTextureMipmapLimit = 0;
+                    QualitySettings.realtimeReflectionProbes = true;
                     break;
                 default:
                     Application.targetFrameRate = 60;
@@ -38,6 +40,7 @@ namespace Modules.GameplayModule.Controllers
                     QualitySettings.antiAliasing = 2;
                     QualitySettings.lodBias = 1f;
                     QualitySettings.globalTextureMipmapLimit = 0;
+                    QualitySettings.realtimeReflectionProbes = true;
                     break;
             }
 

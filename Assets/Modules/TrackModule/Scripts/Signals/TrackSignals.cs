@@ -10,6 +10,9 @@ namespace Modules.TrackModule.Signals
 
     public class TrackSignalsIncoming
     {
+        /// <summary>Applies Battery (0), Balanced (1) or Ultra (2) rendering to track visuals.</summary>
+        public Signal<int> ApplyVisualQuality = new();
+
         /// <summary>The camera is this far along the run. Sent every frame; a smaller value than the last means a new run.</summary>
         public Signal<float> Advance = new(hideCommandLog: true);
     }

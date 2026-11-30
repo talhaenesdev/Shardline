@@ -12,6 +12,7 @@ namespace Modules.TrackModule.Models
         float NextStartZ { get; }
 
         int NextIndex { get; }
+        int VisualQuality { get; }
 
         /// <summary>Built segments, oldest first.</summary>
         IReadOnlyCollection<SegmentVO> Segments { get; }
@@ -23,6 +24,7 @@ namespace Modules.TrackModule.Models
         TrackThemeCVO ThemeAt(float distance);
 
         void SetDistance(float distance);
+        void SetVisualQuality(int level);
         void AddSegment(SegmentVO segment, float length);
         SegmentVO RemoveOldest();
 

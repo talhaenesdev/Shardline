@@ -34,6 +34,8 @@ namespace Modules.TrackModule.RootsContexts
         {
             base.CommandBindings();
 
+            CommandBinder.Bind(_signals.Incoming.ApplyVisualQuality).ToSequence<ApplyVisualQualityCommand>();
+
             CommandBinder.Bind(_signals.Incoming.Advance)
                 .ToSequence<RewindTrackCommand>()
                 .ToSequence<StoreDistanceCommand>()

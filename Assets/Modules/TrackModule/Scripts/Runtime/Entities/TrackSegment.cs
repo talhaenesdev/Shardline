@@ -17,6 +17,7 @@ namespace Modules.TrackModule.Entities
         [SerializeField] private Renderer[] _accent;
         [SerializeField] private Renderer[] _glow;
         [SerializeField] private Renderer[] _cloud;
+        [SerializeField] private Renderer[] _beams;
 
         private MaterialPropertyBlock _block;
 
@@ -31,6 +32,14 @@ namespace Modules.TrackModule.Entities
             Paint(_glow, theme.Glow, theme.Glow);
             // A little light of their own keeps clouds soft instead of grey in their own shadow.
             Paint(_cloud, theme.Cloud, theme.Cloud * 0.35f);
+            Paint(_beams, theme.Glow, theme.Glow * 1.8f);
+        }
+
+        public void ApplyVisualQuality(int level)
+        {
+            bool showBeams = level > 0;
+            foreach (Renderer beam in _beams)
+                beam.enabled = showBeams;
         }
 
         private void Paint(Renderer[] renderers, Color baseColor, Color emission)

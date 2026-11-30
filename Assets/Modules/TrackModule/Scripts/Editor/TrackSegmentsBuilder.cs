@@ -47,22 +47,25 @@ namespace Modules.TrackModule.Editor
 
             Material[] materials =
             {
-                LitMaterial("MT_Track_Ground", 0.3f, false),
-                LitMaterial("MT_Track_Accent", 0.45f, false),
-                LitMaterial("MT_Track_Glow", 0.7f, true),
-                LitMaterial("MT_Track_Cloud", 0f, true),
+                LitMaterial("MT_Track_Ground", 0.6f, 0.05f, false),
+                LitMaterial("MT_Track_Accent", 0.72f, 0.55f, false),
+                LitMaterial("MT_Track_Glow", 0.7f, 0f, true),
+                LitMaterial("MT_Track_Cloud", 0f, 0f, true),
+                BeamMaterial(),
             };
 
             GameObject cubeSource = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Mesh cube = cubeSource.GetComponent<MeshFilter>().sharedMesh;
             // Unity's sphere is 515 vertices; a cloud puff needs a tenth of that.
             Mesh sphere = LowSphere(10, 6);
+            Mesh beam = BeamQuad();
 
             for (int variant = 0; variant < TrackConstants.SegmentPoolKeys.Length; variant++)
-                BuildSegment(variant, new Kit(cube, sphere, new System.Random(_seed + variant * 97)), materials);
+                BuildSegment(variant, new Kit(cube, sphere, beam, new System.Random(_seed + variant * 97)), materials);
 
             Object.DestroyImmediate(cubeSource);
             Object.DestroyImmediate(sphere);
+            Object.DestroyImmediate(beam);
 
             BuildThemes();
             AssetDatabase.SaveAssets();
@@ -78,6 +81,7 @@ namespace Modules.TrackModule.Editor
             GameObject root = new(name);
 
             BuildWalkway(kit, root, length);
+            BuildBeams(kit, length, variant);
 
             for (int side = -1; side <= 1; side += 2)
             {
@@ -152,6 +156,19 @@ namespace Modules.TrackModule.Editor
             BoxCollider floor = root.AddComponent<BoxCollider>();
             floor.center = new Vector3(0f, -0.35f, length * 0.5f);
             floor.size = new Vector3(WalkwayHalfWidth * 2f, 0.7f, length);
+        }
+
+        private static void BuildBeams(Kit kit, float length, int variant)
+        {
+            // Two additive rail ribbons share one Beam draw call and sit just above the opaque glow strips.
+            for (int side = -1; side <= 1; side += 2)
+                kit.Beam(new Vector3(side * WalkwayHalfWidth, 0.31f, length * 0.5f),
+                    new Vector2(0.13f, length), Quaternion.Euler(90f, 0f, 0f));
+
+            // Crossed vertical quads read as distant tower-top lasers from every viewing angle.
+            float sideX = variant % 2 == 0 ? -31f : 31f;
+            kit.Beam(new Vector3(sideX, 37f, length * 0.32f), new Vector2(0.42f, 58f), Quaternion.identity);
+            kit.Beam(new Vector3(sideX, 37f, length * 0.32f), new Vector2(0.42f, 58f), Quaternion.Euler(0f, 90f, 0f));
         }
 
         private static void Landmark(Kit kit, int kind, Vector3 position, float scale)
@@ -387,16 +404,21 @@ namespace Modules.TrackModule.Editor
 
         // ---------------------------------------------------------------- helpers
 
-        private static Material LitMaterial(string name, float smoothness, bool emissive)
+        private static Material LitMaterial(string name, float smoothness, float metallic, bool emissive)
         {
             string path = $"{ArtFolder}/{name}.mat";
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null)
-                return material;
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
 
-            material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             material.SetColor("_BaseColor", Color.white);
             material.SetFloat("_Smoothness", smoothness);
+            material.SetFloat("_Metallic", metallic);
+            material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            material.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             if (emissive)
             {
                 material.EnableKeyword("_EMISSION");
@@ -404,8 +426,48 @@ namespace Modules.TrackModule.Editor
                 material.SetColor("_EmissionColor", Color.white);
             }
 
-            AssetDatabase.CreateAsset(material, path);
+            EditorUtility.SetDirty(material);
             return material;
+        }
+
+        private static Material BeamMaterial()
+        {
+            string path = $"{ArtFolder}/MT_Track_Beam.mat";
+            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>($"{ArtFolder}/Shader_TrackBeam.shader");
+            if (shader == null)
+                throw new System.InvalidOperationException("Shader_TrackBeam is missing.");
+
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader) { name = "MT_Track_Beam" };
+                AssetDatabase.CreateAsset(material, path);
+            }
+            else
+            {
+                material.shader = shader;
+            }
+
+            material.SetFloat("_PulseSpeed", 1.15f);
+            material.SetFloat("_Core", 0.24f);
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static Mesh BeamQuad()
+        {
+            Mesh mesh = new() { name = "SM_Track_BeamQuad" };
+            mesh.vertices = new[]
+            {
+                new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f),
+                new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f),
+            };
+            mesh.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
+            mesh.triangles = new[] { 0, 2, 1, 1, 2, 3 };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         /// <summary>A unit-diameter sphere with few vertices, smooth-shaded.</summary>
@@ -452,22 +514,25 @@ namespace Modules.TrackModule.Editor
             Accent = 1,
             Glow = 2,
             Cloud = 3,
+            Beam = 4,
         }
 
         /// <summary>Collects boxes and spheres per role, then merges each role into one mesh.</summary>
         internal class Kit
         {
-            private static readonly string[] RoleNames = { "Ground", "Accent", "Glow", "Cloud" };
+            private static readonly string[] RoleNames = { "Ground", "Accent", "Glow", "Cloud", "Beam" };
 
             private readonly Mesh _cube;
             private readonly Mesh _sphere;
+            private readonly Mesh _beam;
             private readonly System.Random _random;
-            private readonly List<CombineInstance>[] _parts = { new(), new(), new(), new() };
+            private readonly List<CombineInstance>[] _parts = { new(), new(), new(), new(), new() };
 
-            public Kit(Mesh cube, Mesh sphere, System.Random random)
+            public Kit(Mesh cube, Mesh sphere, Mesh beam, System.Random random)
             {
                 _cube = cube;
                 _sphere = sphere;
+                _beam = beam;
                 _random = random;
             }
 
@@ -479,6 +544,9 @@ namespace Modules.TrackModule.Editor
                 Add(role, _cube, position, size, rotation ?? Quaternion.identity);
 
             public void Sphere(Role role, Vector3 position, Vector3 size) => Add(role, _sphere, position, size, Quaternion.identity);
+
+            public void Beam(Vector3 position, Vector2 size, Quaternion rotation) =>
+                Add(Role.Beam, _beam, position, new Vector3(size.x, size.y, 1f), rotation);
 
             private void Add(Role role, Mesh mesh, Vector3 position, Vector3 size, Quaternion rotation) =>
                 _parts[(int) role].Add(new CombineInstance
@@ -509,7 +577,10 @@ namespace Modules.TrackModule.Editor
                     child.AddComponent<MeshFilter>().sharedMesh = merged;
                     MeshRenderer renderer = child.AddComponent<MeshRenderer>();
                     renderer.sharedMaterial = materials[r];
-                    renderer.shadowCastingMode = r == (int) Role.Cloud ? ShadowCastingMode.Off : ShadowCastingMode.On;
+                    renderer.shadowCastingMode = r == (int) Role.Cloud || r == (int) Role.Beam
+                        ? ShadowCastingMode.Off
+                        : ShadowCastingMode.On;
+                    renderer.receiveShadows = r != (int) Role.Beam;
                     roles[r] = new Renderer[] { renderer };
                 }
 
@@ -519,6 +590,7 @@ namespace Modules.TrackModule.Editor
                 Fill(serialized.FindProperty("_accent"), roles[(int) Role.Accent]);
                 Fill(serialized.FindProperty("_glow"), roles[(int) Role.Glow]);
                 Fill(serialized.FindProperty("_cloud"), roles[(int) Role.Cloud]);
+                Fill(serialized.FindProperty("_beams"), roles[(int) Role.Beam]);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
 

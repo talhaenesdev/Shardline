@@ -20,6 +20,8 @@ namespace Modules.TrackModule.Editor
         private const string VolumePath = "Assets/Modules/TrackModule/Art/Volume_Shardline.asset";
         private const string MobilePipelinePath = "Assets/Settings/Mobile_RPAsset.asset";
         private const string PcPipelinePath = "Assets/Settings/PC_RPAsset.asset";
+        private const string MobileRendererPath = "Assets/Settings/Mobile_Renderer.asset";
+        private const string PcRendererPath = "Assets/Settings/PC_Renderer.asset";
 
         [MenuItem("Tools/FlowIoC-Modules/Track/Apply Visual Polish")]
         public static void Apply()
@@ -29,6 +31,7 @@ namespace Modules.TrackModule.Editor
             VolumeProfile profile = CreateVolumeProfile();
             ConfigurePipeline(MobilePipelinePath, 0.9f, 75f, 1024, 2);
             ConfigurePipeline(PcPipelinePath, 1f, 120f, 2048, 3);
+            ConfigureMobileSsao();
             ConfigureScene(sky, profile);
 
             AssetDatabase.SaveAssets();
@@ -92,9 +95,9 @@ namespace Modules.TrackModule.Editor
 
             Bloom bloom = AddComponent<Bloom>(profile);
             bloom.active = true;
-            bloom.threshold.Override(0.95f);
-            bloom.intensity.Override(0.34f);
-            bloom.scatter.Override(0.58f);
+            bloom.threshold.Override(1.15f);
+            bloom.intensity.Override(0.3f);
+            bloom.scatter.Override(0.62f);
             bloom.highQualityFiltering.Override(false);
 
             Tonemapping tonemapping = AddComponent<Tonemapping>(profile);
@@ -149,6 +152,40 @@ namespace Modules.TrackModule.Editor
             EditorUtility.SetDirty(pipeline);
         }
 
+        private static void ConfigureMobileSsao()
+        {
+            UniversalRendererData mobile = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(MobileRendererPath);
+            UniversalRendererData pc = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(PcRendererPath);
+            if (mobile == null || pc == null)
+                return;
+
+            ScreenSpaceAmbientOcclusion existing = mobile.rendererFeatures.OfType<ScreenSpaceAmbientOcclusion>().FirstOrDefault();
+            ScreenSpaceAmbientOcclusion source = pc.rendererFeatures.OfType<ScreenSpaceAmbientOcclusion>().FirstOrDefault();
+            if (existing == null && source != null)
+            {
+                existing = Object.Instantiate(source);
+                existing.name = "ScreenSpaceAmbientOcclusion";
+                mobile.rendererFeatures.Add(existing);
+                AssetDatabase.AddObjectToAsset(existing, mobile);
+            }
+
+            if (existing == null)
+                return;
+
+            SerializedObject serialized = new(existing);
+            SerializedProperty settings = serialized.FindProperty("m_Settings");
+            settings.FindPropertyRelative("Downsample").boolValue = true;
+            settings.FindPropertyRelative("Intensity").floatValue = 0.32f;
+            settings.FindPropertyRelative("DirectLightingStrength").floatValue = 0.18f;
+            settings.FindPropertyRelative("Radius").floatValue = 0.24f;
+            settings.FindPropertyRelative("Samples").intValue = 1;
+            settings.FindPropertyRelative("BlurQuality").intValue = 0;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            existing.SetActive(true);
+            mobile.SetDirty();
+            EditorUtility.SetDirty(mobile);
+        }
+
         private static void ConfigureScene(Material sky, VolumeProfile profile)
         {
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
@@ -175,6 +212,7 @@ namespace Modules.TrackModule.Editor
             Light sun = Object.FindFirstObjectByType<Light>();
             if (sun != null)
             {
+                sun.transform.rotation = Quaternion.Euler(42f, -28f, 0f);
                 sun.intensity = 0.88f;
                 sun.shadows = LightShadows.Soft;
                 sun.shadowStrength = 0.82f;
@@ -182,6 +220,35 @@ namespace Modules.TrackModule.Editor
                 sun.shadowNormalBias = 0.28f;
                 sun.shadowAngle = 1.6f;
             }
+
+            Transform rimTransform = air.transform.root.Find("Structure Rim Light");
+            Light rim = rimTransform == null
+                ? new GameObject("Structure Rim Light").AddComponent<Light>()
+                : rimTransform.GetComponent<Light>();
+            rim.transform.SetParent(air.transform.root, false);
+            rim.type = LightType.Directional;
+            rim.transform.rotation = Quaternion.Euler(28f, 152f, 0f);
+            rim.color = new Color(0.42f, 0.72f, 1f);
+            rim.intensity = 0.16f;
+            rim.shadows = LightShadows.None;
+
+            Transform probeTransform = camera.transform.Find("Realtime Sky Reflection Probe");
+            ReflectionProbe probe = probeTransform == null
+                ? new GameObject("Realtime Sky Reflection Probe").AddComponent<ReflectionProbe>()
+                : probeTransform.GetComponent<ReflectionProbe>();
+            probe.transform.SetParent(camera.transform, false);
+            probe.transform.localPosition = new Vector3(0f, 3f, 26f);
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.EveryFrame;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.IndividualFaces;
+            probe.resolution = 64;
+            probe.hdr = true;
+            probe.boxProjection = true;
+            probe.size = new Vector3(110f, 70f, 150f);
+            probe.nearClipPlane = 0.5f;
+            probe.farClipPlane = 180f;
+            probe.shadowDistance = 0f;
+            probe.intensity = 0.85f;
 
             Transform trackRoot = air.transform.root;
             Transform volumeTransform = trackRoot.Find("Visual Polish Volume");
