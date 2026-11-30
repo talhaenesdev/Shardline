@@ -1,6 +1,7 @@
 using FlowIoC.BaseModule.Connectors;
 using FlowIoC.BaseModule.Contexts;
 using Modules.GameplayModule.Signals;
+using Modules.GameplayModule.GameplayScreenModule.Signals;
 using Modules.LoadingModule.LoadingScreenModule.Signals;
 using Modules.MainModule.MainScreenModule.Signals;
 using Modules.MainModule.Signals;
@@ -13,6 +14,7 @@ namespace Modules.ConnectorModule.RootsContexts
         private MainScreenSignals _mainScreenSignals;
         private GameplaySignals _gameplaySignals;
         private LoadingScreenSignals _loadingScreenSignals;
+        private GameplayScreenSignals _gameplayScreenSignals;
 
         public override void Setup()
         {
@@ -22,6 +24,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _mainScreenSignals = InjectionBinderCrossContext.GetInstance<MainScreenSignals>();
             _gameplaySignals = InjectionBinderCrossContext.GetInstance<GameplaySignals>();
             _loadingScreenSignals = InjectionBinderCrossContext.GetInstance<LoadingScreenSignals>();
+            _gameplayScreenSignals = InjectionBinderCrossContext.GetInstance<GameplayScreenSignals>();
 
             IncomingSignals();
             OutgoingSignals();
@@ -38,6 +41,7 @@ namespace Modules.ConnectorModule.RootsContexts
         private void OutgoingSignals()
         {
             _mainScreenSignals.Outgoing.PlayClicked.Connect(_gameplaySignals.Incoming.StartRun);
+            _gameplayScreenSignals.Outgoing.Menu.Connect(_mainScreenSignals.Incoming.OpenMainScreen);
         }
 
         public override void DestroyContext()
@@ -54,7 +58,10 @@ namespace Modules.ConnectorModule.RootsContexts
             _loadingScreenSignals.Outgoing.RetryClicked.Disconnect();
         }
 
-        private void UnbindOutgoingSignals() =>
+        private void UnbindOutgoingSignals()
+        {
             _mainScreenSignals.Outgoing.PlayClicked.Disconnect();
+            _gameplayScreenSignals.Outgoing.Menu.Disconnect();
+        }
     }
 }

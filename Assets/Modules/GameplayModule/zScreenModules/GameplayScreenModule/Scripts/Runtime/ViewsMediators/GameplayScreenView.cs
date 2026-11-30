@@ -1,3 +1,4 @@
+using System.Collections;
 using FlowIoC.BaseModule.Injectable.Components;
 using FlowIoC.ScreenModule.ViewsMediators.Screen;
 using UnityEngine;
@@ -15,25 +16,47 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Button _audioButton;
         [SerializeField] private Button _qualityButton;
         [SerializeField] private Text _qualityLabel;
+        [Header("Run Over")]
+        [SerializeField] private GameObject _runOverRoot;
+        [SerializeField] private CanvasGroup _runOverCanvas;
+        [SerializeField] private RectTransform _resultPanel;
+        [SerializeField] private RectTransform _actions;
+        [SerializeField] private Text _outOfBallsLabel;
+        [SerializeField] private Text _titleLabel;
+        [SerializeField] private Text _distanceResultLabel;
+        [SerializeField] private Text _bestLabel;
+        [SerializeField] private Text _comboResultLabel;
+        [SerializeField] private Text _panesLabel;
+        [SerializeField] private Text _newBestLabel;
+        [SerializeField] private Button _retryButton;
+        [SerializeField] private Button _menuButton;
 
         private float _comboPulse;
         public System.Action ToggleAudio;
         public System.Action CycleGraphicsQuality;
+        public System.Action Retry;
+        public System.Action Menu;
 
         private void OnEnable()
         {
             _audioButton.onClick.AddListener(AudioClicked);
             _qualityButton.onClick.AddListener(QualityClicked);
+            _retryButton.onClick.AddListener(RetryClicked);
+            _menuButton.onClick.AddListener(MenuClicked);
         }
 
         private void OnDisable()
         {
             _audioButton.onClick.RemoveListener(AudioClicked);
             _qualityButton.onClick.RemoveListener(QualityClicked);
+            _retryButton.onClick.RemoveListener(RetryClicked);
+            _menuButton.onClick.RemoveListener(MenuClicked);
         }
 
         private void AudioClicked() => ToggleAudio?.Invoke();
         private void QualityClicked() => CycleGraphicsQuality?.Invoke();
+        private void RetryClicked() => Retry?.Invoke();
+        private void MenuClicked() => Menu?.Invoke();
         public void ShowGraphicsQuality(int level) => _qualityLabel.text = level == 0 ? "BATTERY" : level == 2 ? "ULTRA" : "BALANCED";
 
         public override void BeforeScreenActivation()
@@ -43,6 +66,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _comboLabel.text = string.Empty;
             _comboLabel.transform.localScale = Vector3.one;
             _comboPulse = 0f;
+            StopAllCoroutines();
+            SetHudVisible(true);
+            _runOverRoot.SetActive(false);
         }
 
         public void ShowBalls(int balls) => _ballsLabel.text = balls.ToString();
@@ -51,6 +77,109 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         {
             _comboLabel.text = combo > 1 ? $"x{combo} COMBO" : string.Empty;
             _comboPulse = combo > 1 ? 1f : 0f;
+        }
+
+        public void ShowRunResult(float distance, float bestDistance, int panes, bool isNewBest)
+        {
+            StopAllCoroutines();
+            _distanceResultLabel.text = $"{Mathf.FloorToInt(distance)} m";
+            _bestLabel.text = $"BEST {Mathf.FloorToInt(bestDistance)} m";
+            _comboResultLabel.text = $"MAX COMBO x{panes}";
+            _panesLabel.text = $"◇  PANES {panes}";
+            _titleLabel.text = "RUN OVER";
+            _newBestLabel.gameObject.SetActive(isNewBest);
+            _distanceResultLabel.color = isNewBest
+                ? new Color(0.45f, 1f, 1f, 1f)
+                : Color.white;
+            ApplyResponsiveLayout();
+            StartCoroutine(PlayRunOverSequence());
+        }
+
+        private IEnumerator PlayRunOverSequence()
+        {
+            SetHudVisible(false);
+            _runOverRoot.SetActive(true);
+            _runOverCanvas.alpha = 1f;
+            _outOfBallsLabel.gameObject.SetActive(true);
+            _resultPanel.gameObject.SetActive(false);
+            _actions.gameObject.SetActive(false);
+            yield return FadeLabel(_outOfBallsLabel, 0f, 1f, 0.18f);
+            yield return new WaitForSecondsRealtime(0.32f);
+            yield return FadeLabel(_outOfBallsLabel, 1f, 0f, 0.18f);
+            _outOfBallsLabel.gameObject.SetActive(false);
+
+            _resultPanel.gameObject.SetActive(true);
+            _actions.gameObject.SetActive(true);
+            Vector3 finalScale = _resultPanel.localScale;
+            _resultPanel.localScale = new Vector3(finalScale.x, 0.015f, 1f);
+            float elapsed = 0f;
+            const float duration = 0.28f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                _resultPanel.localScale = new Vector3(finalScale.x, Mathf.Lerp(0.015f, finalScale.y, t), 1f);
+                yield return null;
+            }
+            _resultPanel.localScale = finalScale;
+        }
+
+        private static IEnumerator FadeLabel(Text label, float from, float to, float duration)
+        {
+            float elapsed = 0f;
+            Color color = label.color;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                color.a = Mathf.Lerp(from, to, Mathf.Clamp01(elapsed / duration));
+                label.color = color;
+                yield return null;
+            }
+            color.a = to;
+            label.color = color;
+        }
+
+        private void SetHudVisible(bool visible)
+        {
+            _ballsLabel.gameObject.SetActive(visible);
+            _distanceLabel.gameObject.SetActive(visible);
+            _comboLabel.gameObject.SetActive(visible);
+            _audioButton.gameObject.SetActive(visible);
+            _qualityButton.gameObject.SetActive(visible);
+        }
+
+        private void ApplyResponsiveLayout()
+        {
+            bool wide = (float)Screen.width / Screen.height >= 2f;
+            if (wide)
+            {
+                _resultPanel.anchorMin = _resultPanel.anchorMax = new Vector2(0.32f, 0.5f);
+                _resultPanel.anchoredPosition = Vector2.zero;
+                _actions.anchorMin = _actions.anchorMax = new Vector2(0.75f, 0.5f);
+                _actions.anchoredPosition = Vector2.zero;
+                _actions.sizeDelta = new Vector2(330f, 270f);
+                var layout = _actions.GetComponent<HorizontalLayoutGroup>();
+                layout.enabled = false;
+                PlaceWideButton(_retryButton, 60f, new Vector2(330f, 112f));
+                PlaceWideButton(_menuButton, -75f, new Vector2(240f, 96f));
+            }
+            else
+            {
+                _resultPanel.anchorMin = _resultPanel.anchorMax = new Vector2(0.5f, 0.56f);
+                _resultPanel.anchoredPosition = Vector2.zero;
+                _actions.anchorMin = _actions.anchorMax = new Vector2(0.5f, 0.14f);
+                _actions.anchoredPosition = Vector2.zero;
+                _actions.sizeDelta = new Vector2(620f, 120f);
+                _actions.GetComponent<HorizontalLayoutGroup>().enabled = true;
+            }
+        }
+
+        private static void PlaceWideButton(Button button, float y, Vector2 size)
+        {
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(0f, y);
+            rect.sizeDelta = size;
         }
 
         private void Update()

@@ -14,6 +14,8 @@ namespace Modules.GameplayModule.Models
         float Speed        { get; }
         float Distance     { get; }
         int   Combo        { get; }
+        float BestDistance { get; }
+        bool  LastRunWasBest { get; }
 
         void Begin(int balls, int ballsPerShot, float speed);
         void End();
@@ -21,5 +23,6 @@ namespace Modules.GameplayModule.Models
         void AddBalls(int count);
         void Advance(float deltaTime);
         void AddCombo();
+        void CompleteRun();
     }
 }

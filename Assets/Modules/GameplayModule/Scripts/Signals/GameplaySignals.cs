@@ -43,5 +43,8 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>The run is over: the player ran out of balls.</summary>
         public Signal RunEnded = new();
+
+        /// <summary>Final distance, previous/best distance, panes, max combo and new-best state.</summary>
+        public Signal<float, float, int, bool> RunResultReady = new();
     }
 }

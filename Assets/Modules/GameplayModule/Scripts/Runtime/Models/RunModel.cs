@@ -1,7 +1,10 @@
+using UnityEngine;
+
 namespace Modules.GameplayModule.Models
 {
     public class RunModel : IRunModel
     {
+        private const string BestDistanceKey = "shardline.bestDistance";
         public bool IsTicking { get; set; }
         public bool IsHooked  { get; set; }
 
@@ -11,6 +14,8 @@ namespace Modules.GameplayModule.Models
         public float Speed        { get; private set; }
         public float Distance     { get; private set; }
         public int   Combo        { get; private set; }
+        public float BestDistance { get; private set; } = PlayerPrefs.GetFloat(BestDistanceKey, 0f);
+        public bool  LastRunWasBest { get; private set; }
 
         public void Begin(int balls, int ballsPerShot, float speed)
         {
@@ -20,6 +25,7 @@ namespace Modules.GameplayModule.Models
             Speed        = speed;
             Distance     = 0f;
             Combo        = 0;
+            LastRunWasBest = false;
         }
 
         public void End() => IsRunning = false;
@@ -39,5 +45,16 @@ namespace Modules.GameplayModule.Models
         public void Advance(float deltaTime) => Distance += Speed * deltaTime;
 
         public void AddCombo() => Combo++;
+
+        public void CompleteRun()
+        {
+            LastRunWasBest = Distance > BestDistance;
+            if (!LastRunWasBest)
+                return;
+
+            BestDistance = Distance;
+            PlayerPrefs.SetFloat(BestDistanceKey, BestDistance);
+            PlayerPrefs.Save();
+        }
     }
 }

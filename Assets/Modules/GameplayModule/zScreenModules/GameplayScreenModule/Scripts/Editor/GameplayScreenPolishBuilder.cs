@@ -23,6 +23,10 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
                     Vector2.zero, new Vector2(680f, 110f), 58, new Color(0.25f, 0.95f, 1f));
                 var audioButton = CreateAudioButton(root.transform);
                 var qualityButton = CreateQualityButton(root.transform, out var qualityLabel);
+                CreateRunOverUi(root.transform, out var runOverRoot, out var runOverCanvas,
+                    out var resultPanel, out var actions, out var outOfBalls, out var title,
+                    out var resultDistance, out var best, out var maxCombo, out var panes,
+                    out var newBest, out var retry, out var menu);
 
                 var serializedView = new SerializedObject(view);
                 serializedView.FindProperty("_distanceLabel").objectReferenceValue = distance;
@@ -30,6 +34,19 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
                 serializedView.FindProperty("_audioButton").objectReferenceValue = audioButton;
                 serializedView.FindProperty("_qualityButton").objectReferenceValue = qualityButton;
                 serializedView.FindProperty("_qualityLabel").objectReferenceValue = qualityLabel;
+                serializedView.FindProperty("_runOverRoot").objectReferenceValue = runOverRoot;
+                serializedView.FindProperty("_runOverCanvas").objectReferenceValue = runOverCanvas;
+                serializedView.FindProperty("_resultPanel").objectReferenceValue = resultPanel;
+                serializedView.FindProperty("_actions").objectReferenceValue = actions;
+                serializedView.FindProperty("_outOfBallsLabel").objectReferenceValue = outOfBalls;
+                serializedView.FindProperty("_titleLabel").objectReferenceValue = title;
+                serializedView.FindProperty("_distanceResultLabel").objectReferenceValue = resultDistance;
+                serializedView.FindProperty("_bestLabel").objectReferenceValue = best;
+                serializedView.FindProperty("_comboResultLabel").objectReferenceValue = maxCombo;
+                serializedView.FindProperty("_panesLabel").objectReferenceValue = panes;
+                serializedView.FindProperty("_newBestLabel").objectReferenceValue = newBest;
+                serializedView.FindProperty("_retryButton").objectReferenceValue = retry;
+                serializedView.FindProperty("_menuButton").objectReferenceValue = menu;
                 serializedView.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             }
@@ -40,6 +57,112 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
 
             AssetDatabase.SaveAssets();
             Debug.Log("Shardline gameplay HUD polish applied.");
+        }
+
+        private static void CreateRunOverUi(Transform parent, out GameObject root, out CanvasGroup canvas,
+            out RectTransform panel, out RectTransform actions, out Text outOfBalls, out Text title,
+            out Text distance, out Text best, out Text combo, out Text panes, out Text newBest,
+            out Button retry, out Button menu)
+        {
+            Transform old = parent.Find("RunOverRoot");
+            if (old != null)
+                Object.DestroyImmediate(old.gameObject);
+
+            root = new GameObject("RunOverRoot", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+            root.transform.SetParent(parent, false);
+            var rootRect = (RectTransform)root.transform;
+            Stretch(rootRect);
+            canvas = root.GetComponent<CanvasGroup>();
+            var shade = root.GetComponent<Image>();
+            shade.color = new Color(0.015f, 0.035f, 0.075f, 0.48f);
+            shade.raycastTarget = true;
+
+            outOfBalls = CreateLabel(root.transform, "OutOfBalls", new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(800f, 130f), 54, new Color(0.78f, 0.97f, 1f));
+            outOfBalls.text = "OUT OF BALLS";
+
+            var panelGo = new GameObject("ResultPanel", typeof(RectTransform), typeof(Image), typeof(Outline));
+            panelGo.transform.SetParent(root.transform, false);
+            panel = panelGo.GetComponent<RectTransform>();
+            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.56f);
+            panel.sizeDelta = new Vector2(690f, 460f);
+            var panelImage = panelGo.GetComponent<Image>();
+            panelImage.color = new Color(0.035f, 0.1f, 0.16f, 0.84f);
+            panelImage.raycastTarget = false;
+            var panelOutline = panelGo.GetComponent<Outline>();
+            panelOutline.effectColor = new Color(0.25f, 0.95f, 1f, 0.9f);
+            panelOutline.effectDistance = new Vector2(3f, -3f);
+
+            newBest = PanelLabel(panel, "NewBest", 172f, 27, new Color(0.35f, 1f, 1f), "NEW BEST");
+            title = PanelLabel(panel, "Title", 122f, 38, Color.white, "RUN OVER");
+            distance = PanelLabel(panel, "Distance", 48f, 78, Color.white, "1240 m");
+            best = PanelLabel(panel, "Best", -38f, 27, new Color(0.72f, 0.93f, 1f), "BEST 2310 m");
+            combo = PanelLabel(panel, "MaxCombo", -82f, 27, new Color(0.72f, 0.93f, 1f), "MAX COMBO x12");
+            panes = PanelLabel(panel, "Panes", -136f, 25, new Color(0.45f, 0.95f, 1f), "◇  PANES 86");
+
+            var actionsGo = new GameObject("Actions", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            actionsGo.transform.SetParent(root.transform, false);
+            actions = actionsGo.GetComponent<RectTransform>();
+            actions.anchorMin = actions.anchorMax = new Vector2(0.5f, 0.14f);
+            actions.sizeDelta = new Vector2(620f, 120f);
+            var layout = actionsGo.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 24f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+
+            retry = CreateGlassButton(actions, "RetryButton", "↻  RETRY", new Vector2(410f, 105f), true);
+            menu = CreateGlassButton(actions, "MenuButton", "⌂  MENU", new Vector2(180f, 105f), false);
+            root.SetActive(false);
+        }
+
+        private static Text PanelLabel(Transform parent, string name, float y, int size, Color color, string value)
+        {
+            Text label = CreateLabel(parent, name, new Vector2(0.5f, 0.5f), new Vector2(0f, y),
+                new Vector2(620f, size + 32f), size, color);
+            label.text = value;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 18;
+            label.resizeTextMaxSize = size;
+            return label;
+        }
+
+        private static Button CreateGlassButton(Transform parent, string name, string caption, Vector2 size, bool primary)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Outline), typeof(Button), typeof(LayoutElement));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.sizeDelta = size;
+            var layout = go.GetComponent<LayoutElement>();
+            layout.preferredWidth = size.x;
+            layout.preferredHeight = size.y;
+            var image = go.GetComponent<Image>();
+            image.color = primary ? new Color(0.04f, 0.28f, 0.36f, 0.94f) : new Color(0.03f, 0.1f, 0.17f, 0.9f);
+            var outline = go.GetComponent<Outline>();
+            outline.effectColor = new Color(0.25f, 0.96f, 1f, primary ? 1f : 0.72f);
+            outline.effectDistance = new Vector2(3f, -3f);
+            var button = go.GetComponent<Button>();
+            button.targetGraphic = image;
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 1f, 1f, 1f);
+            colors.pressedColor = new Color(0.65f, 1f, 1f, 1f);
+            colors.colorMultiplier = 1.25f;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+            Text label = CreateLabel(go.transform, "Label", new Vector2(0.5f, 0.5f), Vector2.zero,
+                Vector2.zero, primary ? 34 : 28, Color.white);
+            Stretch(label.rectTransform);
+            label.text = caption;
+            return button;
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
         }
 
         private static Button CreateAudioButton(Transform parent)

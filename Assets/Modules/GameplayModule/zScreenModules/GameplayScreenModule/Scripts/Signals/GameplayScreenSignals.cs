@@ -18,11 +18,14 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
         public Signal<float> ShowDistance = new();
         public Signal<int> ShowCombo = new();
         public Signal<int> ShowGraphicsQuality = new();
+        public Signal<float, float, int, bool> ShowRunResult = new();
     }
 
     public class GameplayScreenSignalsOutgoing
     {
         public Signal ToggleAudio = new();
         public Signal CycleGraphicsQuality = new();
+        public Signal Retry = new();
+        public Signal Menu = new();
     }
 }

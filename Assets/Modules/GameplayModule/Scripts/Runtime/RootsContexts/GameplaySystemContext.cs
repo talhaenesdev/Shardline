@@ -52,19 +52,15 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<ReportDistanceCommand>();
 
             // The last ball may still be flying towards a pane that pays it back, so an empty run
-            // waits a moment and looks again before it ends. Until a game over screen exists, the
-            // next run starts on its own - without RunStarted, whose screen is still open.
+            // waits a moment and looks again before it ends. The result screen owns the player's
+            // explicit retry/menu choice; a run never restarts itself.
             CommandBinder.Bind(_signals.Incoming.RequestShot)
                 .ToSequence<JudgeShotCommand>()
                 .ToSequence<SpendShotCommand>()
                 .ToSequence<JudgeOutOfBallsCommand>()
                 .ToSequence<WaitSecondsCommand>(RunConstants.LastBallGrace)
                 .ToSequence<JudgeOutOfBallsCommand>()
-                .ToSequence<EndRunCommand>()
-                .ToSequence<SignalDispatchCommand>(_signals.Outgoing.RunEnded)
-                .ToSequence<WaitSecondsCommand>(RunConstants.RestartDelay)
-                .ToSequence<BeginRunCommand>()
-                .ToSequence<StartFrameTickCommand>();
+                .ToSequence<EndRunCommand>();
 
             CommandBinder.Bind(_signals.Incoming.AwardPaneBalls)
                 .ToSequence<AwardPaneBallsCommand>()
