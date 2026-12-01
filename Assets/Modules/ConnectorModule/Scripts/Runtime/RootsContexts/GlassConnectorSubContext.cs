@@ -24,14 +24,19 @@ namespace Modules.ConnectorModule.RootsContexts
             OutgoingSignals();
         }
 
-        private void OutgoingSignals() =>
+        private void OutgoingSignals()
+        {
             _glassSignals.Outgoing.PaneShattered.Connect(_gameplaySignals.Incoming.AwardPaneBalls);
+            _glassSignals.Outgoing.CrystalShattered.Connect(_gameplaySignals.Incoming.AwardCrystalBalls);
+            _glassSignals.Outgoing.PaneCrashed.Connect(_gameplaySignals.Incoming.Crash);
+        }
 
         private void IncomingSignals()
         {
             _trackSignals.Outgoing.SegmentSpawned.Connect(_glassSignals.Incoming.SpawnPanes);
             _trackSignals.Outgoing.SegmentRecycled.Connect(_glassSignals.Incoming.ClearPanesBehind);
             _trackSignals.Outgoing.TrackReset.Connect(_glassSignals.Incoming.ClearAllPanes);
+            _gameplaySignals.Outgoing.DistanceChanged.Connect(_glassSignals.Incoming.CheckCameraPassing);
         }
 
         public override void DestroyContext()
@@ -41,13 +46,19 @@ namespace Modules.ConnectorModule.RootsContexts
             base.DestroyContext();
         }
 
-        private void UnbindOutgoingSignals() => _glassSignals.Outgoing.PaneShattered.Disconnect();
+        private void UnbindOutgoingSignals()
+        {
+            _glassSignals.Outgoing.PaneShattered.Disconnect();
+            _glassSignals.Outgoing.CrystalShattered.Disconnect();
+            _glassSignals.Outgoing.PaneCrashed.Disconnect();
+        }
 
         private void UnbindIncomingSignals()
         {
             _trackSignals.Outgoing.SegmentSpawned.Disconnect();
             _trackSignals.Outgoing.SegmentRecycled.Disconnect();
             _trackSignals.Outgoing.TrackReset.Disconnect();
+            _gameplaySignals.Outgoing.DistanceChanged.Disconnect();
         }
     }
 }

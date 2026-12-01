@@ -20,6 +20,12 @@ namespace Modules.GlassModule.Editor
         private const string ShardsPrefab   = "Assets/Modules/GlassModule/Prefabs/PB_GlassPane_Shattered.prefab";
         private const string PanePrefab     = "Assets/Modules/GlassModule/Prefabs/PB_GlassPane.prefab";
 
+        /// <summary>
+        /// The shatter shockwave's material. It has to be an asset the prefab references: that
+        /// reference is what puts its particle shader into the build.
+        /// </summary>
+        private const string ShockwaveMaterialPath = "Assets/Modules/GlassModule/Art/MT_FX_Shockwave.mat";
+
         private readonly int _cellCount;
         private readonly int _seed;
 
@@ -64,6 +70,7 @@ namespace Modules.GlassModule.Editor
 
             SaveShardsPrefab(meshes, centres, material, size);
             SavePanePrefab(whole, material);
+            SaveCrystalPrefab();
 
             AssetDatabase.SaveAssets();
             Debug.Log($"GlassShardsBuilder - wrote {meshes.Count} shards to {ShardsPrefab} and the pane to {PanePrefab}.");
@@ -232,7 +239,11 @@ namespace Modules.GlassModule.Editor
         private static void SaveShardsPrefab(List<Mesh> meshes, List<Vector3> centres, Material material, Vector3 size)
         {
             GameObject root = new("PB_GlassPane_Shattered");
-            root.AddComponent<GlassShards>();
+            GlassShards shards = root.AddComponent<GlassShards>();
+            SerializedObject serializedShards = new(shards);
+            serializedShards.FindProperty("_shockwaveMaterial").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<Material>(ShockwaveMaterialPath);
+            serializedShards.ApplyModifiedPropertiesWithoutUndo();
             float paneArea = size.x * size.y;
 
             for (int i = 0; i < meshes.Count; i++)
@@ -255,6 +266,85 @@ namespace Modules.GlassModule.Editor
 
             PrefabUtility.SaveAsPrefabAsset(root, ShardsPrefab);
             Object.DestroyImmediate(root);
+        }
+
+        private const string CrystalPrefab   = "Assets/Modules/GlassModule/Prefabs/PB_GlassCrystal.prefab";
+        private const string CrystalMesh     = "Assets/Modules/GlassModule/Art/SM_GlassCrystal.asset";
+        private const string CrystalMaterial = "Assets/Modules/GlassModule/Art/MT_GlassCrystal.mat";
+
+        /// <summary>
+        /// The crystal pickup after the Art Brief 2 reference: a faceted double pyramid that glows
+        /// cyan from inside, spinning and bobbing on a generous trigger so it is easy to hit.
+        /// </summary>
+        private static void SaveCrystalPrefab()
+        {
+            Mesh mesh = CrystalShape();
+            AssetDatabase.DeleteAsset(CrystalMesh);
+            AssetDatabase.CreateAsset(mesh, CrystalMesh);
+
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(CrystalMaterial);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                material.SetColor("_BaseColor", new Color(0.55f, 0.95f, 1f, 1f));
+                material.SetFloat("_Smoothness", 0.95f);
+                material.SetFloat("_Metallic", 0.2f);
+                material.EnableKeyword("_EMISSION");
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                material.SetColor("_EmissionColor", new Color(0.2f, 1.6f, 2.2f));
+                AssetDatabase.CreateAsset(material, CrystalMaterial);
+            }
+
+            GameObject root = new("PB_GlassCrystal");
+            SphereCollider trigger = root.AddComponent<SphereCollider>();
+            trigger.radius = 0.75f;
+            trigger.isTrigger = true;
+            root.AddComponent<GlassPane>();
+
+            GameObject body = new("Body");
+            body.transform.SetParent(root.transform, false);
+            body.AddComponent<MeshFilter>().sharedMesh = mesh;
+            body.AddComponent<MeshRenderer>().sharedMaterial = material;
+
+            CrystalSpin spin = root.AddComponent<CrystalSpin>();
+            SerializedObject serializedSpin = new(spin);
+            serializedSpin.FindProperty("_body").objectReferenceValue = body.transform;
+            serializedSpin.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(root, CrystalPrefab);
+            Object.DestroyImmediate(root);
+        }
+
+        /// <summary>A six-sided double pyramid, taller than wide, flat-shaded so every facet catches light.</summary>
+        private static Mesh CrystalShape()
+        {
+            const int sides = 6;
+            Vector3 top = new(0f, 0.7f, 0f), bottom = new(0f, -0.45f, 0f);
+            List<Vector3> vertices = new();
+            List<int> triangles = new();
+
+            void Face(Vector3 a, Vector3 b, Vector3 c)
+            {
+                int start = vertices.Count;
+                vertices.Add(a); vertices.Add(b); vertices.Add(c);
+                triangles.AddRange(new[] { start, start + 1, start + 2 });
+            }
+
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = Mathf.PI * 2f * i / sides, a1 = Mathf.PI * 2f * (i + 1) / sides;
+                Vector3 p0 = new(Mathf.Cos(a0) * 0.38f, 0.05f, Mathf.Sin(a0) * 0.38f);
+                Vector3 p1 = new(Mathf.Cos(a1) * 0.38f, 0.05f, Mathf.Sin(a1) * 0.38f);
+                Face(top, p1, p0);
+                Face(bottom, p0, p1);
+            }
+
+            Mesh mesh = new() { name = "SM_GlassCrystal" };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         private static void SavePanePrefab(Mesh whole, Material material)

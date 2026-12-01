@@ -15,6 +15,9 @@ namespace Modules.GlassModule.Models
 
         void BreakPane(int id);
 
+        /// <summary>Every pane on the track, in no particular order.</summary>
+        IEnumerable<PaneVO> Panes { get; }
+
         /// <summary>Forgets every pane standing before this distance and hands them back.</summary>
         List<PaneVO> RemoveBehind(float z);
 

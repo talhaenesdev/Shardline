@@ -30,6 +30,12 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>Leave the run for the main menu without a result.</summary>
         public Signal QuitRun = new();
+
+        /// <summary>The camera flew into an unbroken pane in its path.</summary>
+        public Signal Crash = new();
+
+        /// <summary>A crystal broke: the run pays extra balls for it.</summary>
+        public Signal AwardCrystalBalls = new();
     }
 
     public class GameplaySignalsOutgoing
@@ -54,6 +60,9 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>Consecutive panes broken in the current run.</summary>
         public Signal<int> ComboChanged = new();
+
+        /// <summary>Lives left in the run changed.</summary>
+        public Signal<int> LivesChanged = new();
         public Signal<bool> AudioMuteChanged = new();
         public Signal<int> GraphicsQualityChanged = new();
 

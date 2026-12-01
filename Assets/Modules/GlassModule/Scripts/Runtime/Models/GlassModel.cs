@@ -11,6 +11,8 @@ namespace Modules.GlassModule.Models
 
         public int TakeId() => _nextId++;
 
+        public IEnumerable<PaneVO> Panes => _panes.Values;
+
         public void AddPane(PaneVO pane) => _panes[pane.Id] = pane;
 
         public PaneVO GetPane(int id) => _panes.TryGetValue(id, out PaneVO pane) ? pane : null;

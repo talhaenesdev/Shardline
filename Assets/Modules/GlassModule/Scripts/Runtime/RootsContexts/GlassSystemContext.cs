@@ -36,7 +36,9 @@ namespace Modules.GlassModule.RootsContexts
                 .ToSequence<JudgePaneHitCommand>()
                 .ToSequence<SpawnShardsCommand>()
                 .ToSequence<BreakPaneCommand>()
-                .ToSequence<SignalDispatchCommand>(_signals.Outgoing.PaneShattered);
+                .ToSequence<AnnounceBreakCommand>();
+
+            CommandBinder.Bind(_signals.Incoming.CheckCameraPassing).ToSequence<CrashIntoPanesCommand>();
         }
     }
 }

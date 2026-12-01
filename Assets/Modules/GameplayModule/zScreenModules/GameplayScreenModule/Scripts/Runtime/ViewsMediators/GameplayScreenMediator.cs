@@ -30,6 +30,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _signals.Incoming.ShowMuted.RemoveListener(_view.ShowMuted);
             _signals.Incoming.ShowRunResult.RemoveListener(_view.ShowRunResult);
             _signals.Incoming.ShowPaused.RemoveListener(_view.ShowPaused);
+            _signals.Incoming.ShowLives.RemoveListener(_view.ShowLives);
         }
 
         private void OnToggleAudio()
@@ -86,6 +87,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _view.Restart += OnRestart;
             _view.Quit += OnQuit;
             _signals.Incoming.ShowPaused.AddListener(_view.ShowPaused);
+            _signals.Incoming.ShowLives.AddListener(_view.ShowLives);
         }
 
         private void OnScreenHidden(IScreenBody screen)
@@ -105,6 +107,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _view.Restart -= OnRestart;
             _view.Quit -= OnQuit;
             _signals.Incoming.ShowPaused.RemoveListener(_view.ShowPaused);
+            _signals.Incoming.ShowLives.RemoveListener(_view.ShowLives);
 
             ExitAction action = _exitAction;
             _exitAction = ExitAction.None;

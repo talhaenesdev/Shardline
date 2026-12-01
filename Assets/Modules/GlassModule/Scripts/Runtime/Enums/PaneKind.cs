@@ -1,0 +1,15 @@
+namespace Modules.GlassModule.Enums
+{
+    /// <summary>What a piece of glass on the track is. Numbered: Unity stores enums as ints.</summary>
+    public enum PaneKind
+    {
+        /// <summary>Off to the side: breaking it pays a ball, missing it costs nothing.</summary>
+        Side = 0,
+
+        /// <summary>Right in the camera's path: break it, or fly into it and lose a life.</summary>
+        Blocking = 1,
+
+        /// <summary>A crystal: breaking it pays extra balls.</summary>
+        Crystal = 2,
+    }
+}

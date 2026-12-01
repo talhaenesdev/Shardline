@@ -25,6 +25,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
 
         /// <summary>The run was frozen (true) or carries on (false): show or hide the pause panel.</summary>
         public Signal<bool> ShowPaused = new();
+
+        /// <summary>Lives left in the run: a drop flashes the screen.</summary>
+        public Signal<int> ShowLives = new();
         public Signal<RunResultVO> ShowRunResult = new();
     }
 

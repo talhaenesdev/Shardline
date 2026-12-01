@@ -18,11 +18,20 @@ namespace Modules.GlassModule.Signals
 
         /// <summary>Take every pane away, for a new run.</summary>
         public Signal ClearAllPanes = new();
+
+        /// <summary>The camera is this far along the track: anything unbroken in its path is flown into. Every frame.</summary>
+        public Signal<float> CheckCameraPassing = new(hideCommandLog: true);
     }
 
     public class GlassSignalsOutgoing
     {
         /// <summary>A ball broke a pane.</summary>
         public Signal PaneShattered = new();
+
+        /// <summary>A ball broke a crystal.</summary>
+        public Signal CrystalShattered = new();
+
+        /// <summary>The camera flew into an unbroken blocking pane.</summary>
+        public Signal PaneCrashed = new();
     }
 }

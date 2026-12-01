@@ -1338,6 +1338,7 @@ MonoBehaviour:
   _spawnDistance: 0.6
   _spreadRadius: 0.25
   _ballLifetime: 4
+  _trailMaterial: {fileID: 2100000, guid: 29e0c6c9a10d1c14b952a2650ccf5bac, type: 2}
 --- !u!114 &1421211965
 MonoBehaviour:
   m_ObjectHideFlags: 0

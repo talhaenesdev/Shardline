@@ -31,5 +31,24 @@ namespace Modules.GlassModule.Constants
 
         /// <summary>Panes turn a little towards or away from the track, never more than this.</summary>
         public const float MaxYaw = 25f;
+
+        public const string CrystalPoolKey = "glass.crystal";
+
+        /// <summary>
+        /// A blocking pane stands in the camera's path: centred within this of the track's middle,
+        /// at the camera's height, so flying on means flying into it.
+        /// </summary>
+        public const float BlockingHalfWidth = 0.9f;
+        public const float CameraHeight      = 2.8f;
+
+        /// <summary>Chance a track segment carries a blocking pane, and a crystal.</summary>
+        public const float BlockingChance = 0.85f;
+        public const float CrystalChance  = 0.3f;
+
+        /// <summary>Side panes keep clear of the camera's path by at least this much.</summary>
+        public const float SideClearance = 2.4f;
+
+        /// <summary>How close the camera gets to an unbroken blocking pane before it counts as a crash.</summary>
+        public const float CrashDistance = 0.8f;
     }
 }

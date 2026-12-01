@@ -24,6 +24,7 @@ namespace Modules.GameplayModule.Controllers
                 MaxCombo = _runModel.MaxCombo,
                 PanesBroken = _runModel.PanesBroken,
                 IsNewBest = _runModel.LastRunWasBest,
+                Crashed = _runModel.EndedByCrash,
             });
         }
     }

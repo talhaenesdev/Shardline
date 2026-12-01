@@ -5,13 +5,17 @@ using FlowIoC.PoolModule.Services;
 using Modules.GlassModule.Constants;
 using Modules.GlassModule.Data.ValueObjects;
 using Modules.GlassModule.Entities;
+using Modules.GlassModule.Enums;
 using Modules.GlassModule.Models;
 using Modules.GlassModule.Signals;
 using UnityEngine;
 
 namespace Modules.GlassModule.Controllers
 {
-    /// <summary>Scatters a few pooled panes across the width of a stretch of open track.</summary>
+    /// <summary>
+    /// Fills a stretch of track with glass: usually one blocking pane right in the camera's path,
+    /// a few side panes off to either side, and now and then a crystal.
+    /// </summary>
     internal class SpawnPanesCommand : Command
     {
         [Inject]       private IPoolService         _poolService     { get; set; }
@@ -27,30 +31,54 @@ namespace Modules.GlassModule.Controllers
             if (from >= to)
                 return;
 
-            int count = Random.Range(GlassConstants.MinPanesPerSegment, GlassConstants.MaxPanesPerSegment);
-            float slice = (to - from) / count;
-
-            for (int i = 0; i < count; i++)
+            int sides = Random.Range(GlassConstants.MinPanesPerSegment - 1, GlassConstants.MaxPanesPerSegment - 1);
+            float slice = (to - from) / Mathf.Max(1, sides);
+            for (int i = 0; i < sides; i++)
             {
-                GlassPane body = _poolService.Get<GlassPane>(GlassConstants.PanePoolKey);
-                if (body == null)
-                {
-                    FlowLogger.LogError("SpawnPanesCommand - the pool handed out no pane. Is glass.pane in Pool_Glass?");
-                    return;
-                }
-
-                // One pane per slice of the stretch, so panes never stack on the same spot.
+                float side = Random.value < 0.5f ? -1f : 1f;
                 Vector3 position = new(
-                    Random.Range(-GlassConstants.SpreadHalfWidth, GlassConstants.SpreadHalfWidth),
+                    side * Random.Range(GlassConstants.SideClearance, GlassConstants.SpreadHalfWidth),
                     Random.Range(GlassConstants.MinHeight, GlassConstants.MaxHeight),
                     from + slice * (i + Random.Range(0.2f, 0.8f)));
-                Quaternion rotation = Quaternion.Euler(0f, Random.Range(-GlassConstants.MaxYaw, GlassConstants.MaxYaw), 0f);
-
-                PaneVO pane = new() { Id = _glassModel.TakeId(), Position = position, Rotation = rotation, Body = body };
-                body.Place(position, rotation);
-                body.Arm(pane.Id, _internalSignals.PaneHit);
-                _glassModel.AddPane(pane);
+                if (!Place(GlassConstants.PanePoolKey, PaneKind.Side, position, Random.Range(-GlassConstants.MaxYaw, GlassConstants.MaxYaw)))
+                    return;
             }
+
+            if (Random.value < GlassConstants.BlockingChance)
+            {
+                Vector3 position = new(
+                    Random.Range(-GlassConstants.BlockingHalfWidth, GlassConstants.BlockingHalfWidth),
+                    GlassConstants.CameraHeight + Random.Range(-0.3f, 0.3f),
+                    Mathf.Lerp(from, to, Random.Range(0.35f, 0.65f)));
+                if (!Place(GlassConstants.PanePoolKey, PaneKind.Blocking, position, Random.Range(-8f, 8f)))
+                    return;
+            }
+
+            if (Random.value < GlassConstants.CrystalChance)
+            {
+                Vector3 position = new(
+                    Random.Range(-5f, 5f),
+                    Random.Range(1.6f, 4.2f),
+                    Mathf.Lerp(from, to, Random.Range(0.1f, 0.9f)));
+                Place(GlassConstants.CrystalPoolKey, PaneKind.Crystal, position, 0f);
+            }
+        }
+
+        private bool Place(string poolKey, PaneKind kind, Vector3 position, float yaw)
+        {
+            GlassPane body = _poolService.Get<GlassPane>(poolKey);
+            if (body == null)
+            {
+                FlowLogger.LogError($"SpawnPanesCommand - the pool handed out nothing for {poolKey}. Is it in Pool_Glass?");
+                return false;
+            }
+
+            Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
+            PaneVO pane = new() { Id = _glassModel.TakeId(), Kind = kind, Position = position, Rotation = rotation, Body = body };
+            body.Place(position, rotation);
+            body.Arm(pane.Id, _internalSignals.PaneHit);
+            _glassModel.AddPane(pane);
+            return true;
         }
     }
 }

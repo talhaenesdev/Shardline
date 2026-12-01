@@ -20,6 +20,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Image _soundIcon;
         [SerializeField] private Sprite _soundOnSprite;
         [SerializeField] private Sprite _soundOffSprite;
+        [Header("Lives")]
+        [SerializeField] private Image[] _lifeIcons;
+        [SerializeField] private CanvasGroup _crashFlash;
         [Header("Pause")]
         [SerializeField] private Button _pauseButton;
         [SerializeField] private GameObject _pauseRoot;
@@ -43,6 +46,8 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Button _menuButton;
 
         private float _comboPulse;
+        private int _shownLives;
+        private float _flash;
         public System.Action ToggleAudio;
         public System.Action CycleGraphicsQuality;
         public System.Action Retry;
@@ -110,6 +115,22 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             SetHudVisible(true);
             _runOverRoot.SetActive(false);
             _pauseRoot.SetActive(false);
+            _shownLives = _lifeIcons.Length;
+            foreach (Image icon in _lifeIcons)
+                icon.color = Color.white;
+            _flash = 0f;
+            _crashFlash.alpha = 0f;
+        }
+
+        /// <summary>Lives left: lost ones fade to a ghost, and losing one flashes the screen.</summary>
+        public void ShowLives(int lives)
+        {
+            for (int i = 0; i < _lifeIcons.Length; i++)
+                _lifeIcons[i].color = i < lives ? Color.white : new Color(1f, 1f, 1f, 0.18f);
+
+            if (lives < _shownLives)
+                _flash = 1f;
+            _shownLives = lives;
         }
 
         public void ShowBalls(int balls) => _ballsLabel.text = balls.ToString();
@@ -128,6 +149,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _comboResultLabel.text = $"MAX COMBO  x{result.MaxCombo}";
             _panesLabel.text = $"PANES  {result.PanesBroken}";
             _titleLabel.text = "R U N    O V E R";
+            _outOfBallsLabel.text = result.Crashed ? "C R A S H E D" : "O U T    O F    B A L L S";
             (_newBestBadge != null ? _newBestBadge : _newBestLabel.gameObject).SetActive(result.IsNewBest);
             _distanceResultLabel.color = result.IsNewBest
                 ? new Color(0.55f, 1f, 1f, 1f)
@@ -189,6 +211,8 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _comboLabel.gameObject.SetActive(visible);
             // Sound and quality live on the pause panel; during play only the pause button shows.
             _pauseButton.gameObject.SetActive(visible);
+            if (_lifeIcons.Length > 0)
+                _lifeIcons[0].transform.parent.gameObject.SetActive(visible);
             if (!visible)
                 _pauseRoot.SetActive(false);
         }
@@ -231,6 +255,12 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
 
         private void Update()
         {
+            if (_flash > 0f)
+            {
+                _flash = Mathf.Max(0f, _flash - Time.unscaledDeltaTime * 2.6f);
+                _crashFlash.alpha = _flash * 0.55f;
+            }
+
             if (_comboPulse <= 0f)
                 return;
 

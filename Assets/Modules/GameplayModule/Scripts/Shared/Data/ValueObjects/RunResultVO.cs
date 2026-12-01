@@ -8,5 +8,8 @@ namespace Modules.GameplayModule.Shared.Data.ValueObjects
         public int   MaxCombo;
         public int   PanesBroken;
         public bool  IsNewBest;
+
+        /// <summary>The run ended by flying into glass with no lives left, not by running out of balls.</summary>
+        public bool  Crashed;
     }
 }

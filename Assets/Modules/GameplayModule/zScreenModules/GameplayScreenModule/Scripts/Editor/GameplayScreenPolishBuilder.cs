@@ -22,6 +22,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
                     out Button audioButton, out Image soundIcon, out Button qualityButton, out Text qualityLabel);
                 BuildPause(root.transform, audioButton, qualityButton, out Button pauseButton, out GameObject pauseRoot,
                     out Button resumeButton, out Button restartButton, out Button quitButton);
+                BuildLives(root.transform, out Image[] lifeIcons, out CanvasGroup crashFlash);
                 CreateRunOverUi(root.transform, out var runOverRoot, out var runOverCanvas,
                     out var resultPanel, out var actions, out var outOfBalls, out var title,
                     out var resultDistance, out var best, out var maxCombo, out var panes,
@@ -37,6 +38,11 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
                 serializedView.FindProperty("_audioButton").objectReferenceValue = audioButton;
                 serializedView.FindProperty("_qualityButton").objectReferenceValue = qualityButton;
                 serializedView.FindProperty("_qualityLabel").objectReferenceValue = qualityLabel;
+                serializedView.FindProperty("_crashFlash").objectReferenceValue = crashFlash;
+                SerializedProperty lives = serializedView.FindProperty("_lifeIcons");
+                lives.arraySize = lifeIcons.Length;
+                for (int i = 0; i < lifeIcons.Length; i++)
+                    lives.GetArrayElementAtIndex(i).objectReferenceValue = lifeIcons[i];
                 serializedView.FindProperty("_pauseButton").objectReferenceValue = pauseButton;
                 serializedView.FindProperty("_pauseRoot").objectReferenceValue = pauseRoot;
                 serializedView.FindProperty("_resumeButton").objectReferenceValue = resumeButton;
@@ -190,6 +196,57 @@ namespace Modules.GameplayModule.GameplayScreenModule.Editor
             }
 
             pauseRoot.SetActive(false);
+        }
+
+        /// <summary>
+        /// Three glass-shard lives in a row under the ball capsule, and a red veil over the whole
+        /// screen that the view flashes when one is lost. The veil reaches past the safe area and
+        /// never catches a tap.
+        /// </summary>
+        private static void BuildLives(Transform parent, out Image[] icons, out CanvasGroup flash)
+        {
+            foreach (string old in new[] { "Lives", "CrashFlash" })
+            {
+                Transform child = parent.Find(old);
+                if (child != null)
+                    Object.DestroyImmediate(child.gameObject);
+            }
+
+            GameObject row = new("Lives", typeof(RectTransform));
+            row.transform.SetParent(parent, false);
+            RectTransform rowRect = (RectTransform)row.transform;
+            rowRect.anchorMin = rowRect.anchorMax = new Vector2(0.5f, 1f);
+            rowRect.pivot = new Vector2(0.5f, 1f);
+            rowRect.anchoredPosition = new Vector2(0f, -375f);
+            rowRect.sizeDelta = new Vector2(420f, 120f);
+
+            icons = new Image[3];
+            for (int i = 0; i < icons.Length; i++)
+            {
+                Image icon = NewImage(row.transform, $"Life_{i + 1}", Art("SPR_UI_Icon_Life"), true);
+                icon.raycastTarget = false;
+                icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                icon.rectTransform.anchoredPosition = new Vector2((i - 1) * 130f, 0f);
+                icon.rectTransform.sizeDelta = new Vector2(110f, 110f);
+                icons[i] = icon;
+            }
+
+            // The combo line sits below the lives now.
+            Transform combo = parent.Find("ComboLabel");
+            if (combo != null)
+                ((RectTransform)combo).anchoredPosition = new Vector2(0f, -560f);
+
+            Image veil = NewImage(parent, "CrashFlash", null, false);
+            veil.color = new Color(1f, 0.18f, 0.24f, 1f);
+            veil.raycastTarget = false;
+            Stretch(veil.rectTransform);
+            veil.rectTransform.offsetMin = new Vector2(-2400f, -1200f);
+            veil.rectTransform.offsetMax = new Vector2(2400f, 1200f);
+            veil.rectTransform.SetAsFirstSibling();
+            flash = veil.gameObject.AddComponent<CanvasGroup>();
+            flash.alpha = 0f;
+            flash.blocksRaycasts = false;
+            flash.interactable = false;
         }
 
         private static Button TextButton(Transform parent, string name, Sprite icon, string caption, float y, bool primary)

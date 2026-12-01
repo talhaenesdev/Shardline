@@ -21,7 +21,8 @@ namespace Modules.ShooterModule.ViewsMediators
         [SerializeField] private float     _spreadRadius  = 0.25f;
         [SerializeField] private float     _ballLifetime  = 4f;
 
-        private Material _trailMaterial;
+        // A material asset, not Shader.Find: a shader no asset references is left out of the build.
+        [SerializeField] private Material _trailMaterial;
         private readonly List<Rigidbody> _activeBalls = new();
 
         public bool IsRegistered { get; set; }
@@ -77,8 +78,8 @@ namespace Modules.ShooterModule.ViewsMediators
                 ball.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
                 ball.linearVelocity = ray.direction * _launchSpeed;
                 _activeBalls.Add(ball);
-                AddTrail(ball.gameObject);
                 Destroy(ball.gameObject, _ballLifetime);
+                AddTrail(ball.gameObject);
             }
         }
 
@@ -96,12 +97,9 @@ namespace Modules.ShooterModule.ViewsMediators
 
         private void AddTrail(GameObject ball)
         {
+            // The trail is decoration: a missing material means no trail, never a lost throw.
             if (_trailMaterial == null)
-            {
-                Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-                _trailMaterial = new Material(shader) { name = "MT_Runtime_BallTrail" };
-                _trailMaterial.SetColor("_BaseColor", new Color(0.2f, 1.8f, 2.8f, 1f));
-            }
+                return;
 
             TrailRenderer trail = ball.AddComponent<TrailRenderer>();
             trail.material = _trailMaterial;

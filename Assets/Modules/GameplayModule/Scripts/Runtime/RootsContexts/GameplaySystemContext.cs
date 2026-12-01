@@ -85,6 +85,17 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<ApplyGraphicsQualityCommand>()
                 .ToSequence<PublishGameplayRecordCommand>();
 
+            // Flying into glass costs a life; the last life ends the run like running out of balls does.
+            CommandBinder.Bind(_signals.Incoming.Crash)
+                .ToSequence<CrashCommand>()
+                .ToSequence<JudgeLivesGoneCommand>()
+                .ToSequence<EndRunCommand>()
+                .ToSequence<PublishGameplayRecordCommand>();
+
+            CommandBinder.Bind(_signals.Incoming.AwardCrystalBalls)
+                .ToSequence<AwardCrystalBallsCommand>()
+                .ToSequence<PlayHitPauseCommand>();
+
             CommandBinder.Bind(_signals.Incoming.PauseRun).ToSequence<PauseRunCommand>();
             CommandBinder.Bind(_signals.Incoming.ResumeRun).ToSequence<ResumeRunCommand>();
 

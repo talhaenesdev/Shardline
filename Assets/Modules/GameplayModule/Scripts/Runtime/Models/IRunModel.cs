@@ -34,6 +34,15 @@ namespace Modules.GameplayModule.Models
 
         /// <summary>A pane broke: one more pane, one more combo step.</summary>
         void RecordPane();
+
+        /// <summary>Lives left in this run.</summary>
+        int Lives { get; }
+
+        /// <summary>The run ended because the lives ran out, not the balls.</summary>
+        bool EndedByCrash { get; }
+
+        /// <summary>Flew into a pane: one life less, and the combo breaks.</summary>
+        void LoseLife();
         void CompleteRun();
     }
 }

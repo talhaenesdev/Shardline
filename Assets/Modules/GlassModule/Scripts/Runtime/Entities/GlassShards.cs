@@ -13,6 +13,7 @@ namespace Modules.GlassModule.Entities
         [SerializeField] private float _explosionRadius = 1.2f;
         [SerializeField] private float _carryFactor     = 0.08f;
         [SerializeField] private float _lifetime        = 2.5f;
+        [SerializeField] private Material _shockwaveMaterial;
 
         private Rigidbody[]  _pieces;
         private Vector3[]    _startPositions;
@@ -50,8 +51,12 @@ namespace Modules.GlassModule.Entities
 
         public void Shatter(Vector3 point, Vector3 velocity)
         {
-            _shockwave.transform.position = point;
-            _shockwave.Play(true);
+            // The shockwave is decoration: without it the glass must still break.
+            if (_shockwave != null)
+            {
+                _shockwave.transform.position = point;
+                _shockwave.Play(true);
+            }
 
             foreach (Rigidbody piece in _pieces)
             {
@@ -90,8 +95,12 @@ namespace Modules.GlassModule.Entities
             ParticleSystemRenderer renderer = particles.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Stretch;
             renderer.lengthScale = 2.4f;
-            Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            renderer.material = new Material(shader) { color = new Color(0.25f, 2.2f, 3.2f, 1f) };
+            // A material asset, not Shader.Find: a shader no asset references is left out of the
+            // build, and Shader.Find then returns null on the phone while it works in the Editor.
+            if (_shockwaveMaterial != null)
+                renderer.sharedMaterial = _shockwaveMaterial;
+            else
+                renderer.enabled = false;
             return particles;
         }
 

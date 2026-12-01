@@ -21,6 +21,17 @@ namespace Modules.GameplayModule.Models
         public bool  LastRunWasBest { get; private set; }
         public int   MaxCombo     { get; private set; }
         public int   PanesBroken  { get; private set; }
+        public int   Lives        { get; private set; }
+        public bool  EndedByCrash => Lives <= 0;
+
+        /// <summary>Lives a run starts with; flying into a blocking pane costs one.</summary>
+        public const int MaxLives = 3;
+
+        /// <summary>The run speeds up by this much per metre travelled, up to MaxSpeed.</summary>
+        private const float SpeedPerMetre = 0.008f;
+        private const float MaxSpeed      = 18f;
+
+        private float _startSpeed;
 
         /// <summary>
         /// How far the camera may travel after a throw before that throw counts as a miss. A ball
@@ -38,7 +49,9 @@ namespace Modules.GameplayModule.Models
             Balls        = balls;
             BallsPerShot = ballsPerShot;
             Speed        = speed;
+            _startSpeed  = speed;
             Distance     = 0f;
+            Lives        = MaxLives;
             Combo        = 0;
             MaxCombo     = 0;
             PanesBroken  = 0;
@@ -50,7 +63,10 @@ namespace Modules.GameplayModule.Models
         {
             bool missed = _shotUnscored && Distance - _lastShotDistance > MissWindow && Combo > 0;
             if (missed)
+            {
                 Combo = 0;
+                UpdateBallsPerShot();
+            }
 
             _shotUnscored = true;
             _lastShotDistance = Distance;
@@ -64,7 +80,20 @@ namespace Modules.GameplayModule.Models
             if (Combo > MaxCombo)
                 MaxCombo = Combo;
             _shotUnscored = false;
+            UpdateBallsPerShot();
         }
+
+        public void LoseLife()
+        {
+            if (Lives > 0)
+                Lives--;
+            Combo = 0;
+            UpdateBallsPerShot();
+        }
+
+        /// <summary>A long combo throws more balls at once: 2 from x8, 3 from x20, 4 from x40.</summary>
+        private void UpdateBallsPerShot() =>
+            BallsPerShot = Combo >= 40 ? 4 : Combo >= 20 ? 3 : Combo >= 8 ? 2 : 1;
 
         public void End() => IsRunning = false;
 
@@ -80,7 +109,11 @@ namespace Modules.GameplayModule.Models
                 Balls += count;
         }
 
-        public void Advance(float deltaTime) => Distance += Speed * deltaTime;
+        public void Advance(float deltaTime)
+        {
+            Distance += Speed * deltaTime;
+            Speed = Mathf.Min(_startSpeed + Distance * SpeedPerMetre, MaxSpeed);
+        }
 
 
         public void CompleteRun()

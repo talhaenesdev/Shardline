@@ -10,6 +10,9 @@ namespace Modules.GameplayModule.Constants
         /// <summary>Balls a shattered pane gives back: a hit pays for its throw, a miss costs one.</summary>
         public const int BallsPerPane = 1;
 
+        /// <summary>Balls a shattered crystal gives.</summary>
+        public const int BallsPerCrystal = 3;
+
         /// <summary>How long a run with no balls left waits for balls still in the air to hit something.</summary>
         public const float LastBallGrace = 1.1f;
 
