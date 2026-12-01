@@ -34,6 +34,18 @@ namespace Modules.GlassModule.Constants
 
         public const string CrystalPoolKey = "glass.crystal";
 
+        /// <summary>The shaped panes, each listed in Pool_Glass under ShapePoolKey(name).</summary>
+        public static readonly string[] Shapes = { "Hexagon", "Disc", "Diamond", "Triangle", "Cone", "Plus", "Stairs", "Arch", "Ring" };
+        public static string ShapePoolKey(string shape) => "glass.pane." + shape.ToLowerInvariant();
+
+        /// <summary>Chance a pane takes a shape rather than the plain rectangle.</summary>
+        public const float ShapeChance = 0.6f;
+
+        /// <summary>Panes start moving from this distance; the chance climbs to MaxMovingChance by MovingRampEnd.</summary>
+        public const float MovingStart     = 120f;
+        public const float MovingRampEnd   = 700f;
+        public const float MaxMovingChance = 0.5f;
+
         /// <summary>
         /// A blocking pane stands in the camera's path: centred within this of the track's middle,
         /// at the camera's height, so flying on means flying into it.

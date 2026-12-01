@@ -40,7 +40,7 @@ namespace Modules.GlassModule.Controllers
                     side * Random.Range(GlassConstants.SideClearance, GlassConstants.SpreadHalfWidth),
                     Random.Range(GlassConstants.MinHeight, GlassConstants.MaxHeight),
                     from + slice * (i + Random.Range(0.2f, 0.8f)));
-                if (!Place(GlassConstants.PanePoolKey, PaneKind.Side, position, Random.Range(-GlassConstants.MaxYaw, GlassConstants.MaxYaw)))
+                if (!Place(PickPanePool(), PaneKind.Side, position, Random.Range(-GlassConstants.MaxYaw, GlassConstants.MaxYaw)))
                     return;
             }
 
@@ -50,7 +50,7 @@ namespace Modules.GlassModule.Controllers
                     Random.Range(-GlassConstants.BlockingHalfWidth, GlassConstants.BlockingHalfWidth),
                     GlassConstants.CameraHeight + Random.Range(-0.3f, 0.3f),
                     Mathf.Lerp(from, to, Random.Range(0.35f, 0.65f)));
-                if (!Place(GlassConstants.PanePoolKey, PaneKind.Blocking, position, Random.Range(-8f, 8f)))
+                if (!Place(PickPanePool(), PaneKind.Blocking, position, Random.Range(-8f, 8f)))
                     return;
             }
 
@@ -64,6 +64,45 @@ namespace Modules.GlassModule.Controllers
             }
         }
 
+        /// <summary>Most panes take one of the shapes; the rest stay the plain rectangle.</summary>
+        private static string PickPanePool() =>
+            Random.value < GlassConstants.ShapeChance
+                ? GlassConstants.ShapePoolKey(GlassConstants.Shapes[Random.Range(0, GlassConstants.Shapes.Length)])
+                : GlassConstants.PanePoolKey;
+
+        /// <summary>
+        /// Further down the track more panes move. A blocking pane only slides within the camera's
+        /// path or spins, so it still has to be shot; a side pane may sway wider or bob.
+        /// </summary>
+        private void PickMotion(PaneVO pane)
+        {
+            float ramp = Mathf.InverseLerp(GlassConstants.MovingStart, GlassConstants.MovingRampEnd, pane.Home.z);
+            if (pane.Kind == PaneKind.Crystal || pane.Home.z < GlassConstants.MovingStart || Random.value > ramp * GlassConstants.MaxMovingChance + 0.1f)
+                return;
+
+            pane.SwayPhase = Random.Range(0f, Mathf.PI * 2f);
+            float roll = Random.value;
+            if (roll < 0.45f)
+            {
+                pane.SwayAxis      = Vector3.right;
+                // A sliding blocking pane sways about the centre line, so it never leaves the path.
+                if (pane.Kind == PaneKind.Blocking)
+                    pane.Home.x = 0f;
+                pane.SwayAmplitude = pane.Kind == PaneKind.Blocking ? GlassConstants.BlockingHalfWidth : Random.Range(0.8f, 1.8f);
+                pane.SwaySpeed     = Random.Range(1.2f, 2.2f + ramp);
+            }
+            else if (roll < 0.7f)
+            {
+                pane.SwayAxis      = Vector3.up;
+                pane.SwayAmplitude = Random.Range(0.3f, 0.7f);
+                pane.SwaySpeed     = Random.Range(1.5f, 2.8f);
+            }
+            else
+            {
+                pane.SpinSpeed = (Random.value < 0.5f ? -1f : 1f) * Random.Range(40f, 90f + ramp * 60f);
+            }
+        }
+
         private bool Place(string poolKey, PaneKind kind, Vector3 position, float yaw)
         {
             GlassPane body = _poolService.Get<GlassPane>(poolKey);
@@ -74,7 +113,12 @@ namespace Modules.GlassModule.Controllers
             }
 
             Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
-            PaneVO pane = new() { Id = _glassModel.TakeId(), Kind = kind, Position = position, Rotation = rotation, Body = body };
+            PaneVO pane = new()
+            {
+                Id = _glassModel.TakeId(), Kind = kind, Position = position, Rotation = rotation, Body = body,
+                Home = position, HomeRotation = rotation,
+            };
+            PickMotion(pane);
             body.Place(position, rotation);
             body.Arm(pane.Id, _internalSignals.PaneHit);
             _glassModel.AddPane(pane);

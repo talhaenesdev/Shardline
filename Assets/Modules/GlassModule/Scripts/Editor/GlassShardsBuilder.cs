@@ -172,7 +172,7 @@ namespace Modules.GlassModule.Editor
         /// span the whole pane, so a shard carries the part of the pane it was cut from and a
         /// shader's edge glow sits on the pane's border rather than everywhere.
         /// </summary>
-        private static Mesh Extrude(List<Vector2> polygon, Vector2 centre, float thickness)
+        internal static Mesh Extrude(List<Vector2> polygon, Vector2 centre, float thickness)
         {
             float front = -thickness * 0.5f, back = thickness * 0.5f;
             Vector3 paneSize = GlassConstants.PaneSize;

@@ -38,7 +38,10 @@ namespace Modules.GlassModule.RootsContexts
                 .ToSequence<BreakPaneCommand>()
                 .ToSequence<AnnounceBreakCommand>();
 
-            CommandBinder.Bind(_signals.Incoming.CheckCameraPassing).ToSequence<CrashIntoPanesCommand>();
+            // Sent every frame the camera moves: the moving panes move first, then the crash check reads where they stand.
+            CommandBinder.Bind(_signals.Incoming.CheckCameraPassing)
+                .ToSequence<MovePanesCommand>()
+                .ToSequence<CrashIntoPanesCommand>();
         }
     }
 }
