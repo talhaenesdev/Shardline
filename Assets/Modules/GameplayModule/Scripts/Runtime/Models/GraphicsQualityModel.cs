@@ -1,18 +1,18 @@
+using FlowIoC.BaseModule.Injectable.Attributes;
+using FlowIoC.BaseModule.SharedData;
+using Modules.GameplayModule.Data.UnityObjects;
 using UnityEngine;
 
 namespace Modules.GameplayModule.Models
 {
     internal class GraphicsQualityModel : IGraphicsQualityModel
     {
-        private const string QualityKey = "Shardline.GraphicsQuality";
+        [Inject] private ISharedDataModel _sharedData { get; set; }
 
-        public int Level { get; private set; } = Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, 1), 0, 2);
+        private SD_ShardlineProgress Progress => _sharedData.GetScriptable<SD_ShardlineProgress>();
 
-        public void Cycle()
-        {
-            Level = (Level + 1) % 3;
-            PlayerPrefs.SetInt(QualityKey, Level);
-            PlayerPrefs.Save();
-        }
+        public int Level => Mathf.Clamp(Progress.GraphicsQuality, 0, 2);
+
+        public void Cycle() => Progress.GraphicsQuality = (Level + 1) % 3;
     }
 }

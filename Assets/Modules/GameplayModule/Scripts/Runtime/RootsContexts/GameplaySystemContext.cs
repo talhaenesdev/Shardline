@@ -5,6 +5,7 @@ using Modules.GameplayModule.Controllers;
 using Modules.GameplayModule.Models;
 using Modules.GameplayModule.Signals;
 using Modules.GameplayModule.ViewsMediators;
+using Modules.LocalSaveModule.Services;
 
 namespace Modules.GameplayModule.RootsContexts
 {
@@ -70,7 +71,8 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<WaitSecondsCommand>(RunConstants.LastBallGrace)
                 .ToSequence<JudgeOutOfBallsCommand>()
                 .ToSequence<EndRunCommand>()
-                .ToSequence<PublishGameplayRecordCommand>();
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
 
             CommandBinder.Bind(_signals.Incoming.AwardPaneBalls)
                 .ToSequence<AwardPaneBallsCommand>()
@@ -78,19 +80,22 @@ namespace Modules.GameplayModule.RootsContexts
 
             CommandBinder.Bind(_signals.Incoming.ToggleAudio)
                 .ToSequence<ToggleAudioCommand>()
-                .ToSequence<PublishGameplayRecordCommand>();
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
 
             CommandBinder.Bind(_signals.Incoming.CycleGraphicsQuality)
                 .ToSequence<CycleGraphicsQualityCommand>()
                 .ToSequence<ApplyGraphicsQualityCommand>()
-                .ToSequence<PublishGameplayRecordCommand>();
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
 
             // Flying into glass costs a life; the last life ends the run like running out of balls does.
             CommandBinder.Bind(_signals.Incoming.Crash)
                 .ToSequence<CrashCommand>()
                 .ToSequence<JudgeLivesGoneCommand>()
                 .ToSequence<EndRunCommand>()
-                .ToSequence<PublishGameplayRecordCommand>();
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
 
             CommandBinder.Bind(_signals.Incoming.AwardCrystalBalls)
                 .ToSequence<AwardCrystalBallsCommand>()

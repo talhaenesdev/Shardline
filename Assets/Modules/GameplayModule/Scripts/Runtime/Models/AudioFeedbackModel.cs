@@ -1,19 +1,21 @@
-using UnityEngine;
+using FlowIoC.BaseModule.Injectable.Attributes;
+using FlowIoC.BaseModule.SharedData;
+using Modules.GameplayModule.Data.UnityObjects;
 
 namespace Modules.GameplayModule.Models
 {
     internal class AudioFeedbackModel : IAudioFeedbackModel
     {
-        private const string MuteKey = "Shardline.AudioMuted";
+        [Inject] private ISharedDataModel _sharedData { get; set; }
 
-        public bool IsMuted { get; private set; } = PlayerPrefs.GetInt(MuteKey, 0) == 1;
+        private SD_ShardlineProgress Progress => _sharedData.GetScriptable<SD_ShardlineProgress>();
+
+        public bool IsMuted => Progress.IsMuted;
 
         public bool ToggleMuted()
         {
-            IsMuted = !IsMuted;
-            PlayerPrefs.SetInt(MuteKey, IsMuted ? 1 : 0);
-            PlayerPrefs.Save();
-            return IsMuted;
+            Progress.IsMuted = !Progress.IsMuted;
+            return Progress.IsMuted;
         }
     }
 }

@@ -43,6 +43,8 @@ namespace Modules.GameplayModule.Models
 
         /// <summary>Flew into a pane: one life less, and the combo breaks.</summary>
         void LoseLife();
+        int   CrystalsBroken { get; }
+        void  RecordCrystal();
         void CompleteRun();
     }
 }

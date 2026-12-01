@@ -1,10 +1,16 @@
+using FlowIoC.BaseModule.Injectable.Attributes;
+using FlowIoC.BaseModule.SharedData;
+using Modules.GameplayModule.Data.UnityObjects;
 using UnityEngine;
 
 namespace Modules.GameplayModule.Models
 {
     public class RunModel : IRunModel
     {
-        private const string BestDistanceKey = "shardline.bestDistance";
+        [Inject] private ISharedDataModel _sharedData { get; set; }
+
+        private SD_ShardlineProgress Progress => _sharedData.GetScriptable<SD_ShardlineProgress>();
+
         public bool IsTicking { get; set; }
         public bool IsHooked  { get; set; }
         public bool IsPaused  { get; private set; }
@@ -17,7 +23,8 @@ namespace Modules.GameplayModule.Models
         public float Speed        { get; private set; }
         public float Distance     { get; private set; }
         public int   Combo        { get; private set; }
-        public float BestDistance { get; private set; } = PlayerPrefs.GetFloat(BestDistanceKey, 0f);
+        public float BestDistance => Progress.BestDistance;
+        public int   CrystalsBroken { get; private set; }
         public bool  LastRunWasBest { get; private set; }
         public int   MaxCombo     { get; private set; }
         public int   PanesBroken  { get; private set; }
@@ -50,6 +57,7 @@ namespace Modules.GameplayModule.Models
             BallsPerShot = ballsPerShot;
             Speed        = speed;
             _startSpeed  = speed;
+            CrystalsBroken = 0;
             Distance     = 0f;
             Lives        = MaxLives;
             Combo        = 0;
@@ -116,15 +124,23 @@ namespace Modules.GameplayModule.Models
         }
 
 
+        public void RecordCrystal() => CrystalsBroken++;
+
+        /// <summary>Folds the finished run into the saved records and totals.</summary>
         public void CompleteRun()
         {
-            LastRunWasBest = Distance > BestDistance;
-            if (!LastRunWasBest)
-                return;
-
-            BestDistance = Distance;
-            PlayerPrefs.SetFloat(BestDistanceKey, BestDistance);
-            PlayerPrefs.Save();
+            SD_ShardlineProgress progress = Progress;
+            LastRunWasBest = Distance > progress.BestDistance;
+            if (LastRunWasBest)
+                progress.BestDistance = Distance;
+            if (MaxCombo > progress.BestCombo)
+                progress.BestCombo = MaxCombo;
+            progress.TotalRuns++;
+            progress.TotalDistance += Distance;
+            progress.TotalPanes    += PanesBroken;
+            progress.TotalCrystals += CrystalsBroken;
+            if (EndedByCrash)
+                progress.TotalCrashes++;
         }
     }
 }

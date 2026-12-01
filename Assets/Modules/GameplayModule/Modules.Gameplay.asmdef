@@ -3,7 +3,8 @@
   "references": [
     "FlowIoC",
     "Modules.Gameplay.Signals",
-    "Modules.Gameplay.Shared"
+    "Modules.Gameplay.Shared",
+    "Modules.LocalSave"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
