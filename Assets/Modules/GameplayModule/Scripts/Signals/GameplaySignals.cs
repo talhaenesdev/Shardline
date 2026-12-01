@@ -20,6 +20,7 @@ namespace Modules.GameplayModule.Signals
         /// <summary>A pane broke: the run pays balls for it.</summary>
         public Signal AwardPaneBalls = new();
         public Signal ToggleAudio = new();
+        public Signal ToggleVibration = new();
         public Signal ShowLeaderboard = new();
         public Signal ShowAchievements = new();
         public Signal CycleGraphicsQuality = new();
@@ -66,6 +67,7 @@ namespace Modules.GameplayModule.Signals
         /// <summary>Lives left in the run changed.</summary>
         public Signal<int> LivesChanged = new();
         public Signal<bool> AudioMuteChanged = new();
+        public Signal<bool> VibrationChanged = new();
         public Signal<int> GraphicsQualityChanged = new();
 
         /// <summary>The run is over: the player ran out of balls.</summary>

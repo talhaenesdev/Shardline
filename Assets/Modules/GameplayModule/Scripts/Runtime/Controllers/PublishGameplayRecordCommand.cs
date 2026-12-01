@@ -26,6 +26,7 @@ namespace Modules.GameplayModule.Controllers
 
             record.BestDistance = _runModel.BestDistance;
             record.IsMuted = _audioModel.IsMuted;
+            record.IsVibrationOn = _audioModel.IsVibrationOn;
             record.GraphicsQuality = _qualityModel.Level;
         }
     }

@@ -17,5 +17,13 @@ namespace Modules.GameplayModule.Models
             Progress.IsMuted = !Progress.IsMuted;
             return Progress.IsMuted;
         }
+
+        public bool IsVibrationOn => Progress.IsVibrationOn;
+
+        public bool ToggleVibration()
+        {
+            Progress.IsVibrationOn = !Progress.IsVibrationOn;
+            return Progress.IsVibrationOn;
+        }
     }
 }

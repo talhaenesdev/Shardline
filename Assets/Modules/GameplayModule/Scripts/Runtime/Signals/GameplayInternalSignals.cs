@@ -22,5 +22,6 @@ namespace Modules.GameplayModule.Signals
         public Signal ShotAudio = new();
         public Signal GlassAudio = new();
         public Signal<bool> ApplyAudioMute = new();
+        public Signal<bool> ApplyVibration = new();
     }
 }

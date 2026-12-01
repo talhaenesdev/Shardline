@@ -16,6 +16,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         {
             _view.PlayClicked += OnPlayClicked;
             _view.SoundClicked += OnSoundClicked;
+            _view.VibrationClicked += OnVibrationClicked;
             _view.QualityClicked += OnQualityClicked;
             _view.LeaderboardClicked += OnLeaderboardClicked;
             _view.AchievementsClicked += OnAchievementsClicked;
@@ -27,6 +28,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         {
             _view.PlayClicked -= OnPlayClicked;
             _view.SoundClicked -= OnSoundClicked;
+            _view.VibrationClicked -= OnVibrationClicked;
             _view.QualityClicked -= OnQualityClicked;
             _view.LeaderboardClicked -= OnLeaderboardClicked;
             _view.AchievementsClicked -= OnAchievementsClicked;
@@ -38,12 +40,14 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         private void OnScreenShown(IScreenBody screen)
         {
             _signals.Incoming.ShowMuted.AddListener(_view.ShowMuted);
+            _signals.Incoming.ShowVibration.AddListener(_view.ShowVibration);
             _signals.Incoming.ShowGraphicsQuality.AddListener(_view.ShowGraphicsQuality);
         }
 
         private void OnScreenHidden(IScreenBody screen)
         {
             _signals.Incoming.ShowMuted.RemoveListener(_view.ShowMuted);
+            _signals.Incoming.ShowVibration.RemoveListener(_view.ShowVibration);
             _signals.Incoming.ShowGraphicsQuality.RemoveListener(_view.ShowGraphicsQuality);
         }
 
@@ -60,6 +64,12 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         {
             if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
                 _signals.Outgoing.ToggleAudioClicked.Dispatch();
+        }
+
+        private void OnVibrationClicked()
+        {
+            if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
+                _signals.Outgoing.ToggleVibrationClicked.Dispatch();
         }
 
         private void OnQualityClicked()

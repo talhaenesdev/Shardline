@@ -10,9 +10,10 @@ namespace Modules.GameplayModule.ViewsMediators
         private AudioSource _sfx;
         private AudioSource _music;
         private AudioClip _shot;
-        private readonly AudioClip[] _glassVariations = new AudioClip[4];
+        private readonly AudioClip[] _glassVariations = new AudioClip[6];
         private AudioSource _glassSource;
         private AudioClip _drone;
+        private bool _isVibrationOn;
 
         public bool IsRegistered { get; set; }
 
@@ -49,6 +50,8 @@ namespace Modules.GameplayModule.ViewsMediators
             _music.mute = muted;
         }
 
+        public void SetVibration(bool on) => _isVibrationOn = on;
+
         public void PlayShot() => _sfx.PlayOneShot(_shot, 0.55f);
 
         public void PlayGlassBreak()
@@ -56,7 +59,8 @@ namespace Modules.GameplayModule.ViewsMediators
             _glassSource.pitch = Random.Range(0.92f, 1.1f);
             _glassSource.PlayOneShot(_glassVariations[Random.Range(0, _glassVariations.Length)], 1f);
 #if UNITY_ANDROID || UNITY_IOS
-            Handheld.Vibrate();
+            if (_isVibrationOn)
+                Handheld.Vibrate();
 #endif
         }
 

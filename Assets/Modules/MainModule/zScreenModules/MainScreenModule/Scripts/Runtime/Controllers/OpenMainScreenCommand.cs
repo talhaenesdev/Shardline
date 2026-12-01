@@ -37,6 +37,7 @@ namespace Modules.MainModule.MainScreenModule.Controllers
                 {
                     screen.ShowBest(record.BestDistance);
                     screen.ShowMuted(record.IsMuted);
+                    screen.ShowVibration(record.IsVibrationOn);
                     screen.ShowGraphicsQuality(record.GraphicsQuality);
                 }
 

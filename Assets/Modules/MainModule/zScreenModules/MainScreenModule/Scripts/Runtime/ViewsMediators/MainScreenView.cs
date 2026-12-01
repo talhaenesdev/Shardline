@@ -20,6 +20,10 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         [SerializeField] private Image         _soundIcon;
         [SerializeField] private Sprite        _soundOnSprite;
         [SerializeField] private Sprite        _soundOffSprite;
+        [SerializeField] private Button        _vibrationButton;
+        [SerializeField] private Image         _vibrationIcon;
+        [SerializeField] private Sprite        _vibrationOnSprite;
+        [SerializeField] private Sprite        _vibrationOffSprite;
         [SerializeField] private Button        _qualityButton;
         [SerializeField] private Text          _qualityLabel;
         [SerializeField] private Button        _leaderboardButton;
@@ -29,6 +33,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
 
         public Action PlayClicked;
         public Action SoundClicked;
+        public Action VibrationClicked;
         public Action QualityClicked;
         public Action LeaderboardClicked;
         public Action AchievementsClicked;
@@ -39,6 +44,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         {
             _playButton.onClick.AddListener(OnPlayClicked);
             _soundButton.onClick.AddListener(OnSoundClicked);
+            _vibrationButton.onClick.AddListener(OnVibrationClicked);
             _qualityButton.onClick.AddListener(OnQualityClicked);
             _leaderboardButton.onClick.AddListener(OnLeaderboardClicked);
             _achievementsButton.onClick.AddListener(OnAchievementsClicked);
@@ -48,6 +54,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         {
             _playButton.onClick.RemoveListener(OnPlayClicked);
             _soundButton.onClick.RemoveListener(OnSoundClicked);
+            _vibrationButton.onClick.RemoveListener(OnVibrationClicked);
             _qualityButton.onClick.RemoveListener(OnQualityClicked);
             _leaderboardButton.onClick.RemoveListener(OnLeaderboardClicked);
             _achievementsButton.onClick.RemoveListener(OnAchievementsClicked);
@@ -55,6 +62,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
 
         private void OnPlayClicked() => PlayClicked?.Invoke();
         private void OnSoundClicked() => SoundClicked?.Invoke();
+        private void OnVibrationClicked() => VibrationClicked?.Invoke();
         private void OnQualityClicked() => QualityClicked?.Invoke();
         private void OnLeaderboardClicked() => LeaderboardClicked?.Invoke();
         private void OnAchievementsClicked() => AchievementsClicked?.Invoke();
@@ -63,6 +71,8 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _bestLabel.text = bestDistance >= 1f ? $"BEST  {Mathf.FloorToInt(bestDistance)} m" : string.Empty;
 
         public void ShowMuted(bool muted) => _soundIcon.sprite = muted ? _soundOffSprite : _soundOnSprite;
+
+        public void ShowVibration(bool on) => _vibrationIcon.sprite = on ? _vibrationOnSprite : _vibrationOffSprite;
 
         public void ShowGraphicsQuality(int level) => _qualityLabel.text = QualityNames[Mathf.Clamp(level, 0, QualityNames.Length - 1)];
 

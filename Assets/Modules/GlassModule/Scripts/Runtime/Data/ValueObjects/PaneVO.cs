@@ -30,6 +30,15 @@ namespace Modules.GlassModule.Data.ValueObjects
         /// <summary>Degrees a second it turns in its own plane.</summary>
         public float SpinSpeed;
 
-        public bool IsMoving => SwayAmplitude > 0f || SpinSpeed != 0f;
+        /// <summary>A second axis swayed a quarter turn behind the first, so the pane circles instead of sliding.</summary>
+        public Vector3 OrbitAxis;
+
+        /// <summary>Degrees it rocks back and forth in its own plane, like a pendulum.</summary>
+        public float SwingDegrees;
+
+        /// <summary>Degrees it swings open and shut about its upright axis, like a revolving door.</summary>
+        public float DoorDegrees;
+
+        public bool IsMoving => SwayAmplitude > 0f || SpinSpeed != 0f || SwingDegrees > 0f || DoorDegrees > 0f;
     }
 }

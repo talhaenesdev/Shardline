@@ -12,6 +12,7 @@ namespace Modules.GameplayModule.Shared.Data.UnityObjects
     {
         public float BestDistance;
         public bool  IsMuted;
+        public bool  IsVibrationOn;
 
         /// <summary>Battery (0), Balanced (1) or Ultra (2).</summary>
         public int GraphicsQuality = 1;

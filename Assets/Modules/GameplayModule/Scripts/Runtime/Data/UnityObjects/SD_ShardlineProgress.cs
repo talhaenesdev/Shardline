@@ -12,6 +12,8 @@ namespace Modules.GameplayModule.Data.UnityObjects
     {
         [Header("Settings")]
         public bool IsMuted;
+        /// <summary>Off until the player turns it on.</summary>
+        public bool IsVibrationOn;
         [Range(0, 2)] public int GraphicsQuality = 1;
 
         [Header("Records")]

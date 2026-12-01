@@ -84,6 +84,11 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<PublishGameplayRecordCommand>()
                 .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
 
+            CommandBinder.Bind(_signals.Incoming.ToggleVibration)
+                .ToSequence<ToggleVibrationCommand>()
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
+
             CommandBinder.Bind(_signals.Incoming.CycleGraphicsQuality)
                 .ToSequence<CycleGraphicsQualityCommand>()
                 .ToSequence<ApplyGraphicsQualityCommand>()

@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d482a1ae9e364045b0090a26d95bf3d, type: 3}
   m_Name: CD_PlayGamesIds
   m_EditorClassIdentifier: Modules.Gameplay::Modules.GameplayModule.Data.UnityObjects.CD_PlayGamesIds
-  LongestRun: 
-  Reach100m: 
-  Reach500m: 
-  Reach1000m: 
-  Combo20: 
-  Panes1000: 
-  Crystals50: 
-  Runs100: 
+  LongestRun: CgkIzMid-9EZEAIQAQ
+  Reach100m: CgkIzMid-9EZEAIQAg
+  Reach500m: CgkIzMid-9EZEAIQAw
+  Reach1000m: CgkIzMid-9EZEAIQBA
+  Combo20: CgkIzMid-9EZEAIQBQ
+  Panes1000: CgkIzMid-9EZEAIQBg
+  Crystals50: CgkIzMid-9EZEAIQBw
+  Runs100: CgkIzMid-9EZEAIQCA

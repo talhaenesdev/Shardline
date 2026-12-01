@@ -42,9 +42,9 @@ namespace Modules.GlassModule.Constants
         public const float ShapeChance = 0.6f;
 
         /// <summary>Panes start moving from this distance; the chance climbs to MaxMovingChance by MovingRampEnd.</summary>
-        public const float MovingStart     = 120f;
-        public const float MovingRampEnd   = 700f;
-        public const float MaxMovingChance = 0.5f;
+        public const float MovingStart     = 40f;
+        public const float MovingRampEnd   = 500f;
+        public const float MaxMovingChance = 0.6f;
 
         /// <summary>
         /// A blocking pane stands in the camera's path: centred within this of the track's middle,

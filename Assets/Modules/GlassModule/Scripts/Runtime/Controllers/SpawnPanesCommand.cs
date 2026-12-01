@@ -81,21 +81,38 @@ namespace Modules.GlassModule.Controllers
                 return;
 
             pane.SwayPhase = Random.Range(0f, Mathf.PI * 2f);
+            pane.SwaySpeed = Random.Range(1.2f, 2.2f + ramp);
             float roll = Random.value;
-            if (roll < 0.45f)
+            if (roll < 0.3f)
             {
-                pane.SwayAxis      = Vector3.right;
+                pane.SwayAxis = Vector3.right;
                 // A sliding blocking pane sways about the centre line, so it never leaves the path.
                 if (pane.Kind == PaneKind.Blocking)
                     pane.Home.x = 0f;
                 pane.SwayAmplitude = pane.Kind == PaneKind.Blocking ? GlassConstants.BlockingHalfWidth : Random.Range(0.8f, 1.8f);
-                pane.SwaySpeed     = Random.Range(1.2f, 2.2f + ramp);
             }
-            else if (roll < 0.7f)
+            else if (roll < 0.45f)
             {
-                pane.SwayAxis      = Vector3.up;
+                pane.SwayAxis = Vector3.up;
                 pane.SwayAmplitude = Random.Range(0.3f, 0.7f);
-                pane.SwaySpeed     = Random.Range(1.5f, 2.8f);
+            }
+            else if (roll < 0.6f)
+            {
+                // Circles in its own plane: a target that never stands where it stood.
+                pane.SwayAxis = Vector3.right;
+                pane.OrbitAxis = Vector3.up;
+                pane.SwayAmplitude = Random.Range(0.35f, 0.75f);
+                pane.SwaySpeed *= 0.8f;
+            }
+            else if (roll < 0.75f)
+            {
+                pane.SwingDegrees = Random.Range(25f, 50f);
+                pane.SwaySpeed *= 1.2f;
+            }
+            else if (roll < 0.87f && pane.Kind != PaneKind.Blocking)
+            {
+                // Swings edge-on and back, so it is only worth shooting while it faces the camera.
+                pane.DoorDegrees = Random.Range(55f, 80f);
             }
             else
             {

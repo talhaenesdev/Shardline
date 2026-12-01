@@ -19,8 +19,10 @@ namespace Modules.GlassModule.Controllers
                 if (!pane.IsMoving || pane.IsBroken || pane.Body == null)
                     continue;
 
-                pane.Position = pane.Home + pane.SwayAxis * (Mathf.Sin(time * pane.SwaySpeed + pane.SwayPhase) * pane.SwayAmplitude);
-                pane.Rotation = pane.HomeRotation * Quaternion.Euler(0f, 0f, time * pane.SpinSpeed);
+                float angle = time * pane.SwaySpeed + pane.SwayPhase;
+                float wave  = Mathf.Sin(angle);
+                pane.Position = pane.Home + (pane.SwayAxis * wave + pane.OrbitAxis * Mathf.Cos(angle)) * pane.SwayAmplitude;
+                pane.Rotation = pane.HomeRotation * Quaternion.Euler(0f, wave * pane.DoorDegrees, time * pane.SpinSpeed + wave * pane.SwingDegrees);
                 pane.Body.Place(pane.Position, pane.Rotation);
             }
         }

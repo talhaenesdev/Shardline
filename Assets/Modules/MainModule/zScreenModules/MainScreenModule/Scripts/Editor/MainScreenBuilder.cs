@@ -29,7 +29,7 @@ namespace Modules.MainModule.MainScreenModule.Editor
             GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath);
             try
             {
-                foreach (string old in new[] { "Buttons", "Vignette", "Logo", "PlayButton", "BestLabel", "SoundButton", "QualityButton", "LeaderboardButton", "AchievementsButton" })
+                foreach (string old in new[] { "Buttons", "Vignette", "Logo", "PlayButton", "BestLabel", "SoundButton", "VibrationButton", "QualityButton", "LeaderboardButton", "AchievementsButton" })
                 {
                     Transform child = root.transform.Find(old);
                     if (child != null)
@@ -63,6 +63,7 @@ namespace Modules.MainModule.MainScreenModule.Editor
                 best.text = "BEST  1240 m";
 
                 Button sound = NewIconButton(root.transform, "SoundButton", Sprite("SPR_UI_Icon_SoundOn"), new Vector2(230f, 230f), out Image soundIcon);
+                Button vibration = NewIconButton(root.transform, "VibrationButton", Sprite("SPR_UI_Icon_VibrationOff"), new Vector2(810f, 230f), out Image vibrationIcon);
                 Button quality = NewIconButton(root.transform, "QualityButton", Sprite("SPR_UI_Icon_Quality"), new Vector2(520f, 230f), out _);
                 Button leaderboard = NewIconButton(root.transform, "LeaderboardButton", Sprite("SPR_UI_Icon_Leaderboard"), new Vector2(-520f, 230f), out _, 1f);
                 Button achievements = NewIconButton(root.transform, "AchievementsButton", Sprite("SPR_UI_Icon_Achievements"), new Vector2(-230f, 230f), out _, 1f);
@@ -77,6 +78,10 @@ namespace Modules.MainModule.MainScreenModule.Editor
                 serialized.FindProperty("_soundIcon").objectReferenceValue = soundIcon;
                 serialized.FindProperty("_soundOnSprite").objectReferenceValue = Sprite("SPR_UI_Icon_SoundOn");
                 serialized.FindProperty("_soundOffSprite").objectReferenceValue = Sprite("SPR_UI_Icon_SoundOff");
+                serialized.FindProperty("_vibrationButton").objectReferenceValue = vibration;
+                serialized.FindProperty("_vibrationIcon").objectReferenceValue = vibrationIcon;
+                serialized.FindProperty("_vibrationOnSprite").objectReferenceValue = Sprite("SPR_UI_Icon_VibrationOn");
+                serialized.FindProperty("_vibrationOffSprite").objectReferenceValue = Sprite("SPR_UI_Icon_VibrationOff");
                 serialized.FindProperty("_qualityButton").objectReferenceValue = quality;
                 serialized.FindProperty("_qualityLabel").objectReferenceValue = qualityLabel;
                 serialized.FindProperty("_leaderboardButton").objectReferenceValue = leaderboard;
