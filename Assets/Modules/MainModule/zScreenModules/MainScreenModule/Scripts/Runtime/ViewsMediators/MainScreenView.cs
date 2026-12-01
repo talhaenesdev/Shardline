@@ -22,12 +22,16 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         [SerializeField] private Sprite        _soundOffSprite;
         [SerializeField] private Button        _qualityButton;
         [SerializeField] private Text          _qualityLabel;
+        [SerializeField] private Button        _leaderboardButton;
+        [SerializeField] private Button        _achievementsButton;
         [SerializeField] private Text          _bestLabel;
         [SerializeField] private RectTransform _logo;
 
         public Action PlayClicked;
         public Action SoundClicked;
         public Action QualityClicked;
+        public Action LeaderboardClicked;
+        public Action AchievementsClicked;
 
         private float _time;
 
@@ -36,6 +40,8 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _playButton.onClick.AddListener(OnPlayClicked);
             _soundButton.onClick.AddListener(OnSoundClicked);
             _qualityButton.onClick.AddListener(OnQualityClicked);
+            _leaderboardButton.onClick.AddListener(OnLeaderboardClicked);
+            _achievementsButton.onClick.AddListener(OnAchievementsClicked);
         }
 
         private void OnDisable()
@@ -43,11 +49,15 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _playButton.onClick.RemoveListener(OnPlayClicked);
             _soundButton.onClick.RemoveListener(OnSoundClicked);
             _qualityButton.onClick.RemoveListener(OnQualityClicked);
+            _leaderboardButton.onClick.RemoveListener(OnLeaderboardClicked);
+            _achievementsButton.onClick.RemoveListener(OnAchievementsClicked);
         }
 
         private void OnPlayClicked() => PlayClicked?.Invoke();
         private void OnSoundClicked() => SoundClicked?.Invoke();
         private void OnQualityClicked() => QualityClicked?.Invoke();
+        private void OnLeaderboardClicked() => LeaderboardClicked?.Invoke();
+        private void OnAchievementsClicked() => AchievementsClicked?.Invoke();
 
         public void ShowBest(float bestDistance) =>
             _bestLabel.text = bestDistance >= 1f ? $"BEST  {Mathf.FloorToInt(bestDistance)} m" : string.Empty;

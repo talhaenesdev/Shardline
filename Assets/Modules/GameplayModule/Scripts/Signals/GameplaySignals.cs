@@ -20,6 +20,8 @@ namespace Modules.GameplayModule.Signals
         /// <summary>A pane broke: the run pays balls for it.</summary>
         public Signal AwardPaneBalls = new();
         public Signal ToggleAudio = new();
+        public Signal ShowLeaderboard = new();
+        public Signal ShowAchievements = new();
         public Signal CycleGraphicsQuality = new();
 
         /// <summary>Freeze the run where it is.</summary>

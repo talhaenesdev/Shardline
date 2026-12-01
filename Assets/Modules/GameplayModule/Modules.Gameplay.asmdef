@@ -4,7 +4,8 @@
     "FlowIoC",
     "Modules.Gameplay.Signals",
     "Modules.Gameplay.Shared",
-    "Modules.LocalSave"
+    "Modules.LocalSave",
+    "Modules.PlayGames"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

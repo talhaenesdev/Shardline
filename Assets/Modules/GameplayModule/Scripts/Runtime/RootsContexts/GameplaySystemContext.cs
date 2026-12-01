@@ -72,7 +72,8 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<JudgeOutOfBallsCommand>()
                 .ToSequence<EndRunCommand>()
                 .ToSequence<PublishGameplayRecordCommand>()
-                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress)
+                .ToSequence<ReportToPlayGamesCommand>();
 
             CommandBinder.Bind(_signals.Incoming.AwardPaneBalls)
                 .ToSequence<AwardPaneBallsCommand>()
@@ -95,11 +96,15 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<JudgeLivesGoneCommand>()
                 .ToSequence<EndRunCommand>()
                 .ToSequence<PublishGameplayRecordCommand>()
-                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress)
+                .ToSequence<ReportToPlayGamesCommand>();
 
             CommandBinder.Bind(_signals.Incoming.AwardCrystalBalls)
                 .ToSequence<AwardCrystalBallsCommand>()
                 .ToSequence<PlayHitPauseCommand>();
+
+            CommandBinder.Bind(_signals.Incoming.ShowLeaderboard).ToSequence<ShowLeaderboardCommand>();
+            CommandBinder.Bind(_signals.Incoming.ShowAchievements).ToSequence<ShowAchievementsCommand>();
 
             CommandBinder.Bind(_signals.Incoming.PauseRun).ToSequence<PauseRunCommand>();
             CommandBinder.Bind(_signals.Incoming.ResumeRun).ToSequence<ResumeRunCommand>();

@@ -29,7 +29,7 @@ namespace Modules.MainModule.MainScreenModule.Editor
             GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath);
             try
             {
-                foreach (string old in new[] { "Buttons", "Vignette", "Logo", "PlayButton", "BestLabel", "SoundButton", "QualityButton" })
+                foreach (string old in new[] { "Buttons", "Vignette", "Logo", "PlayButton", "BestLabel", "SoundButton", "QualityButton", "LeaderboardButton", "AchievementsButton" })
                 {
                     Transform child = root.transform.Find(old);
                     if (child != null)
@@ -64,6 +64,8 @@ namespace Modules.MainModule.MainScreenModule.Editor
 
                 Button sound = NewIconButton(root.transform, "SoundButton", Sprite("SPR_UI_Icon_SoundOn"), new Vector2(230f, 230f), out Image soundIcon);
                 Button quality = NewIconButton(root.transform, "QualityButton", Sprite("SPR_UI_Icon_Quality"), new Vector2(520f, 230f), out _);
+                Button leaderboard = NewIconButton(root.transform, "LeaderboardButton", Sprite("SPR_UI_Icon_Leaderboard"), new Vector2(-520f, 230f), out _, 1f);
+                Button achievements = NewIconButton(root.transform, "AchievementsButton", Sprite("SPR_UI_Icon_Achievements"), new Vector2(-230f, 230f), out _, 1f);
                 Text qualityLabel = NewText(quality.transform, "Label", font, 38, TextAnchor.UpperCenter);
                 Place(qualityLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -34f), new Vector2(400f, 56f));
                 qualityLabel.text = "BALANCED";
@@ -77,6 +79,8 @@ namespace Modules.MainModule.MainScreenModule.Editor
                 serialized.FindProperty("_soundOffSprite").objectReferenceValue = Sprite("SPR_UI_Icon_SoundOff");
                 serialized.FindProperty("_qualityButton").objectReferenceValue = quality;
                 serialized.FindProperty("_qualityLabel").objectReferenceValue = qualityLabel;
+                serialized.FindProperty("_leaderboardButton").objectReferenceValue = leaderboard;
+                serialized.FindProperty("_achievementsButton").objectReferenceValue = achievements;
                 serialized.FindProperty("_bestLabel").objectReferenceValue = best;
                 serialized.FindProperty("_logo").objectReferenceValue = logo.rectTransform;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -139,11 +143,11 @@ namespace Modules.MainModule.MainScreenModule.Editor
             return text;
         }
 
-        private static Button NewIconButton(Transform parent, string name, Sprite sprite, Vector2 position, out Image icon)
+        private static Button NewIconButton(Transform parent, string name, Sprite sprite, Vector2 position, out Image icon, float anchorX = 0f)
         {
             icon = NewImage(parent, name, sprite);
             RectTransform rect = icon.rectTransform;
-            rect.anchorMin = rect.anchorMax = Vector2.zero;
+            rect.anchorMin = rect.anchorMax = new Vector2(anchorX, 0f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = position;
             rect.sizeDelta = new Vector2(230f, 230f);

@@ -17,6 +17,8 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _view.PlayClicked += OnPlayClicked;
             _view.SoundClicked += OnSoundClicked;
             _view.QualityClicked += OnQualityClicked;
+            _view.LeaderboardClicked += OnLeaderboardClicked;
+            _view.AchievementsClicked += OnAchievementsClicked;
             _view.ShowCompleted += OnScreenShown;
             _view.HideCompleted += OnScreenHidden;
         }
@@ -26,6 +28,8 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _view.PlayClicked -= OnPlayClicked;
             _view.SoundClicked -= OnSoundClicked;
             _view.QualityClicked -= OnQualityClicked;
+            _view.LeaderboardClicked -= OnLeaderboardClicked;
+            _view.AchievementsClicked -= OnAchievementsClicked;
             _view.ShowCompleted -= OnScreenShown;
             _view.HideCompleted -= OnScreenHidden;
             OnScreenHidden(null);
@@ -62,6 +66,18 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         {
             if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
                 _signals.Outgoing.CycleGraphicsQualityClicked.Dispatch();
+        }
+    
+        private void OnLeaderboardClicked()
+        {
+            if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
+                _signals.Outgoing.LeaderboardClicked.Dispatch();
+        }
+
+        private void OnAchievementsClicked()
+        {
+            if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
+                _signals.Outgoing.AchievementsClicked.Dispatch();
         }
     }
 }

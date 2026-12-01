@@ -24,5 +24,7 @@ namespace Modules.MainModule.MainScreenModule.Signals
         public Signal PlayClicked = new();
         public Signal ToggleAudioClicked = new();
         public Signal CycleGraphicsQualityClicked = new();
+        public Signal LeaderboardClicked = new();
+        public Signal AchievementsClicked = new();
     }
 }

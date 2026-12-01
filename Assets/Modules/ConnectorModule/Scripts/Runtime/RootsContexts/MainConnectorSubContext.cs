@@ -44,6 +44,8 @@ namespace Modules.ConnectorModule.RootsContexts
         {
             _mainScreenSignals.Outgoing.PlayClicked.Connect(_gameplaySignals.Incoming.StartRun);
             _mainScreenSignals.Outgoing.ToggleAudioClicked.Connect(_gameplaySignals.Incoming.ToggleAudio);
+            _mainScreenSignals.Outgoing.LeaderboardClicked.Connect(_gameplaySignals.Incoming.ShowLeaderboard);
+            _mainScreenSignals.Outgoing.AchievementsClicked.Connect(_gameplaySignals.Incoming.ShowAchievements);
             _mainScreenSignals.Outgoing.CycleGraphicsQualityClicked.Connect(_gameplaySignals.Incoming.CycleGraphicsQuality);
             _gameplayScreenSignals.Outgoing.Menu.Connect(_mainScreenSignals.Incoming.OpenMainScreen);
             _gameplaySignals.Outgoing.RunQuit.Connect(_mainScreenSignals.Incoming.OpenMainScreen);
@@ -69,6 +71,8 @@ namespace Modules.ConnectorModule.RootsContexts
         {
             _mainScreenSignals.Outgoing.PlayClicked.Disconnect();
             _mainScreenSignals.Outgoing.ToggleAudioClicked.Disconnect();
+            _mainScreenSignals.Outgoing.LeaderboardClicked.Disconnect();
+            _mainScreenSignals.Outgoing.AchievementsClicked.Disconnect();
             _mainScreenSignals.Outgoing.CycleGraphicsQualityClicked.Disconnect();
             _gameplayScreenSignals.Outgoing.Menu.Disconnect();
             _gameplaySignals.Outgoing.RunQuit.Disconnect();

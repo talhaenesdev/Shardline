@@ -12,6 +12,13 @@
       },
       "hash": "d3139ed4cc60fd24501a7d34bac605241e47d9a6"
     },
+    "com.google.external-dependency-manager": {
+      "version": "1.2.185",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://package.openupm.com"
+    },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
       "depth": 1,
