@@ -14,7 +14,7 @@ namespace Modules.GameplayModule.Signals
         public Signal Tick = new(hideCommandLog: true);
 
         /// <summary>Place the run camera this far along the track.</summary>
-        public Signal<float> DrawCamera = new(hideCommandLog: true);
+        public Signal<float, float> DrawCamera = new(hideCommandLog: true);
 
         /// <summary>Give the camera a short impact response after a valid pane hit.</summary>
         public Signal ImpactFeedback = new();
