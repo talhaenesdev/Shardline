@@ -68,7 +68,7 @@ namespace Modules.GlassModule.Editor
                 AssetDatabase.AddObjectToAsset(mesh, MeshesPath);
             AssetDatabase.SaveAssets();
 
-            SaveShardsPrefab(meshes, centres, material, size);
+            SaveShardsPrefab(meshes, centres, material, size, ShardsPrefab);
             SavePanePrefab(whole, material);
             SaveCrystalPrefab();
 
@@ -137,7 +137,7 @@ namespace Modules.GlassModule.Editor
         }
 
         /// <summary>Keeps the part of the polygon nearer <paramref name="own"/> than <paramref name="other"/>.</summary>
-        private static List<Vector2> ClipCloserTo(List<Vector2> polygon, Vector2 own, Vector2 other)
+        internal static List<Vector2> ClipCloserTo(List<Vector2> polygon, Vector2 own, Vector2 other)
         {
             Vector2 normal = other - own;
             float limit = Vector2.Dot(normal, (own + other) * 0.5f);
@@ -159,7 +159,7 @@ namespace Modules.GlassModule.Editor
             return result;
         }
 
-        private static Vector2 Centroid(List<Vector2> polygon)
+        internal static Vector2 Centroid(List<Vector2> polygon)
         {
             Vector2 sum = Vector2.zero;
             foreach (Vector2 point in polygon)
@@ -236,9 +236,9 @@ namespace Modules.GlassModule.Editor
             return mesh;
         }
 
-        private static void SaveShardsPrefab(List<Mesh> meshes, List<Vector3> centres, Material material, Vector3 size)
+        internal static void SaveShardsPrefab(List<Mesh> meshes, List<Vector3> centres, Material material, Vector3 size, string path)
         {
-            GameObject root = new("PB_GlassPane_Shattered");
+            GameObject root = new(System.IO.Path.GetFileNameWithoutExtension(path));
             GlassShards shards = root.AddComponent<GlassShards>();
             SerializedObject serializedShards = new(shards);
             serializedShards.FindProperty("_shockwaveMaterial").objectReferenceValue =
@@ -264,7 +264,7 @@ namespace Modules.GlassModule.Editor
                 body.interpolation = RigidbodyInterpolation.Interpolate;
             }
 
-            PrefabUtility.SaveAsPrefabAsset(root, ShardsPrefab);
+            PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
         }
 

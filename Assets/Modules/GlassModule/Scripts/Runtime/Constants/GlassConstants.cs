@@ -38,6 +38,9 @@ namespace Modules.GlassModule.Constants
         public static readonly string[] Shapes = { "Hexagon", "Disc", "Diamond", "Triangle", "Cone", "Plus", "Stairs", "Arch", "Ring" };
         public static string ShapePoolKey(string shape) => "glass.pane." + shape.ToLowerInvariant();
 
+        /// <summary>Each shape breaks into shards cut to its own outline, listed under this key.</summary>
+        public static string ShapeShardsPoolKey(string shape) => "glass.pane_shards." + shape.ToLowerInvariant();
+
         /// <summary>Chance a pane takes a shape rather than the plain rectangle.</summary>
         public const float ShapeChance = 0.6f;
 

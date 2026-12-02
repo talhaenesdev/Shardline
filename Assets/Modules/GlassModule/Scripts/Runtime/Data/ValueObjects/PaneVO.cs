@@ -12,6 +12,9 @@ namespace Modules.GlassModule.Data.ValueObjects
         public Vector3    Position;
         public Quaternion Rotation;
         public GlassPane  Body;
+
+        /// <summary>The pool its shards come from, cut to this pane's shape.</summary>
+        public string     ShardsPoolKey;
         public bool       IsBroken;
 
         /// <summary>The camera has gone past it, so it can no longer be flown into.</summary>

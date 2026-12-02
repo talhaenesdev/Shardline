@@ -40,7 +40,7 @@ namespace Modules.GlassModule.Controllers
                     side * Random.Range(GlassConstants.SideClearance, GlassConstants.SpreadHalfWidth),
                     Random.Range(GlassConstants.MinHeight, GlassConstants.MaxHeight),
                     from + slice * (i + Random.Range(0.2f, 0.8f)));
-                if (!Place(PickPanePool(), PaneKind.Side, position, Random.Range(-GlassConstants.MaxYaw, GlassConstants.MaxYaw)))
+                if (!Place(PickShape(), PaneKind.Side, position, Random.Range(-GlassConstants.MaxYaw, GlassConstants.MaxYaw)))
                     return;
             }
 
@@ -50,7 +50,7 @@ namespace Modules.GlassModule.Controllers
                     Random.Range(-GlassConstants.BlockingHalfWidth, GlassConstants.BlockingHalfWidth),
                     GlassConstants.CameraHeight + Random.Range(-0.3f, 0.3f),
                     Mathf.Lerp(from, to, Random.Range(0.35f, 0.65f)));
-                if (!Place(PickPanePool(), PaneKind.Blocking, position, Random.Range(-8f, 8f)))
+                if (!Place(PickShape(), PaneKind.Blocking, position, Random.Range(-8f, 8f)))
                     return;
             }
 
@@ -60,15 +60,20 @@ namespace Modules.GlassModule.Controllers
                     Random.Range(-5f, 5f),
                     Random.Range(1.6f, 4.2f),
                     Mathf.Lerp(from, to, Random.Range(0.1f, 0.9f)));
-                Place(GlassConstants.CrystalPoolKey, PaneKind.Crystal, position, 0f);
+                Place(GlassConstants.CrystalPoolKey, null, PaneKind.Crystal, position, 0f);
             }
         }
 
-        /// <summary>Most panes take one of the shapes; the rest stay the plain rectangle.</summary>
-        private static string PickPanePool() =>
+        /// <summary>Most panes take one of the shapes; the rest stay the plain rectangle (null).</summary>
+        private static string PickShape() =>
             Random.value < GlassConstants.ShapeChance
-                ? GlassConstants.ShapePoolKey(GlassConstants.Shapes[Random.Range(0, GlassConstants.Shapes.Length)])
-                : GlassConstants.PanePoolKey;
+                ? GlassConstants.Shapes[Random.Range(0, GlassConstants.Shapes.Length)]
+                : null;
+
+        private bool Place(string shape, PaneKind kind, Vector3 position, float yaw) =>
+            shape == null
+                ? Place(GlassConstants.PanePoolKey, GlassConstants.ShardsPoolKey, kind, position, yaw)
+                : Place(GlassConstants.ShapePoolKey(shape), GlassConstants.ShapeShardsPoolKey(shape), kind, position, yaw);
 
         /// <summary>
         /// Further down the track more panes move. A blocking pane only slides within the camera's
@@ -120,7 +125,7 @@ namespace Modules.GlassModule.Controllers
             }
         }
 
-        private bool Place(string poolKey, PaneKind kind, Vector3 position, float yaw)
+        private bool Place(string poolKey, string shardsPoolKey, PaneKind kind, Vector3 position, float yaw)
         {
             GlassPane body = _poolService.Get<GlassPane>(poolKey);
             if (body == null)
@@ -133,7 +138,7 @@ namespace Modules.GlassModule.Controllers
             PaneVO pane = new()
             {
                 Id = _glassModel.TakeId(), Kind = kind, Position = position, Rotation = rotation, Body = body,
-                Home = position, HomeRotation = rotation,
+                Home = position, HomeRotation = rotation, ShardsPoolKey = shardsPoolKey,
             };
             PickMotion(pane);
             body.Place(position, rotation);
