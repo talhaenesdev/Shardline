@@ -14,6 +14,9 @@ namespace Modules.GameplayModule.Controllers
         public override void Execute()
         {
             _runModel.End();
+            // A slow motion still running would slow the result screen down with it.
+            UnityEngine.Time.timeScale = 1f;
+            _signals.Outgoing.PowerUpChanged.Dispatch(0, 0f);
             _runModel.IsTicking = false;
             _runModel.CompleteRun();
             _signals.Outgoing.RunEnded.Dispatch();

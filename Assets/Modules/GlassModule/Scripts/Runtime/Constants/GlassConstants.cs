@@ -60,10 +60,27 @@ namespace Modules.GlassModule.Constants
         public const float BlockingChance = 0.85f;
         public const float CrystalChance  = 0.3f;
 
+        /// <summary>Power crystals: none before PowerStart, then this chance per segment.</summary>
+        public const float PowerStart  = 60f;
+        public const float PowerChance = 0.14f;
+
+        /// <summary>Armoured glass takes two hits. It appears in the camera's path from ArmouredStart, ever more often.</summary>
+        public const string ArmouredPoolKey    = "glass.pane.armoured";
+        public const float  ArmouredStart      = 150f;
+        public const float  ArmouredRampEnd    = 900f;
+        public const float  MaxArmouredChance  = 0.4f;
+
+        /// <summary>The powers a crystal can carry, numbered as Gameplay reads them.</summary>
+        public static readonly int[] Powers = { 1, 2, 3 };
+        public static string PowerCrystalPoolKey(int power) => "glass.crystal.power" + power;
+
         /// <summary>Side panes keep clear of the camera's path by at least this much.</summary>
         public const float SideClearance = 2.4f;
 
         /// <summary>How close the camera gets to an unbroken blocking pane before it counts as a crash.</summary>
         public const float CrashDistance = 0.8f;
+
+        /// <summary>How far inside a pane's outline the camera must be for it to count as flying into it.</summary>
+        public const float CrashInset = 0.12f;
     }
 }

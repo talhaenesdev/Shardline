@@ -19,8 +19,12 @@ namespace Modules.GameplayModule.Signals
         /// <summary>Give the camera a short impact response after a valid pane hit.</summary>
         public Signal ImpactFeedback = new();
 
+        /// <summary>The active power-up ran out.</summary>
+        public Signal PowerUpExpired = new();
+
         public Signal ShotAudio = new();
         public Signal GlassAudio = new();
+        public Signal CrackAudio = new();
         public Signal<bool> ApplyAudioMute = new();
         public Signal<bool> ApplyVibration = new();
     }

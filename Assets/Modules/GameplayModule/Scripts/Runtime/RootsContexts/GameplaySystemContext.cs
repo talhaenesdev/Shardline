@@ -58,6 +58,7 @@ namespace Modules.GameplayModule.RootsContexts
 
             CommandBinder.Bind(_internalSignals.Tick)
                 .ToSequence<AdvanceRunCommand>()
+                .ToSequence<TickPowerUpCommand>()
                 .ToSequence<DrawRunCameraCommand>()
                 .ToSequence<ReportDistanceCommand>();
 
@@ -107,6 +108,17 @@ namespace Modules.GameplayModule.RootsContexts
             CommandBinder.Bind(_signals.Incoming.AwardCrystalBalls)
                 .ToSequence<AwardCrystalBallsCommand>()
                 .ToSequence<PlayHitPauseCommand>();
+
+            // A power crystal also pays like a crystal: balls back and a combo step.
+            CommandBinder.Bind(_signals.Incoming.ActivatePowerUp)
+                .ToSequence<ActivatePowerUpCommand>()
+                .ToSequence<AwardCrystalBallsCommand>();
+
+            CommandBinder.Bind(_internalSignals.PowerUpExpired).ToSequence<EndPowerUpCommand>();
+
+            CommandBinder.Bind(_signals.Incoming.PaneCracked)
+                .ToSequence<SignalDispatchCommand>(_internalSignals.CrackAudio)
+                .ToSequence<SignalDispatchCommand>(_internalSignals.ImpactFeedback);
 
             CommandBinder.Bind(_signals.Incoming.ShowLeaderboard).ToSequence<ShowLeaderboardCommand>();
             CommandBinder.Bind(_signals.Incoming.ShowAchievements).ToSequence<ShowAchievementsCommand>();

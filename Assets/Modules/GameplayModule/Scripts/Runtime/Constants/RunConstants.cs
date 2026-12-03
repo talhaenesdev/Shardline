@@ -18,5 +18,12 @@ namespace Modules.GameplayModule.Constants
 
         /// <summary>How long after a run ends the next one starts.</summary>
         public const float RestartDelay = 1f;
+
+        /// <summary>How long each power-up lasts, in real seconds. A shield lasts until it is used.</summary>
+        public const float TripleShotSeconds = 8f;
+        public const float SlowMotionSeconds = 6f;
+
+        /// <summary>How fast the world runs during slow motion.</summary>
+        public const float SlowMotionScale = 0.55f;
     }
 }

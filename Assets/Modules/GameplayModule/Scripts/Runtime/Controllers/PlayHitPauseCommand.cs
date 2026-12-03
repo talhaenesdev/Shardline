@@ -15,7 +15,7 @@ namespace Modules.GameplayModule.Controllers
 
         public override async void Execute()
         {
-            if (Time.timeScale < 0.99f)
+            if (Time.timeScale < _runModel.BaseTimeScale - 0.01f)
                 return;
 
             Retain();
@@ -26,12 +26,12 @@ namespace Modules.GameplayModule.Controllers
             {
                 await Task.Delay(TimeSpan.FromMilliseconds(42));
                 // A pause pressed during the slow-down keeps the game frozen.
-                Time.timeScale = runModel.IsPaused ? 0f : 1f;
+                Time.timeScale = runModel.IsPaused ? 0f : runModel.BaseTimeScale;
                 Release();
             }
             catch (Exception exception)
             {
-                Time.timeScale = runModel.IsPaused ? 0f : 1f;
+                Time.timeScale = runModel.IsPaused ? 0f : runModel.BaseTimeScale;
                 FlowLogger.LogError($"PlayHitPauseCommand failed: {exception}");
                 Stop();
             }

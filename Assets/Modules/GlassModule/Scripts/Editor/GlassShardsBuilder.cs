@@ -360,7 +360,8 @@ namespace Modules.GlassModule.Editor
             collider.size = new Vector3(GlassConstants.PaneSize.x, GlassConstants.PaneSize.y, 1.2f);
             collider.isTrigger = true;
 
-            pane.AddComponent<GlassPane>();
+            List<Vector2> outline = Rectangle(GlassConstants.PaneSize);
+            pane.AddComponent<GlassPane>().SetOutline(outline.ToArray(), new[] { outline.Count });
 
             PrefabUtility.SaveAsPrefabAsset(pane, PanePrefab);
             Object.DestroyImmediate(pane);

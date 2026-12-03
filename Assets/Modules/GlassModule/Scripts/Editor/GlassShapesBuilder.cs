@@ -99,7 +99,7 @@ namespace Modules.GlassModule.Editor
             for (int i = 0; i < shapes.Count; i++)
             {
                 string path = $"{PrefabFolder}/PB_GlassPane_{shapes[i].name}.prefab";
-                GameObject prefab = SavePrefab(meshes[i], frames[i], material, frameMaterial, path);
+                GameObject prefab = SavePrefab(meshes[i], frames[i], material, frameMaterial, path, shapes[i].parts);
                 SetPoolItem(items, GlassConstants.ShapePoolKey(shapes[i].name), prefab, 6);
 
                 string shardsPrefabPath = $"{PrefabFolder}/PB_GlassPane_{shapes[i].name}_Shattered.prefab";
@@ -131,7 +131,7 @@ namespace Modules.GlassModule.Editor
             item.FindPropertyRelative("Prefab").objectReferenceValue = prefab;
         }
 
-        private static GameObject SavePrefab(Mesh mesh, Mesh frameMesh, Material material, Material frameMaterial, string path)
+        private static GameObject SavePrefab(Mesh mesh, Mesh frameMesh, Material material, Material frameMaterial, string path, List<List<Vector2>> parts)
         {
             var pane = new GameObject(System.IO.Path.GetFileNameWithoutExtension(path));
             pane.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -147,7 +147,14 @@ namespace Modules.GlassModule.Editor
             var collider = pane.AddComponent<BoxCollider>();
             collider.size = new Vector3(GlassConstants.PaneSize.x, GlassConstants.PaneSize.y, 1.2f);
             collider.isTrigger = true;
-            pane.AddComponent<GlassPane>();
+            var points = new List<Vector2>();
+            var counts = new List<int>();
+            foreach (List<Vector2> part in parts)
+            {
+                points.AddRange(part);
+                counts.Add(part.Count);
+            }
+            pane.AddComponent<GlassPane>().SetOutline(points.ToArray(), counts.ToArray());
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(pane, path);
             Object.DestroyImmediate(pane);
             return saved;

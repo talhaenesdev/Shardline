@@ -27,7 +27,9 @@ namespace Modules.ConnectorModule.RootsContexts
         private void OutgoingSignals()
         {
             _glassSignals.Outgoing.PaneShattered.Connect(_gameplaySignals.Incoming.AwardPaneBalls);
+            _glassSignals.Outgoing.PaneCracked.Connect(_gameplaySignals.Incoming.PaneCracked);
             _glassSignals.Outgoing.CrystalShattered.Connect(_gameplaySignals.Incoming.AwardCrystalBalls);
+            _glassSignals.Outgoing.PowerCrystalShattered.Connect(_gameplaySignals.Incoming.ActivatePowerUp);
             _glassSignals.Outgoing.PaneCrashed.Connect(_gameplaySignals.Incoming.Crash);
         }
 
@@ -49,7 +51,9 @@ namespace Modules.ConnectorModule.RootsContexts
         private void UnbindOutgoingSignals()
         {
             _glassSignals.Outgoing.PaneShattered.Disconnect();
+            _glassSignals.Outgoing.PaneCracked.Disconnect();
             _glassSignals.Outgoing.CrystalShattered.Disconnect();
+            _glassSignals.Outgoing.PowerCrystalShattered.Disconnect();
             _glassSignals.Outgoing.PaneCrashed.Disconnect();
         }
 

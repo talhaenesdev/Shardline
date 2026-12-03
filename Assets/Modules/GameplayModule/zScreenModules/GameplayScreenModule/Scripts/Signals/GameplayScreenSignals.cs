@@ -28,6 +28,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
 
         /// <summary>Lives left in the run: a drop flashes the screen.</summary>
         public Signal<int> ShowLives = new();
+
+        /// <summary>The active power-up (0 none, 1 triple shot, 2 slow motion, 3 shield) and its seconds.</summary>
+        public Signal<int, float> ShowPowerUp = new();
         public Signal<RunResultVO> ShowRunResult = new();
     }
 

@@ -28,8 +28,14 @@ namespace Modules.GlassModule.Signals
         /// <summary>A ball broke a pane.</summary>
         public Signal PaneShattered = new();
 
+        /// <summary>A ball cracked armoured glass without breaking it.</summary>
+        public Signal PaneCracked = new();
+
         /// <summary>A ball broke a crystal.</summary>
         public Signal CrystalShattered = new();
+
+        /// <summary>A ball broke a power crystal carrying this power: 1 triple shot, 2 slow motion, 3 shield.</summary>
+        public Signal<int> PowerCrystalShattered = new();
 
         /// <summary>The camera flew into an unbroken blocking pane.</summary>
         public Signal PaneCrashed = new();

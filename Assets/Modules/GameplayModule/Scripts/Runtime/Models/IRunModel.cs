@@ -46,5 +46,18 @@ namespace Modules.GameplayModule.Models
         int   CrystalsBroken { get; }
         void  RecordCrystal();
         void CompleteRun();
+
+        /// <summary>The power-up in effect, and the real seconds it has left.</summary>
+        Enums.PowerUp ActivePower { get; }
+        float PowerSecondsLeft { get; }
+
+        /// <summary>How fast the world runs when nothing else holds it: 1, or slower in slow motion.</summary>
+        float BaseTimeScale { get; }
+
+        void ActivatePower(Enums.PowerUp power, float seconds);
+        void ClearPower();
+
+        /// <summary>Counts the power-up down; true on the frame it runs out.</summary>
+        bool TickPower(float realSeconds);
     }
 }

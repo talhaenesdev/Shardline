@@ -19,6 +19,9 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>A pane broke: the run pays balls for it.</summary>
         public Signal AwardPaneBalls = new();
+
+        /// <summary>A ball cracked armoured glass without breaking it.</summary>
+        public Signal PaneCracked = new();
         public Signal ToggleAudio = new();
         public Signal ToggleVibration = new();
         public Signal ShowLeaderboard = new();
@@ -39,6 +42,9 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>A crystal broke: the run pays extra balls for it.</summary>
         public Signal AwardCrystalBalls = new();
+
+        /// <summary>A power crystal broke: 1 triple shot, 2 slow motion, 3 shield.</summary>
+        public Signal<int> ActivatePowerUp = new();
     }
 
     public class GameplaySignalsOutgoing
@@ -66,6 +72,9 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>Lives left in the run changed.</summary>
         public Signal<int> LivesChanged = new();
+
+        /// <summary>The active power-up and its seconds; 0 when none is active. A shield has no clock (0 seconds).</summary>
+        public Signal<int, float> PowerUpChanged = new();
         public Signal<bool> AudioMuteChanged = new();
         public Signal<bool> VibrationChanged = new();
         public Signal<int> GraphicsQualityChanged = new();

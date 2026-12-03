@@ -125,3 +125,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78f7eba3b35b47f4dbaabd4a7f9418be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Modules.Glass::Modules.GlassModule.Entities.GlassPane
+  _cracks: {fileID: 0}
+  _outlinePoints:
+  - {x: -0.656, y: -1.1}
+  - {x: 0.656, y: -1.1}
+  - {x: 0.8, y: -0.95600003}
+  - {x: 0.8, y: 0.95600003}
+  - {x: 0.656, y: 1.1}
+  - {x: -0.656, y: 1.1}
+  - {x: -0.8, y: 0.95600003}
+  - {x: -0.8, y: -0.95600003}
+  _outlineCounts: 08000000

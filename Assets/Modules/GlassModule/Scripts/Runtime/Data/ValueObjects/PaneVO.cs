@@ -17,6 +17,12 @@ namespace Modules.GlassModule.Data.ValueObjects
         public string     ShardsPoolKey;
         public bool       IsBroken;
 
+        /// <summary>For a power crystal, which power it carries: 1 triple shot, 2 slow motion, 3 shield.</summary>
+        public int        Power;
+
+        /// <summary>Hits it still takes before it breaks: 1 for ordinary glass, 2 for armoured.</summary>
+        public int        Hits = 1;
+
         /// <summary>The camera has gone past it, so it can no longer be flown into.</summary>
         public bool IsPassed;
 

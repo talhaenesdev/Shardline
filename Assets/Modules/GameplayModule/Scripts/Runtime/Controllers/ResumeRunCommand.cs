@@ -18,7 +18,7 @@ namespace Modules.GameplayModule.Controllers
                 return;
 
             _runModel.SetPaused(false);
-            Time.timeScale = 1f;
+            Time.timeScale = _runModel.BaseTimeScale;
             AudioListener.pause = false;
             _signals.Outgoing.RunPaused.Dispatch(false);
         }

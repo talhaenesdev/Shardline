@@ -14,6 +14,7 @@ namespace Modules.GameplayModule.ViewsMediators
         {
             _signals.ShotAudio.AddListener(_view.PlayShot);
             _signals.GlassAudio.AddListener(_view.PlayGlassBreak);
+            _signals.CrackAudio.AddListener(_view.PlayCrack);
             _signals.ApplyAudioMute.AddListener(_view.SetMuted);
             _signals.ApplyVibration.AddListener(_view.SetVibration);
         }
@@ -22,6 +23,7 @@ namespace Modules.GameplayModule.ViewsMediators
         {
             _signals.ShotAudio.RemoveListener(_view.PlayShot);
             _signals.GlassAudio.RemoveListener(_view.PlayGlassBreak);
+            _signals.CrackAudio.RemoveListener(_view.PlayCrack);
             _signals.ApplyAudioMute.RemoveListener(_view.SetMuted);
             _signals.ApplyVibration.RemoveListener(_view.SetVibration);
         }

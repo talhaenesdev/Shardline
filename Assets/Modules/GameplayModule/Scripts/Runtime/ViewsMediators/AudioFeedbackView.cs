@@ -13,6 +13,7 @@ namespace Modules.GameplayModule.ViewsMediators
         private readonly AudioClip[] _glassVariations = new AudioClip[6];
         private AudioSource _glassSource;
         private AudioClip _drone;
+        private AudioClip _crack;
         private bool _isVibrationOn;
 
         public bool IsRegistered { get; set; }
@@ -38,6 +39,7 @@ namespace Modules.GameplayModule.ViewsMediators
             _shot = synth.CreateThrow("SND_SFX_Shot");
             for (int i = 0; i < _glassVariations.Length; i++)
                 _glassVariations[i] = synth.CreateShatter($"SND_SFX_GlassBreak_{i + 1:00}");
+            _crack = synth.CreateShatter("SND_SFX_GlassCrack", 0.35f, 5);
             _drone = CreateDrone();
             _music.clip = _drone;
             _music.Play();
@@ -51,6 +53,12 @@ namespace Modules.GameplayModule.ViewsMediators
         }
 
         public void SetVibration(bool on) => _isVibrationOn = on;
+
+        public void PlayCrack()
+        {
+            _glassSource.pitch = Random.Range(1.25f, 1.4f);
+            _glassSource.PlayOneShot(_crack, 0.6f);
+        }
 
         public void PlayShot() => _sfx.PlayOneShot(_shot, 0.55f);
 

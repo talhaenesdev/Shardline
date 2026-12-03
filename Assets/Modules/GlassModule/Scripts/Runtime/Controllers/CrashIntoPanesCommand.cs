@@ -34,7 +34,11 @@ namespace Modules.GlassModule.Controllers
                     continue;
 
                 pane.IsPassed = true;
-                if (pane.Kind == PaneKind.Blocking && !pane.IsBroken)
+                // Only glass actually in the way counts: the camera can fly through a ring's hole or past
+                // the edge of a pane that slid aside.
+                Vector3 camera = new(0f, GlassConstants.CameraHeight, pane.Position.z);
+                if (pane.Kind == PaneKind.Blocking && !pane.IsBroken && pane.Body != null &&
+                    pane.Body.Covers(camera, GlassConstants.CrashInset))
                     (crashed ??= new List<PaneVO>()).Add(pane);
             }
 
@@ -43,7 +47,7 @@ namespace Modules.GlassModule.Controllers
 
             foreach (PaneVO pane in crashed)
             {
-                GlassShards shards = _poolService.Get<GlassShards>(GlassConstants.ShardsPoolKey);
+                GlassShards shards = _poolService.Get<GlassShards>(pane.ShardsPoolKey ?? GlassConstants.ShardsPoolKey);
                 if (shards != null)
                 {
                     shards.transform.SetPositionAndRotation(pane.Position, pane.Rotation);

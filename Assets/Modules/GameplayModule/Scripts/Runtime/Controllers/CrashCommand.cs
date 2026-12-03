@@ -24,6 +24,18 @@ namespace Modules.GameplayModule.Controllers
                 return;
             }
 
+            // A shield takes the hit instead of a life, and the run carries on as if nothing broke.
+            if (_runModel.ActivePower == Enums.PowerUp.Shield)
+            {
+                _runModel.ClearPower();
+                _signals.Outgoing.PowerUpChanged.Dispatch((int) Enums.PowerUp.None, 0f);
+                _internalSignals.ImpactFeedback.Dispatch();
+                _internalSignals.GlassAudio.Dispatch();
+                Retain();
+                Stop();
+                return;
+            }
+
             _runModel.LoseLife();
             _signals.Outgoing.LivesChanged.Dispatch(_runModel.Lives);
             _signals.Outgoing.ComboChanged.Dispatch(_runModel.Combo);

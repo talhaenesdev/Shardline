@@ -50,7 +50,11 @@ namespace Modules.GlassModule.Controllers
                     Random.Range(-GlassConstants.BlockingHalfWidth, GlassConstants.BlockingHalfWidth),
                     GlassConstants.CameraHeight + Random.Range(-0.3f, 0.3f),
                     Mathf.Lerp(from, to, Random.Range(0.35f, 0.65f)));
-                if (!Place(PickShape(), PaneKind.Blocking, position, Random.Range(-8f, 8f)))
+                float armoured = Mathf.InverseLerp(GlassConstants.ArmouredStart, GlassConstants.ArmouredRampEnd, position.z) * GlassConstants.MaxArmouredChance;
+                bool placed = position.z >= GlassConstants.ArmouredStart && Random.value < armoured
+                    ? Place(GlassConstants.ArmouredPoolKey, GlassConstants.ShardsPoolKey, PaneKind.Blocking, position, Random.Range(-8f, 8f), 0, 2)
+                    : Place(PickShape(), PaneKind.Blocking, position, Random.Range(-8f, 8f));
+                if (!placed)
                     return;
             }
 
@@ -61,6 +65,16 @@ namespace Modules.GlassModule.Controllers
                     Random.Range(1.6f, 4.2f),
                     Mathf.Lerp(from, to, Random.Range(0.1f, 0.9f)));
                 Place(GlassConstants.CrystalPoolKey, null, PaneKind.Crystal, position, 0f);
+            }
+
+            if (from >= GlassConstants.PowerStart && Random.value < GlassConstants.PowerChance)
+            {
+                int power = GlassConstants.Powers[Random.Range(0, GlassConstants.Powers.Length)];
+                Vector3 position = new(
+                    Random.Range(-3.5f, 3.5f),
+                    Random.Range(2f, 3.8f),
+                    Mathf.Lerp(from, to, Random.Range(0.2f, 0.8f)));
+                Place(GlassConstants.PowerCrystalPoolKey(power), null, PaneKind.PowerCrystal, position, 0f, power);
             }
         }
 
@@ -82,7 +96,7 @@ namespace Modules.GlassModule.Controllers
         private void PickMotion(PaneVO pane)
         {
             float ramp = Mathf.InverseLerp(GlassConstants.MovingStart, GlassConstants.MovingRampEnd, pane.Home.z);
-            if (pane.Kind == PaneKind.Crystal || pane.Home.z < GlassConstants.MovingStart || Random.value > ramp * GlassConstants.MaxMovingChance + 0.1f)
+            if (pane.Kind == PaneKind.Crystal || pane.Kind == PaneKind.PowerCrystal || pane.Home.z < GlassConstants.MovingStart || Random.value > ramp * GlassConstants.MaxMovingChance + 0.1f)
                 return;
 
             pane.SwayPhase = Random.Range(0f, Mathf.PI * 2f);
@@ -125,7 +139,7 @@ namespace Modules.GlassModule.Controllers
             }
         }
 
-        private bool Place(string poolKey, string shardsPoolKey, PaneKind kind, Vector3 position, float yaw)
+        private bool Place(string poolKey, string shardsPoolKey, PaneKind kind, Vector3 position, float yaw, int power = 0, int hits = 1)
         {
             GlassPane body = _poolService.Get<GlassPane>(poolKey);
             if (body == null)
@@ -138,7 +152,7 @@ namespace Modules.GlassModule.Controllers
             PaneVO pane = new()
             {
                 Id = _glassModel.TakeId(), Kind = kind, Position = position, Rotation = rotation, Body = body,
-                Home = position, HomeRotation = rotation, ShardsPoolKey = shardsPoolKey,
+                Home = position, HomeRotation = rotation, ShardsPoolKey = shardsPoolKey, Power = power, Hits = hits,
             };
             PickMotion(pane);
             body.Place(position, rotation);

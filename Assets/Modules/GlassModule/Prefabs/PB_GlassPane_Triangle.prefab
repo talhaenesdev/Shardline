@@ -40,7 +40,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 602506870111301054}
-  m_Mesh: {fileID: 3186506244784422832, guid: 7f9e922a29a9539419ae05222e73ee65, type: 2}
+  m_Mesh: {fileID: 2372755608710351946, guid: 7f9e922a29a9539419ae05222e73ee65, type: 2}
 --- !u!23 &1553907059185781837
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -133,7 +133,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6067558063313719137}
-  m_Mesh: {fileID: 5457115775804117889, guid: 7f9e922a29a9539419ae05222e73ee65, type: 2}
+  m_Mesh: {fileID: -2223822425514443313, guid: 7f9e922a29a9539419ae05222e73ee65, type: 2}
 --- !u!23 &3975908898342878601
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -216,3 +216,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78f7eba3b35b47f4dbaabd4a7f9418be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Modules.Glass::Modules.GlassModule.Entities.GlassPane
+  _cracks: {fileID: 0}
+  _outlinePoints:
+  - {x: 0, y: 1.05}
+  - {x: -0.8, y: -1.05}
+  - {x: 0.8, y: -1.05}
+  _outlineCounts: 03000000

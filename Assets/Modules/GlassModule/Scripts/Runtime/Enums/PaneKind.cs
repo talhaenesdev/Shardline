@@ -11,5 +11,8 @@ namespace Modules.GlassModule.Enums
 
         /// <summary>A crystal: breaking it pays extra balls.</summary>
         Crystal = 2,
+
+        /// <summary>A coloured crystal: breaking it switches on a power-up (PaneVO.Power).</summary>
+        PowerCrystal = 3,
     }
 }

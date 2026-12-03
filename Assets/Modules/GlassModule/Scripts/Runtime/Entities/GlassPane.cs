@@ -13,6 +13,13 @@ namespace Modules.GlassModule.Entities
     /// </summary>
     public class GlassPane : PoolableItem
     {
+        [Tooltip("Shown once armoured glass has taken its first hit. Optional.")]
+        [SerializeField] private GameObject _cracks;
+
+        [Tooltip("The glass outline as convex parts, in local space: every part's corners in a row, counts saying how many each.")]
+        [SerializeField] private Vector2[] _outlinePoints;
+        [SerializeField] private int[]     _outlineCounts;
+
         private int _id;
         private Signal<PaneHitVO> _hit;
 
@@ -25,7 +32,74 @@ namespace Modules.GlassModule.Entities
 
         public void Place(Vector3 position, Quaternion rotation) => transform.SetPositionAndRotation(position, rotation);
 
-        public override void OnReturnToPool() => _hit = null;
+        public override void OnReturnToPool()
+        {
+            _hit = null;
+            ShowCracked(false);
+        }
+
+        /// <summary>The outline is written by the editor builders, so the crash check sees the real shape.</summary>
+        public void SetOutline(Vector2[] points, int[] counts)
+        {
+            _outlinePoints = points;
+            _outlineCounts = counts;
+        }
+
+        /// <summary>
+        /// Whether glass stands at this world point, at least <paramref name="inset"/> inside the
+        /// outline: a hole in a ring or the air beside a sliding pane is not glass.
+        /// </summary>
+        public bool Covers(Vector3 worldPoint, float inset)
+        {
+            if (_outlineCounts == null || _outlineCounts.Length == 0)
+                return true;
+
+            Vector3 local = transform.InverseTransformPoint(worldPoint);
+            var point = new Vector2(local.x, local.y);
+            if (!InsideAny(point))
+                return false;
+
+            // Inset from the whole outline, not from each part: a shape cut into parts has seams
+            // inside it, and a point on a seam is still deep in the glass.
+            for (int i = 0; i < 8; i++)
+            {
+                float angle = i * Mathf.PI * 0.25f;
+                if (!InsideAny(point + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * inset))
+                    return false;
+            }
+            return true;
+        }
+
+        private bool InsideAny(Vector2 point)
+        {
+            int start = 0;
+            foreach (int count in _outlineCounts)
+            {
+                if (InsidePart(point, start, count))
+                    return true;
+                start += count;
+            }
+            return false;
+        }
+
+        private bool InsidePart(Vector2 point, int start, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 a = _outlinePoints[start + i];
+                Vector2 b = _outlinePoints[start + (i + 1) % count];
+                Vector2 edge = b - a;
+                if (edge.x * (point.y - a.y) - edge.y * (point.x - a.x) < -0.0001f)
+                    return false;
+            }
+            return true;
+        }
+
+        public void ShowCracked(bool cracked)
+        {
+            if (_cracks != null)
+                _cracks.SetActive(cracked);
+        }
 
         private void OnTriggerEnter(Collider other)
         {

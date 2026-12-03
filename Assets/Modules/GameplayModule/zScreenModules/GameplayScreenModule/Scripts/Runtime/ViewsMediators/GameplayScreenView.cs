@@ -23,6 +23,10 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [Header("Lives")]
         [SerializeField] private Image[] _lifeIcons;
         [SerializeField] private CanvasGroup _crashFlash;
+        [Header("Power-up")]
+        [SerializeField] private GameObject _powerRoot;
+        [SerializeField] private Text _powerLabel;
+        [SerializeField] private Image _powerFill;
         [Header("Pause")]
         [SerializeField] private Button _pauseButton;
         [SerializeField] private GameObject _pauseRoot;
@@ -46,6 +50,13 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Button _menuButton;
 
         private float _comboPulse;
+        private float _powerSeconds;
+        private float _powerLeft;
+        private static readonly string[] PowerNames = { "", "TRIPLE SHOT", "SLOW MOTION", "SHIELD" };
+        private static readonly Color[] PowerColors =
+        {
+            Color.white, new(1f, 0.82f, 0.3f), new(0.78f, 0.55f, 1f), new(0.45f, 1f, 0.6f),
+        };
         private int _shownLives;
         private float _flash;
         public System.Action ToggleAudio;
@@ -120,6 +131,26 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
                 icon.color = Color.white;
             _flash = 0f;
             _crashFlash.alpha = 0f;
+            ShowPowerUp(0, 0f);
+        }
+
+        /// <summary>The power-up in effect, with a bar running down its seconds. A shield shows a full bar.</summary>
+        public void ShowPowerUp(int power, float seconds)
+        {
+            if (_powerRoot == null)
+                return;
+
+            bool on = power > 0 && power < PowerNames.Length;
+            _powerRoot.SetActive(on);
+            if (!on)
+                return;
+
+            _powerLabel.text = PowerNames[power];
+            _powerLabel.color = PowerColors[power];
+            _powerFill.color = PowerColors[power];
+            _powerSeconds = seconds;
+            _powerLeft = seconds;
+            _powerFill.fillAmount = 1f;
         }
 
         /// <summary>Lives left: lost ones fade to a ghost, and losing one flashes the screen.</summary>
@@ -209,6 +240,8 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             (counter != null && counter != transform ? counter.gameObject : _ballsLabel.gameObject).SetActive(visible);
             _distanceLabel.gameObject.SetActive(visible);
             _comboLabel.gameObject.SetActive(visible);
+            if (!visible && _powerRoot != null)
+                _powerRoot.SetActive(false);
             // Sound and quality live on the pause panel; during play only the pause button shows.
             _pauseButton.gameObject.SetActive(visible);
             if (_lifeIcons.Length > 0)
@@ -255,6 +288,12 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
 
         private void Update()
         {
+            if (_powerSeconds > 0f && _powerLeft > 0f && _powerFill != null && Time.timeScale > 0f)
+            {
+                _powerLeft -= Time.unscaledDeltaTime;
+                _powerFill.fillAmount = Mathf.Clamp01(_powerLeft / _powerSeconds);
+            }
+
             if (_flash > 0f)
             {
                 _flash = Mathf.Max(0f, _flash - Time.unscaledDeltaTime * 2.6f);

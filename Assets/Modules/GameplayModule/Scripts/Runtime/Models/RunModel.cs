@@ -19,7 +19,8 @@ namespace Modules.GameplayModule.Models
 
         public bool  IsRunning    { get; private set; }
         public int   Balls        { get; private set; }
-        public int   BallsPerShot { get; private set; }
+        private int  _comboBallsPerShot;
+        public int   BallsPerShot => ActivePower == Enums.PowerUp.TripleShot ? Mathf.Max(3, _comboBallsPerShot) : _comboBallsPerShot;
         public float Speed        { get; private set; }
         public float Distance     { get; private set; }
         public int   Combo        { get; private set; }
@@ -54,7 +55,8 @@ namespace Modules.GameplayModule.Models
         {
             IsRunning    = true;
             Balls        = balls;
-            BallsPerShot = ballsPerShot;
+            _comboBallsPerShot = ballsPerShot;
+            ClearPower();
             Speed        = speed;
             _startSpeed  = speed;
             CrystalsBroken = 0;
@@ -101,9 +103,43 @@ namespace Modules.GameplayModule.Models
 
         /// <summary>A long combo throws more balls at once: 2 from x8, 3 from x20, 4 from x40.</summary>
         private void UpdateBallsPerShot() =>
-            BallsPerShot = Combo >= 40 ? 4 : Combo >= 20 ? 3 : Combo >= 8 ? 2 : 1;
+            _comboBallsPerShot = Combo >= 40 ? 4 : Combo >= 20 ? 3 : Combo >= 8 ? 2 : 1;
 
-        public void End() => IsRunning = false;
+        public void End()
+        {
+            IsRunning = false;
+            ClearPower();
+        }
+
+        public Enums.PowerUp ActivePower { get; private set; }
+        public float PowerSecondsLeft { get; private set; }
+        public float BaseTimeScale => ActivePower == Enums.PowerUp.SlowMotion ? Constants.RunConstants.SlowMotionScale : 1f;
+
+        public void ActivatePower(Enums.PowerUp power, float seconds)
+        {
+            ActivePower = power;
+            PowerSecondsLeft = seconds;
+        }
+
+        public void ClearPower()
+        {
+            ActivePower = Enums.PowerUp.None;
+            PowerSecondsLeft = 0f;
+        }
+
+        public bool TickPower(float realSeconds)
+        {
+            // A shield has no clock: it lasts until a crash uses it.
+            if (ActivePower == Enums.PowerUp.None || ActivePower == Enums.PowerUp.Shield || IsPaused)
+                return false;
+
+            PowerSecondsLeft -= realSeconds;
+            if (PowerSecondsLeft > 0f)
+                return false;
+
+            ClearPower();
+            return true;
+        }
 
         public void SpendBall()
         {

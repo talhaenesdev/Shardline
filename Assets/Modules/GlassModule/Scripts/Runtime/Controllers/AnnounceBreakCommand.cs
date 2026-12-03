@@ -17,7 +17,9 @@ namespace Modules.GlassModule.Controllers
         public override void Execute()
         {
             PaneVO pane = _glassModel.GetPane(_hit.PaneId);
-            if (pane != null && pane.Kind == PaneKind.Crystal)
+            if (pane != null && pane.Kind == PaneKind.PowerCrystal)
+                _signals.Outgoing.PowerCrystalShattered.Dispatch(pane.Power);
+            else if (pane != null && pane.Kind == PaneKind.Crystal)
                 _signals.Outgoing.CrystalShattered.Dispatch();
             else
                 _signals.Outgoing.PaneShattered.Dispatch();

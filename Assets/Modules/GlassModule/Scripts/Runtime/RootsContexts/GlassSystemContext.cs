@@ -34,6 +34,7 @@ namespace Modules.GlassModule.RootsContexts
 
             CommandBinder.Bind(_internalSignals.PaneHit)
                 .ToSequence<JudgePaneHitCommand>()
+                .ToSequence<CrackPaneCommand>()
                 .ToSequence<SpawnShardsCommand>()
                 .ToSequence<BreakPaneCommand>()
                 .ToSequence<AnnounceBreakCommand>();
