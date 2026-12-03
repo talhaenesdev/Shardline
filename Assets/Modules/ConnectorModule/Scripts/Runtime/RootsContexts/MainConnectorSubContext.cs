@@ -35,6 +35,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _mainSignals.Outgoing.Started.Connect(_mainScreenSignals.Incoming.OpenMainScreen);
             _gameplaySignals.Outgoing.AudioMuteChanged.Connect(_mainScreenSignals.Incoming.ShowMuted);
             _gameplaySignals.Outgoing.VibrationChanged.Connect(_mainScreenSignals.Incoming.ShowVibration);
+            _gameplaySignals.Outgoing.CameraMotionChanged.Connect(_mainScreenSignals.Incoming.ShowCameraMotion);
             _gameplaySignals.Outgoing.GraphicsQualityChanged.Connect(_mainScreenSignals.Incoming.ShowGraphicsQuality);
 
             // The loading screen's retry button asks Main to boot again; the set it names is Main's boot.
@@ -46,6 +47,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _mainScreenSignals.Outgoing.PlayClicked.Connect(_gameplaySignals.Incoming.StartRun);
             _mainScreenSignals.Outgoing.ToggleAudioClicked.Connect(_gameplaySignals.Incoming.ToggleAudio);
             _mainScreenSignals.Outgoing.ToggleVibrationClicked.Connect(_gameplaySignals.Incoming.ToggleVibration);
+            _mainScreenSignals.Outgoing.ToggleCameraMotionClicked.Connect(_gameplaySignals.Incoming.ToggleCameraMotion);
             _mainScreenSignals.Outgoing.LeaderboardClicked.Connect(_gameplaySignals.Incoming.ShowLeaderboard);
             _mainScreenSignals.Outgoing.AchievementsClicked.Connect(_gameplaySignals.Incoming.ShowAchievements);
             _mainScreenSignals.Outgoing.CycleGraphicsQualityClicked.Connect(_gameplaySignals.Incoming.CycleGraphicsQuality);
@@ -67,6 +69,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _loadingScreenSignals.Outgoing.RetryClicked.Disconnect();
             _gameplaySignals.Outgoing.AudioMuteChanged.Disconnect();
             _gameplaySignals.Outgoing.VibrationChanged.Disconnect();
+            _gameplaySignals.Outgoing.CameraMotionChanged.Disconnect();
             _gameplaySignals.Outgoing.GraphicsQualityChanged.Disconnect();
         }
 
@@ -75,6 +78,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _mainScreenSignals.Outgoing.PlayClicked.Disconnect();
             _mainScreenSignals.Outgoing.ToggleAudioClicked.Disconnect();
             _mainScreenSignals.Outgoing.ToggleVibrationClicked.Disconnect();
+            _mainScreenSignals.Outgoing.ToggleCameraMotionClicked.Disconnect();
             _mainScreenSignals.Outgoing.LeaderboardClicked.Disconnect();
             _mainScreenSignals.Outgoing.AchievementsClicked.Disconnect();
             _mainScreenSignals.Outgoing.CycleGraphicsQualityClicked.Disconnect();

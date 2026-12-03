@@ -23,6 +23,9 @@ namespace Modules.GameplayModule.Models
         public int   BallsPerShot => ActivePower == Enums.PowerUp.TripleShot ? Mathf.Max(3, _comboBallsPerShot) : _comboBallsPerShot;
         public float Speed        { get; private set; }
         public float Distance     { get; private set; }
+        public int Checkpoint { get; private set; }
+
+        public void SetCheckpoint(int checkpoint) => Checkpoint = checkpoint;
         public int   Combo        { get; private set; }
         public float BestDistance => Progress.BestDistance;
         public int   CrystalsBroken { get; private set; }
@@ -54,6 +57,7 @@ namespace Modules.GameplayModule.Models
         public void Begin(int balls, int ballsPerShot, float speed)
         {
             IsRunning    = true;
+            Checkpoint   = 0;
             Balls        = balls;
             _comboBallsPerShot = ballsPerShot;
             ClearPower();

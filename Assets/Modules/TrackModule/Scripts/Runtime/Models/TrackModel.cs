@@ -24,6 +24,7 @@ namespace Modules.TrackModule.Models
         public bool IsDeconstructed { get; set; }
 
         public float Distance   { get; private set; }
+        public int   Zone       { get; private set; }
         public float NextStartZ { get; private set; }
         public int   NextIndex  { get; private set; }
         public int   VisualQuality { get; private set; } = 1;
@@ -75,6 +76,11 @@ namespace Modules.TrackModule.Models
             return _blended;
         }
 
+        public int ZoneAt(float distance) =>
+            _config == null ? 0 : Mathf.FloorToInt(Mathf.Max(0f, distance) / _config.ThemeLength);
+
+        public void SetZone(int zone) => Zone = zone;
+
         public void SetDistance(float distance) => Distance = distance;
 
         public void SetVisualQuality(int level) => VisualQuality = Mathf.Clamp(level, 0, 2);
@@ -93,6 +99,7 @@ namespace Modules.TrackModule.Models
             List<SegmentVO> built = new(_segments);
             _segments.Clear();
             Distance = 0f;
+            Zone = 0;
             NextStartZ = 0f;
             NextIndex = 0;
             return built;

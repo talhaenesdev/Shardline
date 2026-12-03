@@ -20,6 +20,9 @@ namespace Modules.GameplayModule.Constants
         public const float RestartDelay = 1f;
 
         /// <summary>How long each power-up lasts, in real seconds. A shield lasts until it is used.</summary>
+        /// <summary>Balls paid for reaching a checkpoint.</summary>
+        public const int BallsPerCheckpoint = 10;
+
         public const float TripleShotSeconds = 8f;
         public const float SlowMotionSeconds = 6f;
 

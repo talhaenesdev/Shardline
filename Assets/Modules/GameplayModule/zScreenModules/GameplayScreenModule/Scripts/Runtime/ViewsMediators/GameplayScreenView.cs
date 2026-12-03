@@ -28,6 +28,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Text _powerLabel;
         [SerializeField] private Image _powerFill;
         [Header("Pause")]
+        [SerializeField] private CanvasGroup _checkpointBanner;
+        [SerializeField] private Text _checkpointLabel;
+
         [SerializeField] private Button _pauseButton;
         [SerializeField] private GameObject _pauseRoot;
         [SerializeField] private Button _resumeButton;
@@ -132,6 +135,31 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _flash = 0f;
             _crashFlash.alpha = 0f;
             ShowPowerUp(0, 0f);
+            if (_checkpointBanner != null)
+                _checkpointBanner.alpha = 0f;
+        }
+
+        /// <summary>A banner naming the zone just reached; it pops in and fades out on its own.</summary>
+        public void ShowCheckpoint(int checkpoint)
+        {
+            if (_checkpointBanner == null)
+                return;
+
+            _checkpointLabel.text = $"ZONE {checkpoint}\n<size=40>CHECKPOINT  +10</size>";
+            StartCoroutine(FadeCheckpoint());
+        }
+
+        private System.Collections.IEnumerator FadeCheckpoint()
+        {
+            const float duration = 2.2f;
+            for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+            {
+                float k = t / duration;
+                _checkpointBanner.alpha = k < 0.12f ? k / 0.12f : 1f - Mathf.Clamp01((k - 0.6f) / 0.4f);
+                _checkpointBanner.transform.localScale = Vector3.one * (1f + (1f - Mathf.Clamp01(k / 0.12f)) * 0.3f);
+                yield return null;
+            }
+            _checkpointBanner.alpha = 0f;
         }
 
         /// <summary>The power-up in effect, with a bar running down its seconds. A shield shows a full bar.</summary>

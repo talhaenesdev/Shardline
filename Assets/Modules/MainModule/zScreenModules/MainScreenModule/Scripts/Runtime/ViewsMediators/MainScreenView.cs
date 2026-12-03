@@ -24,6 +24,10 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         [SerializeField] private Image         _vibrationIcon;
         [SerializeField] private Sprite        _vibrationOnSprite;
         [SerializeField] private Sprite        _vibrationOffSprite;
+        [SerializeField] private Button        _cameraButton;
+        [SerializeField] private Image         _cameraIcon;
+        [SerializeField] private Sprite        _cameraOnSprite;
+        [SerializeField] private Sprite        _cameraOffSprite;
         [SerializeField] private Button        _qualityButton;
         [SerializeField] private Text          _qualityLabel;
         [SerializeField] private Button        _leaderboardButton;
@@ -34,6 +38,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         public Action PlayClicked;
         public Action SoundClicked;
         public Action VibrationClicked;
+        public Action CameraClicked;
         public Action QualityClicked;
         public Action LeaderboardClicked;
         public Action AchievementsClicked;
@@ -45,6 +50,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _playButton.onClick.AddListener(OnPlayClicked);
             _soundButton.onClick.AddListener(OnSoundClicked);
             _vibrationButton.onClick.AddListener(OnVibrationClicked);
+            _cameraButton.onClick.AddListener(OnCameraClicked);
             _qualityButton.onClick.AddListener(OnQualityClicked);
             _leaderboardButton.onClick.AddListener(OnLeaderboardClicked);
             _achievementsButton.onClick.AddListener(OnAchievementsClicked);
@@ -55,6 +61,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _playButton.onClick.RemoveListener(OnPlayClicked);
             _soundButton.onClick.RemoveListener(OnSoundClicked);
             _vibrationButton.onClick.RemoveListener(OnVibrationClicked);
+            _cameraButton.onClick.RemoveListener(OnCameraClicked);
             _qualityButton.onClick.RemoveListener(OnQualityClicked);
             _leaderboardButton.onClick.RemoveListener(OnLeaderboardClicked);
             _achievementsButton.onClick.RemoveListener(OnAchievementsClicked);
@@ -63,6 +70,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         private void OnPlayClicked() => PlayClicked?.Invoke();
         private void OnSoundClicked() => SoundClicked?.Invoke();
         private void OnVibrationClicked() => VibrationClicked?.Invoke();
+        private void OnCameraClicked() => CameraClicked?.Invoke();
         private void OnQualityClicked() => QualityClicked?.Invoke();
         private void OnLeaderboardClicked() => LeaderboardClicked?.Invoke();
         private void OnAchievementsClicked() => AchievementsClicked?.Invoke();
@@ -73,6 +81,8 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         public void ShowMuted(bool muted) => _soundIcon.sprite = muted ? _soundOffSprite : _soundOnSprite;
 
         public void ShowVibration(bool on) => _vibrationIcon.sprite = on ? _vibrationOnSprite : _vibrationOffSprite;
+
+        public void ShowCameraMotion(bool on) => _cameraIcon.sprite = on ? _cameraOnSprite : _cameraOffSprite;
 
         public void ShowGraphicsQuality(int level) => _qualityLabel.text = QualityNames[Mathf.Clamp(level, 0, QualityNames.Length - 1)];
 

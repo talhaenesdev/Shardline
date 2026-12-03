@@ -28,8 +28,12 @@ namespace Modules.GameplayModule.ViewsMediators
         private bool       _hasStart;
         private float      _impactTime;
         private float      _impactStrength;
+        private float      _motion = 1f;
 
         public bool IsRegistered { get; set; }
+
+        /// <summary>With motion off the camera flies level: no banking, sway, bob or shake.</summary>
+        public void SetMotion(bool on) => _motion = on ? 1f : 0f;
 
         public void PlaceAt(float distance, float speed)
         {
@@ -46,6 +50,9 @@ namespace Modules.GameplayModule.ViewsMediators
             float bank = (Mathf.Sin(distance * 0.018f) * 0.75f + Mathf.Sin(distance * 0.047f) * 0.25f) * _maxBank * (0.5f + pace * 0.5f);
             float sway = Mathf.Sin(distance * 0.018f + 0.6f) * 1.4f;
             float bob  = Mathf.Sin(distance * 0.9f) * 0.035f;
+            bank *= _motion;
+            sway *= _motion;
+            bob  *= _motion;
 
             transform.position = _startPosition + Vector3.forward * distance + Vector3.up * bob;
             _baseRotation = _startRotation * Quaternion.Euler(0f, sway, bank);
@@ -63,6 +70,9 @@ namespace Modules.GameplayModule.ViewsMediators
 
         public void PlayImpact()
         {
+            if (_motion <= 0f)
+                return;
+
             _impactTime = 0.16f;
             _impactStrength = Mathf.Min(0.16f, _impactStrength + 0.075f);
         }

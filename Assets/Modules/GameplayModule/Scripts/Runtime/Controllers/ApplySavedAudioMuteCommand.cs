@@ -15,6 +15,7 @@ namespace Modules.GameplayModule.Controllers
         {
             _internalSignals.ApplyAudioMute.Dispatch(_model.IsMuted);
             _internalSignals.ApplyVibration.Dispatch(_model.IsVibrationOn);
+            _internalSignals.ApplyCameraMotion.Dispatch(_model.IsCameraMotionOn);
         }
     }
 }

@@ -39,6 +39,7 @@ namespace Modules.TrackModule.RootsContexts
             CommandBinder.Bind(_signals.Incoming.Advance)
                 .ToSequence<RewindTrackCommand>()
                 .ToSequence<StoreDistanceCommand>()
+                .ToSequence<AnnounceZoneCommand>()
                 .ToSequence<BuildSegmentsAheadCommand>()
                 .ToSequence<RecycleSegmentsBehindCommand>()
                 .ToSequence<DrawAirCommand>();

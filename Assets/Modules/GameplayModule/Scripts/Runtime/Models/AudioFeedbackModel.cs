@@ -25,5 +25,13 @@ namespace Modules.GameplayModule.Models
             Progress.IsVibrationOn = !Progress.IsVibrationOn;
             return Progress.IsVibrationOn;
         }
+
+        public bool IsCameraMotionOn => !Progress.IsCameraMotionOff;
+
+        public bool ToggleCameraMotion()
+        {
+            Progress.IsCameraMotionOff = !Progress.IsCameraMotionOff;
+            return !Progress.IsCameraMotionOff;
+        }
     }
 }

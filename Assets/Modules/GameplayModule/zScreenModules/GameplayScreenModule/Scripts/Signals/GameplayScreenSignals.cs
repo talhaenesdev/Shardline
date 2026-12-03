@@ -31,6 +31,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
 
         /// <summary>The active power-up (0 none, 1 triple shot, 2 slow motion, 3 shield) and its seconds.</summary>
         public Signal<int, float> ShowPowerUp = new();
+
+        /// <summary>Flash the banner for this checkpoint, counted from 1.</summary>
+        public Signal<int> ShowCheckpoint = new();
         public Signal<RunResultVO> ShowRunResult = new();
     }
 

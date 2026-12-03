@@ -24,6 +24,7 @@ namespace Modules.GameplayModule.Signals
         public Signal PaneCracked = new();
         public Signal ToggleAudio = new();
         public Signal ToggleVibration = new();
+        public Signal ToggleCameraMotion = new();
         public Signal ShowLeaderboard = new();
         public Signal ShowAchievements = new();
         public Signal CycleGraphicsQuality = new();
@@ -45,6 +46,9 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>A power crystal broke: 1 triple shot, 2 slow motion, 3 shield.</summary>
         public Signal<int> ActivatePowerUp = new();
+
+        /// <summary>The run crossed into this zone, counted from zero: a checkpoint.</summary>
+        public Signal<int> ReachZone = new();
     }
 
     public class GameplaySignalsOutgoing
@@ -75,8 +79,12 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>The active power-up and its seconds; 0 when none is active. A shield has no clock (0 seconds).</summary>
         public Signal<int, float> PowerUpChanged = new();
+
+        /// <summary>A checkpoint was reached; the value is the zone number shown to the player, from 1.</summary>
+        public Signal<int> CheckpointReached = new();
         public Signal<bool> AudioMuteChanged = new();
         public Signal<bool> VibrationChanged = new();
+        public Signal<bool> CameraMotionChanged = new();
         public Signal<int> GraphicsQualityChanged = new();
 
         /// <summary>The run is over: the player ran out of balls.</summary>

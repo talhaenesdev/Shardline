@@ -17,6 +17,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _view.PlayClicked += OnPlayClicked;
             _view.SoundClicked += OnSoundClicked;
             _view.VibrationClicked += OnVibrationClicked;
+            _view.CameraClicked += OnCameraClicked;
             _view.QualityClicked += OnQualityClicked;
             _view.LeaderboardClicked += OnLeaderboardClicked;
             _view.AchievementsClicked += OnAchievementsClicked;
@@ -29,6 +30,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _view.PlayClicked -= OnPlayClicked;
             _view.SoundClicked -= OnSoundClicked;
             _view.VibrationClicked -= OnVibrationClicked;
+            _view.CameraClicked -= OnCameraClicked;
             _view.QualityClicked -= OnQualityClicked;
             _view.LeaderboardClicked -= OnLeaderboardClicked;
             _view.AchievementsClicked -= OnAchievementsClicked;
@@ -41,6 +43,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         {
             _signals.Incoming.ShowMuted.AddListener(_view.ShowMuted);
             _signals.Incoming.ShowVibration.AddListener(_view.ShowVibration);
+            _signals.Incoming.ShowCameraMotion.AddListener(_view.ShowCameraMotion);
             _signals.Incoming.ShowGraphicsQuality.AddListener(_view.ShowGraphicsQuality);
         }
 
@@ -48,6 +51,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         {
             _signals.Incoming.ShowMuted.RemoveListener(_view.ShowMuted);
             _signals.Incoming.ShowVibration.RemoveListener(_view.ShowVibration);
+            _signals.Incoming.ShowCameraMotion.RemoveListener(_view.ShowCameraMotion);
             _signals.Incoming.ShowGraphicsQuality.RemoveListener(_view.ShowGraphicsQuality);
         }
 
@@ -70,6 +74,12 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         {
             if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
                 _signals.Outgoing.ToggleVibrationClicked.Dispatch();
+        }
+
+        private void OnCameraClicked()
+        {
+            if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
+                _signals.Outgoing.ToggleCameraMotionClicked.Dispatch();
         }
 
         private void OnQualityClicked()

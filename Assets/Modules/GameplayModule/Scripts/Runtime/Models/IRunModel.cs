@@ -17,6 +17,10 @@ namespace Modules.GameplayModule.Models
         int   BallsPerShot { get; }
         float Speed        { get; }
         float Distance     { get; }
+
+        /// <summary>The last checkpoint reached this run, shown from 1; 0 before the first.</summary>
+        int Checkpoint     { get; }
+        void SetCheckpoint(int checkpoint);
         int   Combo        { get; }
         float BestDistance { get; }
         bool  LastRunWasBest { get; }

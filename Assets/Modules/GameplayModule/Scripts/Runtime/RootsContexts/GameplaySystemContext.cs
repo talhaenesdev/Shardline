@@ -85,6 +85,11 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<PublishGameplayRecordCommand>()
                 .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
 
+            CommandBinder.Bind(_signals.Incoming.ToggleCameraMotion)
+                .ToSequence<ToggleCameraMotionCommand>()
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
+
             CommandBinder.Bind(_signals.Incoming.ToggleVibration)
                 .ToSequence<ToggleVibrationCommand>()
                 .ToSequence<PublishGameplayRecordCommand>()
@@ -115,6 +120,7 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<AwardCrystalBallsCommand>();
 
             CommandBinder.Bind(_internalSignals.PowerUpExpired).ToSequence<EndPowerUpCommand>();
+            CommandBinder.Bind(_signals.Incoming.ReachZone).ToSequence<ReachCheckpointCommand>();
 
             CommandBinder.Bind(_signals.Incoming.PaneCracked)
                 .ToSequence<SignalDispatchCommand>(_internalSignals.CrackAudio)

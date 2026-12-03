@@ -14,6 +14,9 @@ namespace Modules.GameplayModule.Data.UnityObjects
         public bool IsMuted;
         /// <summary>Off until the player turns it on.</summary>
         public bool IsVibrationOn;
+
+        /// <summary>Banking, sway and impact shake turned off. False keeps them, so older saves stay as they were.</summary>
+        public bool IsCameraMotionOff;
         [Range(0, 2)] public int GraphicsQuality = 1;
 
         [Header("Records")]

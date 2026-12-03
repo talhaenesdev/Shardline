@@ -18,6 +18,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplaySignals = InjectionBinderCrossContext.GetInstance<GameplaySignals>();
 
             IncomingSignals();
+            OutgoingSignals();
         }
 
         private void IncomingSignals()
@@ -26,9 +27,15 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplaySignals.Outgoing.GraphicsQualityChanged.Connect(_trackSignals.Incoming.ApplyVisualQuality);
         }
 
+        private void OutgoingSignals()
+        {
+            _trackSignals.Outgoing.ZoneEntered.Connect(_gameplaySignals.Incoming.ReachZone);
+        }
+
         public override void DestroyContext()
         {
             UnbindIncomingSignals();
+            UnbindOutgoingSignals();
             base.DestroyContext();
         }
 
@@ -36,6 +43,11 @@ namespace Modules.ConnectorModule.RootsContexts
         {
             _gameplaySignals.Outgoing.DistanceChanged.Disconnect();
             _gameplaySignals.Outgoing.GraphicsQualityChanged.Disconnect();
+        }
+
+        private void UnbindOutgoingSignals()
+        {
+            _trackSignals.Outgoing.ZoneEntered.Disconnect();
         }
     }
 }

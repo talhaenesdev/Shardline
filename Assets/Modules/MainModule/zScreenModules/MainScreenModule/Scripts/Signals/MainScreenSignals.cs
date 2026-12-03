@@ -18,6 +18,9 @@ namespace Modules.MainModule.MainScreenModule.Signals
         /// <summary>Vibration was turned on (true) or off while the menu is up.</summary>
         public Signal<bool> ShowVibration = new();
 
+        /// <summary>Camera motion was turned on (true) or off while the menu is up.</summary>
+        public Signal<bool> ShowCameraMotion = new();
+
         /// <summary>Graphics quality changed while the menu is up: Battery (0), Balanced (1), Ultra (2).</summary>
         public Signal<int> ShowGraphicsQuality = new();
     }
@@ -27,6 +30,7 @@ namespace Modules.MainModule.MainScreenModule.Signals
         public Signal PlayClicked = new();
         public Signal ToggleAudioClicked = new();
         public Signal ToggleVibrationClicked = new();
+        public Signal ToggleCameraMotionClicked = new();
         public Signal CycleGraphicsQualityClicked = new();
         public Signal LeaderboardClicked = new();
         public Signal AchievementsClicked = new();

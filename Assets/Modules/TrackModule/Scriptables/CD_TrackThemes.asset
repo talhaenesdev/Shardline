@@ -93,5 +93,5 @@ MonoBehaviour:
     AmbientEquator: {r: 0.5, g: 0.48, b: 0.45, a: 1}
     AmbientGround: {r: 0.2, g: 0.18, b: 0.16, a: 1}
     Sun: {r: 1, g: 0.9, b: 0.75, a: 1}
-  ThemeLength: 220
-  BlendShare: 0.7
+  ThemeLength: 250
+  BlendShare: 0.3

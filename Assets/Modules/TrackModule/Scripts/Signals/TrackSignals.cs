@@ -27,5 +27,8 @@ namespace Modules.TrackModule.Signals
 
         /// <summary>The track was cleared for a new run.</summary>
         public Signal TrackReset = new();
+
+        /// <summary>The camera crossed into a new zone, counted from zero; its theme takes over here.</summary>
+        public Signal<int> ZoneEntered = new();
     }
 }

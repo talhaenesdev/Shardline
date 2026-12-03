@@ -25,7 +25,11 @@ namespace Modules.GameplayModule.Signals
         public Signal ShotAudio = new();
         public Signal GlassAudio = new();
         public Signal CrackAudio = new();
+
+        /// <summary>The music moves to the key of this zone.</summary>
+        public Signal<int> ZoneMusic = new();
         public Signal<bool> ApplyAudioMute = new();
         public Signal<bool> ApplyVibration = new();
+        public Signal<bool> ApplyCameraMotion = new();
     }
 }

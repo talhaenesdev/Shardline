@@ -54,6 +54,14 @@ namespace Modules.GameplayModule.ViewsMediators
 
         public void SetVibration(bool on) => _isVibrationOn = on;
 
+        /// <summary>Each zone moves the drone to a new key, climbing and then wrapping round.</summary>
+        public void PlayZone(int zone)
+        {
+            int[] semitones = { 0, 3, 5, 7, 10, 12, 7, 5 };
+            _music.pitch = Mathf.Pow(2f, semitones[zone % semitones.Length] / 12f);
+            _sfx.PlayOneShot(_crack, 0.4f);
+        }
+
         public void PlayCrack()
         {
             _glassSource.pitch = Random.Range(1.25f, 1.4f);

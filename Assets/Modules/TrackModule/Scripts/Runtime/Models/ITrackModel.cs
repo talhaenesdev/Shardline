@@ -23,6 +23,13 @@ namespace Modules.TrackModule.Models
         /// </summary>
         TrackThemeCVO ThemeAt(float distance);
 
+        /// <summary>The zone the camera is in: each theme band is one zone, counted from zero.</summary>
+        int Zone { get; }
+
+        /// <summary>Which zone this distance falls in.</summary>
+        int ZoneAt(float distance);
+
+        void SetZone(int zone);
         void SetDistance(float distance);
         void SetVisualQuality(int level);
         void AddSegment(SegmentVO segment, float length);
