@@ -39,5 +39,14 @@ namespace Modules.GlassModule.Signals
 
         /// <summary>The camera flew into an unbroken blocking pane.</summary>
         public Signal PaneCrashed = new();
+
+        /// <summary>A ball hit a metal gate and bounced off.</summary>
+        public Signal MetalClanged = new();
+
+        /// <summary>A gate's lock was shot and the gate is lifting.</summary>
+        public Signal GateOpened = new();
+
+        /// <summary>The mini boss shattered.</summary>
+        public Signal BossDefeated = new();
     }
 }

@@ -28,6 +28,9 @@ namespace Modules.ConnectorModule.RootsContexts
         {
             _glassSignals.Outgoing.PaneShattered.Connect(_gameplaySignals.Incoming.AwardPaneBalls);
             _glassSignals.Outgoing.PaneCracked.Connect(_gameplaySignals.Incoming.PaneCracked);
+            _glassSignals.Outgoing.MetalClanged.Connect(_gameplaySignals.Incoming.MetalClanged);
+            _glassSignals.Outgoing.GateOpened.Connect(_gameplaySignals.Incoming.AwardCrystalBalls);
+            _glassSignals.Outgoing.BossDefeated.Connect(_gameplaySignals.Incoming.DefeatBoss);
             _glassSignals.Outgoing.CrystalShattered.Connect(_gameplaySignals.Incoming.AwardCrystalBalls);
             _glassSignals.Outgoing.PowerCrystalShattered.Connect(_gameplaySignals.Incoming.ActivatePowerUp);
             _glassSignals.Outgoing.PaneCrashed.Connect(_gameplaySignals.Incoming.Crash);
@@ -52,6 +55,9 @@ namespace Modules.ConnectorModule.RootsContexts
         {
             _glassSignals.Outgoing.PaneShattered.Disconnect();
             _glassSignals.Outgoing.PaneCracked.Disconnect();
+            _glassSignals.Outgoing.MetalClanged.Disconnect();
+            _glassSignals.Outgoing.GateOpened.Disconnect();
+            _glassSignals.Outgoing.BossDefeated.Disconnect();
             _glassSignals.Outgoing.CrystalShattered.Disconnect();
             _glassSignals.Outgoing.PowerCrystalShattered.Disconnect();
             _glassSignals.Outgoing.PaneCrashed.Disconnect();

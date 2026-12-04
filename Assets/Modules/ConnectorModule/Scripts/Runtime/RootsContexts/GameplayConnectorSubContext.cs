@@ -34,6 +34,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplaySignals.Outgoing.LivesChanged.Connect(_gameplayScreenSignals.Incoming.ShowLives);
             _gameplaySignals.Outgoing.PowerUpChanged.Connect(_gameplayScreenSignals.Incoming.ShowPowerUp);
             _gameplaySignals.Outgoing.CheckpointReached.Connect(_gameplayScreenSignals.Incoming.ShowCheckpoint);
+            _gameplaySignals.Outgoing.BossDefeated.Connect(_gameplayScreenSignals.Incoming.ShowBossDefeated);
             _gameplayScreenSignals.Outgoing.Pause.Connect(_gameplaySignals.Incoming.PauseRun);
             _gameplayScreenSignals.Outgoing.Resume.Connect(_gameplaySignals.Incoming.ResumeRun);
             _gameplayScreenSignals.Outgoing.QuitToMenu.Connect(_gameplaySignals.Incoming.QuitRun);
@@ -61,6 +62,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplaySignals.Outgoing.LivesChanged.Disconnect();
             _gameplaySignals.Outgoing.PowerUpChanged.Disconnect();
             _gameplaySignals.Outgoing.CheckpointReached.Disconnect();
+            _gameplaySignals.Outgoing.BossDefeated.Disconnect();
             _gameplayScreenSignals.Outgoing.Pause.Disconnect();
             _gameplayScreenSignals.Outgoing.Resume.Disconnect();
             _gameplayScreenSignals.Outgoing.QuitToMenu.Disconnect();

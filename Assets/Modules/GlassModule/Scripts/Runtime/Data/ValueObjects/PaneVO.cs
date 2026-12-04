@@ -48,6 +48,22 @@ namespace Modules.GlassModule.Data.ValueObjects
         /// <summary>Degrees it swings open and shut about its upright axis, like a revolving door.</summary>
         public float DoorDegrees;
 
-        public bool IsMoving => SwayAmplitude > 0f || SpinSpeed != 0f || SwingDegrees > 0f || DoorDegrees > 0f;
+        /// <summary>A metal gate: balls bounce off it and it never breaks; only its lock opens it.</summary>
+        public bool IsMetal;
+
+        /// <summary>Locks still standing on this gate or boss; it opens when the last one breaks.</summary>
+        public int LocksLeft;
+
+        /// <summary>A mini boss: a great armoured pane ringed by orbiting locks, which shatters once they are all broken.</summary>
+        public bool IsBoss;
+
+        /// <summary>For a lock, the gate it opens.</summary>
+        public int GateId;
+
+        /// <summary>The gate is lifting out of the way, and how far it has risen.</summary>
+        public bool  IsOpening;
+        public float Lift;
+
+        public bool IsMoving => SwayAmplitude > 0f || SpinSpeed != 0f || SwingDegrees > 0f || DoorDegrees > 0f || IsOpening;
     }
 }

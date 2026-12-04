@@ -22,6 +22,12 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>A ball cracked armoured glass without breaking it.</summary>
         public Signal PaneCracked = new();
+
+        /// <summary>A ball bounced off metal.</summary>
+        public Signal MetalClanged = new();
+
+        /// <summary>The mini boss was broken.</summary>
+        public Signal DefeatBoss = new();
         public Signal ToggleAudio = new();
         public Signal ToggleVibration = new();
         public Signal ToggleCameraMotion = new();
@@ -82,6 +88,9 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>A checkpoint was reached; the value is the zone number shown to the player, from 1.</summary>
         public Signal<int> CheckpointReached = new();
+
+        /// <summary>The mini boss fell; the value is the balls it paid.</summary>
+        public Signal<int> BossDefeated = new();
         public Signal<bool> AudioMuteChanged = new();
         public Signal<bool> VibrationChanged = new();
         public Signal<bool> CameraMotionChanged = new();

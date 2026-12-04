@@ -19,6 +19,10 @@ namespace Modules.GlassModule.Controllers
             PaneVO pane = _glassModel.GetPane(_hit.PaneId);
             if (pane != null && pane.Kind == PaneKind.PowerCrystal)
                 _signals.Outgoing.PowerCrystalShattered.Dispatch(pane.Power);
+            else if (pane != null && pane.IsBoss)
+                _signals.Outgoing.BossDefeated.Dispatch();
+            else if (pane != null && pane.Kind == PaneKind.Lock)
+                _signals.Outgoing.GateOpened.Dispatch();
             else if (pane != null && pane.Kind == PaneKind.Crystal)
                 _signals.Outgoing.CrystalShattered.Dispatch();
             else

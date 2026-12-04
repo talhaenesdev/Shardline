@@ -17,7 +17,7 @@ namespace Modules.GameplayModule.Controllers
         {
             _runModel.ClearPower();
             if (!_runModel.IsPaused)
-                Time.timeScale = 1f;
+                Time.timeScale = _runModel.BaseTimeScale;
             _signals.Outgoing.PowerUpChanged.Dispatch((int) PowerUp.None, 0f);
         }
     }

@@ -145,7 +145,17 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             if (_checkpointBanner == null)
                 return;
 
-            _checkpointLabel.text = $"ZONE {checkpoint}\n<size=40>CHECKPOINT  +10</size>";
+            ShowBanner($"ZONE {checkpoint}\n<size=40>CHECKPOINT  +10</size>");
+        }
+
+        public void ShowBossDefeated(int balls) => ShowBanner($"BOSS DOWN\n<size=40>+{balls}</size>");
+
+        private void ShowBanner(string text)
+        {
+            if (_checkpointBanner == null)
+                return;
+
+            _checkpointLabel.text = text;
             StartCoroutine(FadeCheckpoint());
         }
 

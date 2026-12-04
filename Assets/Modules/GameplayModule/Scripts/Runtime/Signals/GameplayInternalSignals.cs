@@ -16,6 +16,9 @@ namespace Modules.GameplayModule.Signals
         /// <summary>Place the run camera this far along the track.</summary>
         public Signal<float, float> DrawCamera = new(hideCommandLog: true);
 
+        /// <summary>The music hears the run: pace from 0 to 1 and the combo. Every frame.</summary>
+        public Signal<float, int> DrawMusic = new(hideCommandLog: true);
+
         /// <summary>Give the camera a short impact response after a valid pane hit.</summary>
         public Signal ImpactFeedback = new();
 
@@ -25,9 +28,16 @@ namespace Modules.GameplayModule.Signals
         public Signal ShotAudio = new();
         public Signal GlassAudio = new();
         public Signal CrackAudio = new();
+        public Signal ClangAudio = new();
 
         /// <summary>The music moves to the key of this zone.</summary>
         public Signal<int> ZoneMusic = new();
+
+        /// <summary>Begin a slow-motion moment.</summary>
+        public Signal StartMoment = new();
+
+        /// <summary>A slow-motion moment began (true) or ended.</summary>
+        public Signal<bool> MomentAudio = new();
         public Signal<bool> ApplyAudioMute = new();
         public Signal<bool> ApplyVibration = new();
         public Signal<bool> ApplyCameraMotion = new();

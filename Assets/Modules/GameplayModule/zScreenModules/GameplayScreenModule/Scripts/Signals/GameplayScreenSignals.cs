@@ -34,6 +34,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
 
         /// <summary>Flash the banner for this checkpoint, counted from 1.</summary>
         public Signal<int> ShowCheckpoint = new();
+
+        /// <summary>Flash the boss-down banner with the balls it paid.</summary>
+        public Signal<int> ShowBossDefeated = new();
         public Signal<RunResultVO> ShowRunResult = new();
     }
 

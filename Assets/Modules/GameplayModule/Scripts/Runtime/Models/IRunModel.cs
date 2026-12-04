@@ -63,5 +63,12 @@ namespace Modules.GameplayModule.Models
 
         /// <summary>Counts the power-up down; true on the frame it runs out.</summary>
         bool TickPower(float realSeconds);
+
+        /// <summary>Real seconds left of a slow-motion moment; 0 when none is playing.</summary>
+        float MomentSecondsLeft { get; }
+        void StartMoment(float realSeconds);
+
+        /// <summary>Counts the moment down; true on the frame it ends.</summary>
+        bool TickMoment(float realSeconds);
     }
 }

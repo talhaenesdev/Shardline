@@ -82,5 +82,24 @@ namespace Modules.GlassModule.Constants
 
         /// <summary>How far inside a pane's outline the camera must be for it to count as flying into it.</summary>
         public const float CrashInset = 0.12f;
+
+        /// <summary>Metal gates: their pools, from where they appear and how often at most, and how they lift.</summary>
+        public const string GatePoolKey    = "glass.gate.metal";
+        public const string LockPoolKey    = "glass.gate.lock";
+        public const float  GateStart      = 300f;
+        public const float  GateRampEnd    = 1200f;
+        public const float  MaxGateChance  = 0.3f;
+        public const float  GateLiftSpeed  = 7f;
+        public const float  GateLiftHeight = 5f;
+
+        /// <summary>The mini boss: its pool, every how far it stands across the path, and its orbiting locks.</summary>
+        public const string BossPoolKey      = "glass.boss";
+        public const float  BossEvery        = 500f;
+        public const int    BossLocks        = 4;
+        public const float  BossOrbitRadius  = 1.5f;
+        public const float  BossOrbitSpeed   = 1.1f;
+
+        /// <summary>Where the lock sits on its gate: above the middle and just in front of it.</summary>
+        public static readonly UnityEngine.Vector3 LockOffset = new(0f, 0.75f, -0.2f);
     }
 }

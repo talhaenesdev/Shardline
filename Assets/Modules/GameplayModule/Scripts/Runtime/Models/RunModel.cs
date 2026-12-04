@@ -113,11 +113,31 @@ namespace Modules.GameplayModule.Models
         {
             IsRunning = false;
             ClearPower();
+            MomentSecondsLeft = 0f;
         }
 
         public Enums.PowerUp ActivePower { get; private set; }
         public float PowerSecondsLeft { get; private set; }
-        public float BaseTimeScale => ActivePower == Enums.PowerUp.SlowMotion ? Constants.RunConstants.SlowMotionScale : 1f;
+        public float BaseTimeScale => Mathf.Min(
+            ActivePower == Enums.PowerUp.SlowMotion ? Constants.RunConstants.SlowMotionScale : 1f,
+            MomentSecondsLeft > 0f ? Constants.RunConstants.MomentScale : 1f);
+
+        public float MomentSecondsLeft { get; private set; }
+
+        public void StartMoment(float realSeconds) => MomentSecondsLeft = Mathf.Max(MomentSecondsLeft, realSeconds);
+
+        public bool TickMoment(float realSeconds)
+        {
+            if (MomentSecondsLeft <= 0f || IsPaused)
+                return false;
+
+            MomentSecondsLeft -= realSeconds;
+            if (MomentSecondsLeft > 0f)
+                return false;
+
+            MomentSecondsLeft = 0f;
+            return true;
+        }
 
         public void ActivatePower(Enums.PowerUp power, float seconds)
         {

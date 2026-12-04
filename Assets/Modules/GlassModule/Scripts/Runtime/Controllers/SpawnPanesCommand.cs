@@ -44,12 +44,23 @@ namespace Modules.GlassModule.Controllers
                     return;
             }
 
-            if (Random.value < GlassConstants.BlockingChance)
+            // A boss distance inside this stretch puts the boss there in place of the usual blocking pane.
+            float boss = Mathf.Ceil(from / GlassConstants.BossEvery) * GlassConstants.BossEvery;
+            if (boss >= GlassConstants.BossEvery && boss < to)
+                PlaceBoss(boss);
+            else if (Random.value < GlassConstants.BlockingChance)
             {
                 Vector3 position = new(
                     Random.Range(-GlassConstants.BlockingHalfWidth, GlassConstants.BlockingHalfWidth),
                     GlassConstants.CameraHeight + Random.Range(-0.3f, 0.3f),
                     Mathf.Lerp(from, to, Random.Range(0.35f, 0.65f)));
+                float gate = Mathf.InverseLerp(GlassConstants.GateStart, GlassConstants.GateRampEnd, position.z) * GlassConstants.MaxGateChance;
+                if (position.z >= GlassConstants.GateStart && Random.value < gate)
+                {
+                    PlaceGate(position.z);
+                    return;
+                }
+
                 float armoured = Mathf.InverseLerp(GlassConstants.ArmouredStart, GlassConstants.ArmouredRampEnd, position.z) * GlassConstants.MaxArmouredChance;
                 bool placed = position.z >= GlassConstants.ArmouredStart && Random.value < armoured
                     ? Place(GlassConstants.ArmouredPoolKey, GlassConstants.ShardsPoolKey, PaneKind.Blocking, position, Random.Range(-8f, 8f), 0, 2)
@@ -139,13 +150,56 @@ namespace Modules.GlassModule.Controllers
             }
         }
 
-        private bool Place(string poolKey, string shardsPoolKey, PaneKind kind, Vector3 position, float yaw, int power = 0, int hits = 1)
+        /// <summary>A metal gate across the whole path, standing still, with its glass lock on its face.</summary>
+        private void PlaceGate(float z)
+        {
+            Vector3 position = new(0f, GlassConstants.CameraHeight, z);
+            PaneVO gate = Place(GlassConstants.GatePoolKey, null, PaneKind.Blocking, position, 0f, 0, int.MaxValue, true);
+            if (gate == null)
+                return;
+
+            gate.LocksLeft = 1;
+            PaneVO glassLock = Place(GlassConstants.LockPoolKey, null, PaneKind.Lock, position + GlassConstants.LockOffset, 0f, 0, 1, true);
+            if (glassLock != null)
+                glassLock.GateId = gate.Id;
+        }
+
+        /// <summary>The mini boss: a great armoured pane right across the path, its locks circling in front of it.</summary>
+        private void PlaceBoss(float z)
+        {
+            Vector3 position = new(0f, GlassConstants.CameraHeight, z);
+            PaneVO boss = Place(GlassConstants.BossPoolKey, GlassConstants.ShardsPoolKey, PaneKind.Blocking, position, 0f, 0, int.MaxValue, true);
+            if (boss == null)
+                return;
+
+            boss.IsMetal = false;
+            boss.IsBoss = true;
+            boss.LocksLeft = GlassConstants.BossLocks;
+            for (int i = 0; i < GlassConstants.BossLocks; i++)
+            {
+                PaneVO glassLock = Place(GlassConstants.LockPoolKey, null, PaneKind.Lock, position + Vector3.back * 0.4f, 0f, 0, 1, true);
+                if (glassLock == null)
+                    continue;
+
+                glassLock.GateId = boss.Id;
+                glassLock.SwayAxis = Vector3.right;
+                glassLock.OrbitAxis = Vector3.up;
+                glassLock.SwayAmplitude = GlassConstants.BossOrbitRadius;
+                glassLock.SwaySpeed = GlassConstants.BossOrbitSpeed;
+                glassLock.SwayPhase = i * Mathf.PI * 2f / GlassConstants.BossLocks;
+            }
+        }
+
+        private bool Place(string poolKey, string shardsPoolKey, PaneKind kind, Vector3 position, float yaw, int power = 0, int hits = 1) =>
+            Place(poolKey, shardsPoolKey, kind, position, yaw, power, hits, false) != null;
+
+        private PaneVO Place(string poolKey, string shardsPoolKey, PaneKind kind, Vector3 position, float yaw, int power, int hits, bool isGate)
         {
             GlassPane body = _poolService.Get<GlassPane>(poolKey);
             if (body == null)
             {
                 FlowLogger.LogError($"SpawnPanesCommand - the pool handed out nothing for {poolKey}. Is it in Pool_Glass?");
-                return false;
+                return null;
             }
 
             Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
@@ -153,12 +207,14 @@ namespace Modules.GlassModule.Controllers
             {
                 Id = _glassModel.TakeId(), Kind = kind, Position = position, Rotation = rotation, Body = body,
                 Home = position, HomeRotation = rotation, ShardsPoolKey = shardsPoolKey, Power = power, Hits = hits,
+                IsMetal = isGate && kind == PaneKind.Blocking,
             };
-            PickMotion(pane);
+            if (!isGate)
+                PickMotion(pane);
             body.Place(position, rotation);
             body.Arm(pane.Id, _internalSignals.PaneHit);
             _glassModel.AddPane(pane);
-            return true;
+            return pane;
         }
     }
 }

@@ -59,7 +59,9 @@ namespace Modules.GameplayModule.RootsContexts
             CommandBinder.Bind(_internalSignals.Tick)
                 .ToSequence<AdvanceRunCommand>()
                 .ToSequence<TickPowerUpCommand>()
+                .ToSequence<TickMomentCommand>()
                 .ToSequence<DrawRunCameraCommand>()
+                .ToSequence<DrawMusicCommand>()
                 .ToSequence<ReportDistanceCommand>();
 
             // The last ball may still be flying towards a pane that pays it back, so an empty run
@@ -78,7 +80,10 @@ namespace Modules.GameplayModule.RootsContexts
 
             CommandBinder.Bind(_signals.Incoming.AwardPaneBalls)
                 .ToSequence<AwardPaneBallsCommand>()
+                .ToSequence<JudgeComboMomentCommand>()
                 .ToSequence<PlayHitPauseCommand>();
+
+            CommandBinder.Bind(_internalSignals.StartMoment).ToSequence<StartMomentCommand>();
 
             CommandBinder.Bind(_signals.Incoming.ToggleAudio)
                 .ToSequence<ToggleAudioCommand>()
@@ -120,7 +125,15 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<AwardCrystalBallsCommand>();
 
             CommandBinder.Bind(_internalSignals.PowerUpExpired).ToSequence<EndPowerUpCommand>();
-            CommandBinder.Bind(_signals.Incoming.ReachZone).ToSequence<ReachCheckpointCommand>();
+            CommandBinder.Bind(_signals.Incoming.ReachZone)
+                .ToSequence<ReachCheckpointCommand>()
+                .ToSequence<SignalDispatchCommand>(_internalSignals.StartMoment);
+
+            CommandBinder.Bind(_signals.Incoming.DefeatBoss)
+                .ToSequence<AwardBossCommand>()
+                .ToSequence<SignalDispatchCommand>(_internalSignals.StartMoment);
+
+            CommandBinder.Bind(_signals.Incoming.MetalClanged).ToSequence<SignalDispatchCommand>(_internalSignals.ClangAudio);
 
             CommandBinder.Bind(_signals.Incoming.PaneCracked)
                 .ToSequence<SignalDispatchCommand>(_internalSignals.CrackAudio)
