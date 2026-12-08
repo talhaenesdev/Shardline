@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 327f5c9de549a324e89e132e00177e75, type: 3}
+  m_Name: CD_BallSkins
+  m_EditorClassIdentifier: Modules.Gameplay.Shared::Modules.GameplayModule.Shared.Data.UnityObjects.CD_BallSkins
+  Skins:
+  - Name: Glass
+    Price: 0
+    Ball: {r: 0.85, g: 0.97, b: 1, a: 1}
+    Trail: {r: 0.55, g: 1, b: 1, a: 0.9}
+  - Name: Ember
+    Price: 60
+    Ball: {r: 1, g: 0.55, b: 0.2, a: 1}
+    Trail: {r: 1, g: 0.45, b: 0.1, a: 0.9}
+  - Name: Violet
+    Price: 100
+    Ball: {r: 0.7, g: 0.45, b: 1, a: 1}
+    Trail: {r: 0.75, g: 0.4, b: 1, a: 0.9}
+  - Name: Emerald
+    Price: 150
+    Ball: {r: 0.35, g: 1, b: 0.55, a: 1}
+    Trail: {r: 0.3, g: 1, b: 0.5, a: 0.9}
+  - Name: Gold
+    Price: 250
+    Ball: {r: 1, g: 0.85, b: 0.3, a: 1}
+    Trail: {r: 1, g: 0.8, b: 0.2, a: 0.9}
+  - Name: Midnight
+    Price: 400
+    Ball: {r: 0.2, g: 0.25, b: 0.55, a: 1}
+    Trail: {r: 0.95, g: 0.3, b: 0.7, a: 0.9}

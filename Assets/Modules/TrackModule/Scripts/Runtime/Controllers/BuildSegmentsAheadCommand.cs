@@ -5,6 +5,7 @@ using FlowIoC.PoolModule.Services;
 using Modules.TrackModule.Constants;
 using Modules.TrackModule.Data.ValueObjects;
 using Modules.TrackModule.Entities;
+using Modules.TrackModule.Enums;
 using Modules.TrackModule.Models;
 using Modules.TrackModule.Signals;
 using UnityEngine;
@@ -22,7 +23,11 @@ namespace Modules.TrackModule.Controllers
         {
             while (_trackModel.NextStartZ < _trackModel.Distance + TrackConstants.BuildAhead)
             {
-                string key = TrackConstants.SegmentPoolKeys[Random.Range(0, TrackConstants.SegmentPoolKeys.Length)];
+                // Each segment wears the colours at its middle, so the track shades from one theme
+                // into the next a segment at a time; the architecture changes with the colours.
+                TrackThemeCVO theme = _trackModel.ThemeAt(_trackModel.NextStartZ + TrackConstants.SegmentLength * 0.5f);
+                string[] keys = TrackConstants.DistrictPoolKeys(theme?.District ?? District.Skyline);
+                string key = keys[Random.Range(0, keys.Length)];
                 TrackSegment body = _poolService.Get<TrackSegment>(key);
                 if (body == null)
                 {
@@ -34,9 +39,6 @@ namespace Modules.TrackModule.Controllers
                 body.Place(segment.StartZ);
                 body.ApplyVisualQuality(_trackModel.VisualQuality);
 
-                // Each segment wears the colours at its middle, so the track shades from one
-                // theme into the next a segment at a time.
-                TrackThemeCVO theme = _trackModel.ThemeAt(segment.StartZ + TrackConstants.SegmentLength * 0.5f);
                 if (theme != null)
                     body.Wear(theme);
 

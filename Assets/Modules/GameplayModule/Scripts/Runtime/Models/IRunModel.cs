@@ -25,7 +25,7 @@ namespace Modules.GameplayModule.Models
         float BestDistance { get; }
         bool  LastRunWasBest { get; }
 
-        void Begin(int balls, int ballsPerShot, float speed);
+        void Begin(int balls, int ballsPerShot, float speed, int lives);
         void End();
         void SpendBall();
         void AddBalls(int count);
@@ -49,6 +49,9 @@ namespace Modules.GameplayModule.Models
         void LoseLife();
         int   CrystalsBroken { get; }
         void  RecordCrystal();
+
+        int   BossesDefeated { get; }
+        void  RecordBoss();
         void CompleteRun();
 
         /// <summary>The power-up in effect, and the real seconds it has left.</summary>

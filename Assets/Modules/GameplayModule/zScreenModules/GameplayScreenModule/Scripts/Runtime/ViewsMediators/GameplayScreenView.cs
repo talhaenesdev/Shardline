@@ -191,6 +191,17 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _powerFill.fillAmount = 1f;
         }
 
+        /// <summary>How many lives this run starts with: that many icons, all full; the rest hidden.</summary>
+        public void ShowLifeSlots(int lives)
+        {
+            for (int i = 0; i < _lifeIcons.Length; i++)
+            {
+                _lifeIcons[i].gameObject.SetActive(i < lives);
+                _lifeIcons[i].color = Color.white;
+            }
+            _shownLives = lives;
+        }
+
         /// <summary>Lives left: lost ones fade to a ghost, and losing one flashes the screen.</summary>
         public void ShowLives(int lives)
         {

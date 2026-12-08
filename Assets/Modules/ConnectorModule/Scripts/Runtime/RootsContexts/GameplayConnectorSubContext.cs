@@ -1,5 +1,6 @@
 using FlowIoC.BaseModule.Connectors;
 using FlowIoC.BaseModule.Contexts;
+using Modules.GameplayModule.CollectionScreenModule.Signals;
 using Modules.GameplayModule.GameplayScreenModule.Signals;
 using Modules.GameplayModule.Signals;
 
@@ -9,6 +10,7 @@ namespace Modules.ConnectorModule.RootsContexts
     {
         private GameplaySignals       _gameplaySignals;
         private GameplayScreenSignals _gameplayScreenSignals;
+        private CollectionScreenSignals _collectionScreenSignals;
 
         public override void Setup()
         {
@@ -16,6 +18,7 @@ namespace Modules.ConnectorModule.RootsContexts
 
             _gameplaySignals       = InjectionBinderCrossContext.GetInstance<GameplaySignals>();
             _gameplayScreenSignals = InjectionBinderCrossContext.GetInstance<GameplayScreenSignals>();
+            _collectionScreenSignals = InjectionBinderCrossContext.GetInstance<CollectionScreenSignals>();
 
             OutgoingSignals();
         }
@@ -40,6 +43,9 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplayScreenSignals.Outgoing.QuitToMenu.Connect(_gameplaySignals.Incoming.QuitRun);
             _gameplaySignals.Outgoing.RunResultReady.Connect(_gameplayScreenSignals.Incoming.ShowRunResult);
             _gameplayScreenSignals.Outgoing.Retry.Connect(_gameplaySignals.Incoming.StartRun);
+            _gameplaySignals.Outgoing.CollectionChanged.Connect(_collectionScreenSignals.Incoming.ShowCollection);
+            _collectionScreenSignals.Outgoing.SkinClicked.Connect(_gameplaySignals.Incoming.ChooseBallSkin);
+            _collectionScreenSignals.Outgoing.UpgradeClicked.Connect(_gameplaySignals.Incoming.BuyUpgrade);
         }
 
         public override void DestroyContext()
@@ -68,6 +74,9 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplayScreenSignals.Outgoing.QuitToMenu.Disconnect();
             _gameplaySignals.Outgoing.RunResultReady.Disconnect();
             _gameplayScreenSignals.Outgoing.Retry.Disconnect();
+            _gameplaySignals.Outgoing.CollectionChanged.Disconnect();
+            _collectionScreenSignals.Outgoing.SkinClicked.Disconnect();
+            _collectionScreenSignals.Outgoing.UpgradeClicked.Disconnect();
         }
     }
 }

@@ -46,6 +46,9 @@ namespace Modules.GlassModule.Signals
         /// <summary>A gate's lock was shot and the gate is lifting.</summary>
         public Signal GateOpened = new();
 
+        /// <summary>Explosive glass went off, shattering the glass around it.</summary>
+        public Signal PaneExploded = new();
+
         /// <summary>The mini boss shattered.</summary>
         public Signal BossDefeated = new();
     }

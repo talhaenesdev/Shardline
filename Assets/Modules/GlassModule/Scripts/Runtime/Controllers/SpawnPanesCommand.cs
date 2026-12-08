@@ -40,7 +40,10 @@ namespace Modules.GlassModule.Controllers
                     side * Random.Range(GlassConstants.SideClearance, GlassConstants.SpreadHalfWidth),
                     Random.Range(GlassConstants.MinHeight, GlassConstants.MaxHeight),
                     from + slice * (i + Random.Range(0.2f, 0.8f)));
-                if (!Place(PickShape(), PaneKind.Side, position, Random.Range(-GlassConstants.MaxYaw, GlassConstants.MaxYaw)))
+                bool placed = position.z >= GlassConstants.ExplosiveStart && Random.value < GlassConstants.ExplosiveChance / Mathf.Max(1, sides)
+                    ? Place(GlassConstants.ExplosivePoolKey, GlassConstants.ShardsPoolKey, PaneKind.Explosive, position, Random.Range(-GlassConstants.MaxYaw, GlassConstants.MaxYaw))
+                    : Place(PickShape(), PaneKind.Side, position, Random.Range(-GlassConstants.MaxYaw, GlassConstants.MaxYaw));
+                if (!placed)
                     return;
             }
 
@@ -58,6 +61,24 @@ namespace Modules.GlassModule.Controllers
                 if (position.z >= GlassConstants.GateStart && Random.value < gate)
                 {
                     PlaceGate(position.z);
+                    return;
+                }
+
+                if (Random.value < Ramp(GlassConstants.LaserStart, GlassConstants.LaserRampEnd, GlassConstants.MaxLaserChance, position.z))
+                {
+                    PlaceLaser(position.z);
+                    return;
+                }
+
+                if (Random.value < Ramp(GlassConstants.FanStart, GlassConstants.FanRampEnd, GlassConstants.MaxFanChance, position.z))
+                {
+                    PlaceFan(position.z);
+                    return;
+                }
+
+                if (Random.value < Ramp(GlassConstants.MirrorStart, GlassConstants.MirrorRampEnd, GlassConstants.MaxMirrorChance, position.z))
+                {
+                    Place(GlassConstants.MirrorPoolKey, GlassConstants.ShardsPoolKey, PaneKind.Blocking, position, Random.Range(-8f, 8f), 0, GlassConstants.MirrorHits);
                     return;
                 }
 
@@ -150,6 +171,37 @@ namespace Modules.GlassModule.Controllers
             }
         }
 
+        /// <summary>No chance before start, then climbing to max by rampEnd.</summary>
+        private static float Ramp(float start, float rampEnd, float max, float z) =>
+            z < start ? 0f : Mathf.InverseLerp(start, rampEnd, z) * max;
+
+        /// <summary>A laser gate right across the path, standing still; its beam switches by its own clock.</summary>
+        private void PlaceLaser(float z)
+        {
+            PaneVO laser = Place(GlassConstants.LaserPoolKey, null, PaneKind.Laser, new Vector3(0f, 0f, z), 0f, 0, int.MaxValue, true);
+            if (laser != null)
+                laser.SwayPhase = Random.Range(0f, Mathf.PI * 2f);
+        }
+
+        /// <summary>A glass fan: blades circling a hub just off the path, so one sweeps through the camera's line in turn.</summary>
+        private void PlaceFan(float z)
+        {
+            Vector3 hub = new((Random.value < 0.5f ? -1f : 1f) * GlassConstants.FanHubOffset, GlassConstants.CameraHeight, z);
+            float speed = (Random.value < 0.5f ? -1f : 1f) * Random.Range(60f, 100f);
+            float phase = Random.Range(0f, 360f);
+            for (int i = 0; i < GlassConstants.FanBlades; i++)
+            {
+                PaneVO blade = Place(GlassConstants.BladePoolKey, GlassConstants.ShardsPoolKey, PaneKind.Blocking, hub, 0f, 0, 1, true);
+                if (blade == null)
+                    return;
+
+                blade.HubCentre = hub;
+                blade.HubRadius = GlassConstants.FanBladeRadius;
+                blade.HubSpeed = speed;
+                blade.HubPhase = phase + i * 360f / GlassConstants.FanBlades;
+            }
+        }
+
         /// <summary>A metal gate across the whole path, standing still, with its glass lock on its face.</summary>
         private void PlaceGate(float z)
         {
@@ -172,7 +224,6 @@ namespace Modules.GlassModule.Controllers
             if (boss == null)
                 return;
 
-            boss.IsMetal = false;
             boss.IsBoss = true;
             boss.LocksLeft = GlassConstants.BossLocks;
             for (int i = 0; i < GlassConstants.BossLocks; i++)
@@ -193,7 +244,7 @@ namespace Modules.GlassModule.Controllers
         private bool Place(string poolKey, string shardsPoolKey, PaneKind kind, Vector3 position, float yaw, int power = 0, int hits = 1) =>
             Place(poolKey, shardsPoolKey, kind, position, yaw, power, hits, false) != null;
 
-        private PaneVO Place(string poolKey, string shardsPoolKey, PaneKind kind, Vector3 position, float yaw, int power, int hits, bool isGate)
+        private PaneVO Place(string poolKey, string shardsPoolKey, PaneKind kind, Vector3 position, float yaw, int power, int hits, bool still)
         {
             GlassPane body = _poolService.Get<GlassPane>(poolKey);
             if (body == null)
@@ -207,9 +258,9 @@ namespace Modules.GlassModule.Controllers
             {
                 Id = _glassModel.TakeId(), Kind = kind, Position = position, Rotation = rotation, Body = body,
                 Home = position, HomeRotation = rotation, ShardsPoolKey = shardsPoolKey, Power = power, Hits = hits,
-                IsMetal = isGate && kind == PaneKind.Blocking,
+                IsMetal = poolKey == GlassConstants.GatePoolKey,
             };
-            if (!isGate)
+            if (!still)
                 PickMotion(pane);
             body.Place(position, rotation);
             body.Arm(pane.Id, _internalSignals.PaneHit);

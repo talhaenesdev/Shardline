@@ -18,6 +18,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _view.SoundClicked += OnSoundClicked;
             _view.VibrationClicked += OnVibrationClicked;
             _view.CameraClicked += OnCameraClicked;
+            _view.CollectionClicked += OnCollectionClicked;
             _view.QualityClicked += OnQualityClicked;
             _view.LeaderboardClicked += OnLeaderboardClicked;
             _view.AchievementsClicked += OnAchievementsClicked;
@@ -31,6 +32,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _view.SoundClicked -= OnSoundClicked;
             _view.VibrationClicked -= OnVibrationClicked;
             _view.CameraClicked -= OnCameraClicked;
+            _view.CollectionClicked -= OnCollectionClicked;
             _view.QualityClicked -= OnQualityClicked;
             _view.LeaderboardClicked -= OnLeaderboardClicked;
             _view.AchievementsClicked -= OnAchievementsClicked;
@@ -74,6 +76,12 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         {
             if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
                 _signals.Outgoing.ToggleVibrationClicked.Dispatch();
+        }
+
+        private void OnCollectionClicked()
+        {
+            if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
+                _signals.Outgoing.CollectionClicked.Dispatch();
         }
 
         private void OnCameraClicked()

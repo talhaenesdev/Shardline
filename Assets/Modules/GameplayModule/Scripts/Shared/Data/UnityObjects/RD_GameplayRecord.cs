@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Modules.GameplayModule.Shared.Data.ValueObjects;
 using UnityEngine;
 
 namespace Modules.GameplayModule.Shared.Data.UnityObjects
@@ -17,5 +19,19 @@ namespace Modules.GameplayModule.Shared.Data.UnityObjects
 
         /// <summary>Battery (0), Balanced (1) or Ultra (2).</summary>
         public int GraphicsQuality = 1;
+
+        [Header("Collection")]
+        public int Shards;
+        public List<MissionRVO> Missions = new();
+
+        /// <summary>Indexes into CD_BallSkins.</summary>
+        public List<int> OwnedSkins = new();
+        public int SelectedSkin;
+
+        /// <summary>Lives the next run starts with, extra-life upgrades included.</summary>
+        public int StartLives = 3;
+
+        /// <summary>The shard upgrades, in Upgrade order.</summary>
+        public List<UpgradeRVO> Upgrades = new();
     }
 }

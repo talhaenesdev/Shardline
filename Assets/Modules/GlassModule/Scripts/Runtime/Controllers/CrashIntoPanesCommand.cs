@@ -34,6 +34,14 @@ namespace Modules.GlassModule.Controllers
                     continue;
 
                 pane.IsPassed = true;
+                if (pane.Kind == PaneKind.Laser)
+                {
+                    // A lit beam burns: a crash, but the gate stays where it is.
+                    if (pane.IsLit)
+                        _signals.Outgoing.PaneCrashed.Dispatch();
+                    continue;
+                }
+
                 // Only glass actually in the way counts: the camera can fly through a ring's hole or past
                 // the edge of a pane that slid aside.
                 Vector3 camera = new(0f, GlassConstants.CameraHeight, pane.Position.z);

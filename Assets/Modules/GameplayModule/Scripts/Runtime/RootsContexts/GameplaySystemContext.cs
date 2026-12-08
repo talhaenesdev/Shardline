@@ -27,6 +27,7 @@ namespace Modules.GameplayModule.RootsContexts
             InjectionBinder.Bind<IRunModel, RunModel>();
             InjectionBinder.Bind<IAudioFeedbackModel, AudioFeedbackModel>();
             InjectionBinder.Bind<IGraphicsQualityModel, GraphicsQualityModel>();
+            InjectionBinder.Bind<ICollectionModel, CollectionModel>();
         }
 
         public override void MediationBindings()
@@ -43,6 +44,8 @@ namespace Modules.GameplayModule.RootsContexts
             // Before any run the world is already built at distance zero, so the main menu sits
             // over the live sky city instead of empty air.
             CommandBinder.Bind(_internalSignals.Boot)
+                .ToSequence<RollDailyMissionsCommand>()
+                .ToSequence<ApplyBallSkinCommand>()
                 .ToSequence<PublishGameplayRecordCommand>()
                 .ToSequence<ApplyGraphicsQualityCommand>()
                 .ToSequence<ApplySavedAudioMuteCommand>()
@@ -74,6 +77,7 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<WaitSecondsCommand>(RunConstants.LastBallGrace)
                 .ToSequence<JudgeOutOfBallsCommand>()
                 .ToSequence<EndRunCommand>()
+                .ToSequence<ProgressMissionsCommand>()
                 .ToSequence<PublishGameplayRecordCommand>()
                 .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress)
                 .ToSequence<ReportToPlayGamesCommand>();
@@ -111,6 +115,7 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<CrashCommand>()
                 .ToSequence<JudgeLivesGoneCommand>()
                 .ToSequence<EndRunCommand>()
+                .ToSequence<ProgressMissionsCommand>()
                 .ToSequence<PublishGameplayRecordCommand>()
                 .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress)
                 .ToSequence<ReportToPlayGamesCommand>();
@@ -129,11 +134,28 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<ReachCheckpointCommand>()
                 .ToSequence<SignalDispatchCommand>(_internalSignals.StartMoment);
 
+            CommandBinder.Bind(_signals.Incoming.ChooseBallSkin)
+                .ToSequence<ChooseBallSkinCommand>()
+                .ToSequence<ApplyBallSkinCommand>()
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<AnnounceCollectionCommand>()
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
+
+            CommandBinder.Bind(_signals.Incoming.BuyUpgrade)
+                .ToSequence<BuyUpgradeCommand>()
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<AnnounceCollectionCommand>()
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
+
             CommandBinder.Bind(_signals.Incoming.DefeatBoss)
                 .ToSequence<AwardBossCommand>()
                 .ToSequence<SignalDispatchCommand>(_internalSignals.StartMoment);
 
             CommandBinder.Bind(_signals.Incoming.MetalClanged).ToSequence<SignalDispatchCommand>(_internalSignals.ClangAudio);
+
+            CommandBinder.Bind(_signals.Incoming.Explosion)
+                .ToSequence<SignalDispatchCommand>(_internalSignals.CrackAudio)
+                .ToSequence<SignalDispatchCommand>(_internalSignals.ImpactFeedback);
 
             CommandBinder.Bind(_signals.Incoming.PaneCracked)
                 .ToSequence<SignalDispatchCommand>(_internalSignals.CrackAudio)

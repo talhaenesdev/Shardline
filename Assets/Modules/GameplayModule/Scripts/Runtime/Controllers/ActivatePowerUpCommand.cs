@@ -14,7 +14,8 @@ namespace Modules.GameplayModule.Controllers
     /// </summary>
     internal class ActivatePowerUpCommand : Command
     {
-        [Inject]       private IRunModel       _runModel { get; set; }
+        [Inject]       private IRunModel        _runModel        { get; set; }
+        [Inject]       private ICollectionModel _collectionModel { get; set; }
         [InjectSignal] private GameplaySignals _signals  { get; set; }
         [SignalParam]  private int             _power    { get; set; }
 
@@ -35,6 +36,7 @@ namespace Modules.GameplayModule.Controllers
                 _                  => 0f,
             };
 
+            seconds *= 1f + _collectionModel.UpgradeLevel(Upgrade.PowerTime) * UpgradeConstants.PowerTimePerLevel;
             _runModel.ActivatePower(power, seconds);
             if (!_runModel.IsPaused)
                 Time.timeScale = _runModel.BaseTimeScale;

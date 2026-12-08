@@ -39,12 +39,15 @@ namespace Modules.GlassModule.RootsContexts
                 .ToSequence<SpawnShardsCommand>()
                 .ToSequence<BreakPaneCommand>()
                 .ToSequence<OpenGateCommand>()
-                .ToSequence<AnnounceBreakCommand>();
+                .ToSequence<AnnounceBreakCommand>()
+                .ToSequence<ExplodePaneCommand>();
 
             CommandBinder.Bind(_internalSignals.ShatterPane)
                 .ToSequence<SpawnShardsCommand>()
                 .ToSequence<BreakPaneCommand>()
-                .ToSequence<AnnounceBreakCommand>();
+                .ToSequence<OpenGateCommand>()
+                .ToSequence<AnnounceBreakCommand>()
+                .ToSequence<ExplodePaneCommand>();
 
             // Sent every frame the camera moves: the moving panes move first, then the crash check reads where they stand.
             CommandBinder.Bind(_signals.Incoming.CheckCameraPassing)

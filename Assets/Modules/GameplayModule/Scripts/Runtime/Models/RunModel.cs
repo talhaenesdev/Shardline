@@ -35,7 +35,7 @@ namespace Modules.GameplayModule.Models
         public int   Lives        { get; private set; }
         public bool  EndedByCrash => Lives <= 0;
 
-        /// <summary>Lives a run starts with; flying into a blocking pane costs one.</summary>
+        /// <summary>Lives a run starts with before upgrades; flying into a blocking pane costs one.</summary>
         public const int MaxLives = 3;
 
         /// <summary>The run speeds up by this much per metre travelled, up to MaxSpeed.</summary>
@@ -54,7 +54,7 @@ namespace Modules.GameplayModule.Models
         private bool  _shotUnscored;
         private float _lastShotDistance;
 
-        public void Begin(int balls, int ballsPerShot, float speed)
+        public void Begin(int balls, int ballsPerShot, float speed, int lives)
         {
             IsRunning    = true;
             Checkpoint   = 0;
@@ -64,8 +64,9 @@ namespace Modules.GameplayModule.Models
             Speed        = speed;
             _startSpeed  = speed;
             CrystalsBroken = 0;
+            BossesDefeated = 0;
             Distance     = 0f;
-            Lives        = MaxLives;
+            Lives        = lives;
             Combo        = 0;
             MaxCombo     = 0;
             PanesBroken  = 0;
@@ -185,6 +186,10 @@ namespace Modules.GameplayModule.Models
 
 
         public void RecordCrystal() => CrystalsBroken++;
+
+        public int BossesDefeated { get; private set; }
+
+        public void RecordBoss() => BossesDefeated++;
 
         /// <summary>Folds the finished run into the saved records and totals.</summary>
         public void CompleteRun()

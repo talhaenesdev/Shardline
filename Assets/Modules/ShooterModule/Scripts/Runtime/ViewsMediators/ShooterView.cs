@@ -23,6 +23,11 @@ namespace Modules.ShooterModule.ViewsMediators
 
         // A material asset, not Shader.Find: a shader no asset references is left out of the build.
         [SerializeField] private Material _trailMaterial;
+
+        private Color _ballColor = Color.white;
+        private Color _trailColor = new(0.55f, 1f, 1f, 0.9f);
+        private MaterialPropertyBlock _tint;
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private readonly List<Rigidbody> _activeBalls = new();
 
         public bool IsRegistered { get; set; }
@@ -80,6 +85,7 @@ namespace Modules.ShooterModule.ViewsMediators
                 _activeBalls.Add(ball);
                 Destroy(ball.gameObject, _ballLifetime);
                 AddTrail(ball.gameObject);
+                Tint(ball.gameObject);
             }
         }
 
@@ -93,6 +99,24 @@ namespace Modules.ShooterModule.ViewsMediators
             }
 
             _activeBalls.Clear();
+        }
+
+        /// <summary>The skin the player wears; balls already flying keep the colours they left with.</summary>
+        public void SetSkin(Color ball, Color trail)
+        {
+            _ballColor = ball;
+            _trailColor = trail;
+        }
+
+        private void Tint(GameObject ball)
+        {
+            _tint ??= new MaterialPropertyBlock();
+            foreach (Renderer body in ball.GetComponentsInChildren<MeshRenderer>())
+            {
+                body.GetPropertyBlock(_tint);
+                _tint.SetColor(BaseColorId, _ballColor);
+                body.SetPropertyBlock(_tint);
+            }
         }
 
         private void AddTrail(GameObject ball)
@@ -109,8 +133,8 @@ namespace Modules.ShooterModule.ViewsMediators
             trail.minVertexDistance = 0.06f;
             trail.numCornerVertices = 2;
             trail.emitting = true;
-            trail.startColor = new Color(0.55f, 1f, 1f, 0.9f);
-            trail.endColor = new Color(0.1f, 0.65f, 1f, 0f);
+            trail.startColor = _trailColor;
+            trail.endColor = new Color(_trailColor.r * 0.5f, _trailColor.g * 0.8f, _trailColor.b, 0f);
         }
     }
 }

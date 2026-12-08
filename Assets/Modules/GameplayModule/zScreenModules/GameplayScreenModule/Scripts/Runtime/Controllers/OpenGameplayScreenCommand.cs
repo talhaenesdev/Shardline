@@ -44,6 +44,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.Controllers
                 {
                     screen.ShowMuted(record.IsMuted);
                     screen.ShowGraphicsQuality(record.GraphicsQuality);
+                    screen.ShowLifeSlots(record.StartLives);
                 }
 
                 Release();

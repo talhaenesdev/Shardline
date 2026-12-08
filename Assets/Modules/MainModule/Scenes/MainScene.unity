@@ -1202,9 +1202,11 @@ MonoBehaviour:
     m_Keys:
     - RD_GameplayRecord
     - CD_PlayGamesIds
+    - CD_BallSkins
     m_Values:
     - {fileID: 11400000, guid: 7eb94873dd488b54b9af3358747eeaa9, type: 2}
     - {fileID: 11400000, guid: 351ca443e202d8c4392d4e951a9c7758, type: 2}
+    - {fileID: 11400000, guid: 1122398d276f54a47a66913b769f4ae1, type: 2}
   _monoMap:
     m_Keys: []
     m_Values: []

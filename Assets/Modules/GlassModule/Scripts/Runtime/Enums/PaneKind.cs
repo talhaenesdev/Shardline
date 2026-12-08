@@ -17,5 +17,11 @@ namespace Modules.GlassModule.Enums
 
         /// <summary>The glass lock on a metal gate: breaking it lifts the gate (PaneVO.GateId).</summary>
         Lock = 4,
+
+        /// <summary>Glass with a burning core: breaking it shatters every pane near it, and those may carry on the chain.</summary>
+        Explosive = 5,
+
+        /// <summary>A laser gate: a beam across the path that switches on and off. It cannot be shot; fly through while it is dark.</summary>
+        Laser = 6,
     }
 }

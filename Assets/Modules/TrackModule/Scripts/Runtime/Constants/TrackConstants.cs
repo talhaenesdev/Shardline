@@ -1,3 +1,5 @@
+using Modules.TrackModule.Enums;
+
 namespace Modules.TrackModule.Constants
 {
     internal static class TrackConstants
@@ -11,7 +13,16 @@ namespace Modules.TrackModule.Constants
         /// <summary>How far behind the camera a segment may stay before it goes back to the pool.</summary>
         public const float KeepBehind = 20f;
 
-        /// <summary>Pool keys of the segment variants in Pool_Track, picked at random per segment.</summary>
+        /// <summary>Pool keys of the open skyline segments in Pool_Track.</summary>
         public static readonly string[] SegmentPoolKeys = { "track.segment_01", "track.segment_02", "track.segment_03", "track.segment_04" };
+
+        /// <summary>The segment variants each district is built from, picked at random per segment.</summary>
+        public static string[] DistrictPoolKeys(District district) => district switch
+        {
+            District.Canyon    => new[] { "track.canyon_01", "track.canyon_02", "track.canyon_03" },
+            District.Tunnel    => new[] { "track.tunnel_01", "track.tunnel_02", "track.tunnel_03" },
+            District.SkyBridge => new[] { "track.bridge_01", "track.bridge_02", "track.bridge_03" },
+            _                  => SegmentPoolKeys,
+        };
     }
 }

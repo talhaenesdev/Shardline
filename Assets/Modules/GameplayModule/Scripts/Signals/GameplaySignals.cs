@@ -1,3 +1,4 @@
+using Modules.GameplayModule.Shared.Data.UnityObjects;
 using FlowIoC.BaseModule.Signals;
 using Modules.GameplayModule.Shared.Data.ValueObjects;
 
@@ -28,6 +29,15 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>The mini boss was broken.</summary>
         public Signal DefeatBoss = new();
+
+        /// <summary>Explosive glass went off: a jolt and a crack, the broken glass pays on its own.</summary>
+        public Signal Explosion = new();
+
+        /// <summary>The player tapped this skin in the collection: wear it, or buy it first.</summary>
+        public Signal<int> ChooseBallSkin = new();
+
+        /// <summary>The player tapped this upgrade (an Upgrade number): buy its next level if the shards cover it.</summary>
+        public Signal<int> BuyUpgrade = new();
         public Signal ToggleAudio = new();
         public Signal ToggleVibration = new();
         public Signal ToggleCameraMotion = new();
@@ -91,6 +101,12 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>The mini boss fell; the value is the balls it paid.</summary>
         public Signal<int> BossDefeated = new();
+
+        /// <summary>Shards, missions or skins changed; the published record holds the new values.</summary>
+        public Signal<RD_GameplayRecord> CollectionChanged = new();
+
+        /// <summary>The balls now wear these colours: the ball and its trail.</summary>
+        public Signal<UnityEngine.Color, UnityEngine.Color> BallSkinChanged = new();
         public Signal<bool> AudioMuteChanged = new();
         public Signal<bool> VibrationChanged = new();
         public Signal<bool> CameraMotionChanged = new();

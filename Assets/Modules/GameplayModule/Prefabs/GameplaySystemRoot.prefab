@@ -50,12 +50,15 @@ MonoBehaviour:
     ContextName: GameplayScreenContext
     AutoSetup: 1
     IsTest: 0
-    OverrideScreen: 0
-    ScreenManagerId: 0
-    ScreenLayer: 0
-    ScreenTag: 0
-    ScreenHasShowAnimation: 0
-    ScreenHasHideAnimation: 0
+    Settings:
+      rid: -2
+  - ContextScript: {fileID: 11500000, guid: 5ad2f684a2a1cc9498cc6542bdfaaeae, type: 3}
+    ContextFullName: Modules.GameplayModule.CollectionScreenModule.RootsContexts.CollectionScreenContext
+    ContextName: CollectionScreenContext
+    AutoSetup: 1
+    IsTest: 0
+    Settings:
+      rid: -2
   initializeOrder: 0
   AutoBindInjections: 1
   AutoBindMediations: 1
@@ -63,3 +66,8 @@ MonoBehaviour:
   AutoSetup: 1
   AutoLaunch: 1
   IsTest: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }

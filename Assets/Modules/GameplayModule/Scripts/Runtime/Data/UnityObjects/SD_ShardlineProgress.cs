@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Modules.GameplayModule.Data.ValueObjects;
 using UnityEngine;
 
 namespace Modules.GameplayModule.Data.UnityObjects
@@ -22,6 +24,20 @@ namespace Modules.GameplayModule.Data.UnityObjects
         [Header("Records")]
         public float BestDistance;
         public int   BestCombo;
+
+        [Header("Collection")]
+        public int Shards;
+
+        /// <summary>The day today's missions were rolled for, yyyy-MM-dd; another day rolls new ones.</summary>
+        public string MissionDay;
+        public List<MissionSVO> Missions = new();
+
+        /// <summary>Indexes into CD_BallSkins; the first skin is always owned.</summary>
+        public List<int> OwnedSkins = new() { 0 };
+        public int SelectedSkin;
+
+        /// <summary>Each upgrade's level, at its Upgrade number; missing entries are level zero.</summary>
+        public List<int> UpgradeLevels = new();
 
         [Header("Totals")]
         public int   TotalRuns;

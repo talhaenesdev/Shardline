@@ -24,6 +24,7 @@ namespace Modules.GameplayModule.Controllers
 
             _runModel.AddBalls(RunConstants.BallsPerBoss);
             _runModel.RecordPane();
+            _runModel.RecordBoss();
             _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
             _signals.Outgoing.ComboChanged.Dispatch(_runModel.Combo);
             _signals.Outgoing.BossDefeated.Dispatch(RunConstants.BallsPerBoss);

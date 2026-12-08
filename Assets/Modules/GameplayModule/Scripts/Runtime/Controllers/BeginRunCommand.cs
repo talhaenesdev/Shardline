@@ -1,6 +1,7 @@
 using FlowIoC.BaseModule.Controller;
 using FlowIoC.BaseModule.Injectable.Attributes;
 using Modules.GameplayModule.Constants;
+using Modules.GameplayModule.Enums;
 using Modules.GameplayModule.Models;
 using Modules.GameplayModule.Signals;
 
@@ -8,12 +9,16 @@ namespace Modules.GameplayModule.Controllers
 {
     internal class BeginRunCommand : Command
     {
-        [Inject]       private IRunModel       _runModel { get; set; }
+        [Inject]       private IRunModel        _runModel        { get; set; }
+        [Inject]       private ICollectionModel _collectionModel { get; set; }
         [InjectSignal] private GameplaySignals _signals  { get; set; }
 
         public override void Execute()
         {
-            _runModel.Begin(RunConstants.StartBalls, RunConstants.BallsPerShot, RunConstants.StartSpeed);
+            // Bought upgrades shape every run from its start.
+            int balls = RunConstants.StartBalls + _collectionModel.UpgradeLevel(Upgrade.StartBalls) * UpgradeConstants.BallsPerLevel;
+            int lives = RunModel.MaxLives + _collectionModel.UpgradeLevel(Upgrade.ExtraLife);
+            _runModel.Begin(balls, RunConstants.BallsPerShot, RunConstants.StartSpeed, lives);
             _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
             _signals.Outgoing.DistanceChanged.Dispatch(0f);
         }

@@ -1,5 +1,6 @@
 using FlowIoC.BaseModule.Connectors;
 using FlowIoC.BaseModule.Contexts;
+using Modules.GameplayModule.CollectionScreenModule.Signals;
 using Modules.GameplayModule.Signals;
 using Modules.GameplayModule.GameplayScreenModule.Signals;
 using Modules.LoadingModule.LoadingScreenModule.Signals;
@@ -15,6 +16,7 @@ namespace Modules.ConnectorModule.RootsContexts
         private GameplaySignals _gameplaySignals;
         private LoadingScreenSignals _loadingScreenSignals;
         private GameplayScreenSignals _gameplayScreenSignals;
+        private CollectionScreenSignals _collectionScreenSignals;
 
         public override void Setup()
         {
@@ -25,6 +27,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplaySignals = InjectionBinderCrossContext.GetInstance<GameplaySignals>();
             _loadingScreenSignals = InjectionBinderCrossContext.GetInstance<LoadingScreenSignals>();
             _gameplayScreenSignals = InjectionBinderCrossContext.GetInstance<GameplayScreenSignals>();
+            _collectionScreenSignals = InjectionBinderCrossContext.GetInstance<CollectionScreenSignals>();
 
             IncomingSignals();
             OutgoingSignals();
@@ -48,6 +51,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _mainScreenSignals.Outgoing.ToggleAudioClicked.Connect(_gameplaySignals.Incoming.ToggleAudio);
             _mainScreenSignals.Outgoing.ToggleVibrationClicked.Connect(_gameplaySignals.Incoming.ToggleVibration);
             _mainScreenSignals.Outgoing.ToggleCameraMotionClicked.Connect(_gameplaySignals.Incoming.ToggleCameraMotion);
+            _mainScreenSignals.Outgoing.CollectionClicked.Connect(_collectionScreenSignals.Incoming.OpenCollectionScreen);
             _mainScreenSignals.Outgoing.LeaderboardClicked.Connect(_gameplaySignals.Incoming.ShowLeaderboard);
             _mainScreenSignals.Outgoing.AchievementsClicked.Connect(_gameplaySignals.Incoming.ShowAchievements);
             _mainScreenSignals.Outgoing.CycleGraphicsQualityClicked.Connect(_gameplaySignals.Incoming.CycleGraphicsQuality);
@@ -79,6 +83,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _mainScreenSignals.Outgoing.ToggleAudioClicked.Disconnect();
             _mainScreenSignals.Outgoing.ToggleVibrationClicked.Disconnect();
             _mainScreenSignals.Outgoing.ToggleCameraMotionClicked.Disconnect();
+            _mainScreenSignals.Outgoing.CollectionClicked.Disconnect();
             _mainScreenSignals.Outgoing.LeaderboardClicked.Disconnect();
             _mainScreenSignals.Outgoing.AchievementsClicked.Disconnect();
             _mainScreenSignals.Outgoing.CycleGraphicsQualityClicked.Disconnect();

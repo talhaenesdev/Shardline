@@ -99,6 +99,35 @@ namespace Modules.GlassModule.Constants
         public const float  BossOrbitRadius  = 1.5f;
         public const float  BossOrbitSpeed   = 1.1f;
 
+        /// <summary>Explosive glass: stands among the side panes from ExplosiveStart; breaking it shatters everything within ExplosionRadius.</summary>
+        public const string ExplosivePoolKey  = "glass.pane.explosive";
+        public const float  ExplosiveStart    = 100f;
+        public const float  ExplosiveChance   = 0.35f;
+        public const float  ExplosionRadius   = 4.5f;
+
+        /// <summary>A glass fan: blades circling a hub beside the camera's path, so a blade sweeps through it.</summary>
+        public const string BladePoolKey   = "glass.blade";
+        public const float  FanStart       = 200f;
+        public const float  FanRampEnd     = 1000f;
+        public const float  MaxFanChance   = 0.22f;
+        public const int    FanBlades      = 3;
+        public const float  FanHubOffset   = 1.1f;
+        public const float  FanBladeRadius = 1.25f;
+
+        /// <summary>A laser gate across the path: on and off by turns, never shot.</summary>
+        public const string LaserPoolKey    = "glass.laser";
+        public const float  LaserStart      = 250f;
+        public const float  LaserRampEnd    = 1100f;
+        public const float  MaxLaserChance  = 0.2f;
+        public const float  LaserSpeed      = 2.2f;
+
+        /// <summary>A mirror pane: balls bounce off it, and it breaks only on its third hit.</summary>
+        public const string MirrorPoolKey   = "glass.pane.mirror";
+        public const float  MirrorStart     = 400f;
+        public const float  MirrorRampEnd   = 1300f;
+        public const float  MaxMirrorChance = 0.2f;
+        public const int    MirrorHits      = 3;
+
         /// <summary>Where the lock sits on its gate: above the middle and just in front of it.</summary>
         public static readonly UnityEngine.Vector3 LockOffset = new(0f, 0.75f, -0.2f);
     }

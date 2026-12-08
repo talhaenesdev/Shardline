@@ -64,6 +64,15 @@ namespace Modules.GlassModule.Data.ValueObjects
         public bool  IsOpening;
         public float Lift;
 
-        public bool IsMoving => SwayAmplitude > 0f || SpinSpeed != 0f || SwingDegrees > 0f || DoorDegrees > 0f || IsOpening;
+        /// <summary>A fan blade: it circles this hub at this radius, pointing outward, turning this many degrees a second.</summary>
+        public Vector3 HubCentre;
+        public float   HubRadius;
+        public float   HubSpeed;
+        public float   HubPhase;
+
+        /// <summary>A laser gate's beam is on: flying through it now is a crash.</summary>
+        public bool IsLit;
+
+        public bool IsMoving => SwayAmplitude > 0f || SpinSpeed != 0f || SwingDegrees > 0f || DoorDegrees > 0f || IsOpening || HubSpeed != 0f || Kind == PaneKind.Laser;
     }
 }

@@ -28,6 +28,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         [SerializeField] private Image         _cameraIcon;
         [SerializeField] private Sprite        _cameraOnSprite;
         [SerializeField] private Sprite        _cameraOffSprite;
+        [SerializeField] private Button        _collectionButton;
         [SerializeField] private Button        _qualityButton;
         [SerializeField] private Text          _qualityLabel;
         [SerializeField] private Button        _leaderboardButton;
@@ -39,6 +40,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         public Action SoundClicked;
         public Action VibrationClicked;
         public Action CameraClicked;
+        public Action CollectionClicked;
         public Action QualityClicked;
         public Action LeaderboardClicked;
         public Action AchievementsClicked;
@@ -51,6 +53,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _soundButton.onClick.AddListener(OnSoundClicked);
             _vibrationButton.onClick.AddListener(OnVibrationClicked);
             _cameraButton.onClick.AddListener(OnCameraClicked);
+            _collectionButton.onClick.AddListener(OnCollectionClicked);
             _qualityButton.onClick.AddListener(OnQualityClicked);
             _leaderboardButton.onClick.AddListener(OnLeaderboardClicked);
             _achievementsButton.onClick.AddListener(OnAchievementsClicked);
@@ -62,6 +65,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _soundButton.onClick.RemoveListener(OnSoundClicked);
             _vibrationButton.onClick.RemoveListener(OnVibrationClicked);
             _cameraButton.onClick.RemoveListener(OnCameraClicked);
+            _collectionButton.onClick.RemoveListener(OnCollectionClicked);
             _qualityButton.onClick.RemoveListener(OnQualityClicked);
             _leaderboardButton.onClick.RemoveListener(OnLeaderboardClicked);
             _achievementsButton.onClick.RemoveListener(OnAchievementsClicked);
@@ -71,6 +75,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         private void OnSoundClicked() => SoundClicked?.Invoke();
         private void OnVibrationClicked() => VibrationClicked?.Invoke();
         private void OnCameraClicked() => CameraClicked?.Invoke();
+        private void OnCollectionClicked() => CollectionClicked?.Invoke();
         private void OnQualityClicked() => QualityClicked?.Invoke();
         private void OnLeaderboardClicked() => LeaderboardClicked?.Invoke();
         private void OnAchievementsClicked() => AchievementsClicked?.Invoke();

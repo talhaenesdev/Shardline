@@ -15,6 +15,9 @@ namespace Modules.ShooterModule.Signals
 
         /// <summary>The run ended: remove every ball that still belongs to it.</summary>
         public Signal ClearBalls = new();
+
+        /// <summary>Balls from now on wear these colours: the ball and its trail.</summary>
+        public Signal<UnityEngine.Color, UnityEngine.Color> ApplyBallSkin = new();
     }
 
     public class ShooterSignalsOutgoing

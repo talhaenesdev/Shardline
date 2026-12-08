@@ -1,0 +1,17 @@
+{
+  "name": "Modules.Collection.Screen",
+  "references": [
+    "FlowIoC",
+    "Modules.Collection.Screen.Signals",
+    "Modules.Gameplay.Shared"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

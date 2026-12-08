@@ -20,6 +20,9 @@ namespace Modules.GlassModule.Entities
         [SerializeField] private Vector2[] _outlinePoints;
         [SerializeField] private int[]     _outlineCounts;
 
+        [Tooltip("A laser gate's beam, shown while it is on. Optional.")]
+        [SerializeField] private GameObject _beam;
+
         private int _id;
         private Signal<PaneHitVO> _hit;
 
@@ -100,6 +103,15 @@ namespace Modules.GlassModule.Entities
             if (_cracks != null)
                 _cracks.SetActive(cracked);
         }
+
+        public void ShowBeam(bool lit)
+        {
+            if (_beam != null && _beam.activeSelf != lit)
+                _beam.SetActive(lit);
+        }
+
+        /// <summary>A mirror's collider is solid, so the ball bounces off it; it reports the hit the same way.</summary>
+        private void OnCollisionEnter(Collision collision) => OnTriggerEnter(collision.collider);
 
         private void OnTriggerEnter(Collider other)
         {

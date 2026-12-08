@@ -31,6 +31,7 @@ namespace Modules.MainModule.MainScreenModule.Signals
         public Signal ToggleAudioClicked = new();
         public Signal ToggleVibrationClicked = new();
         public Signal ToggleCameraMotionClicked = new();
+        public Signal CollectionClicked = new();
         public Signal CycleGraphicsQualityClicked = new();
         public Signal LeaderboardClicked = new();
         public Signal AchievementsClicked = new();

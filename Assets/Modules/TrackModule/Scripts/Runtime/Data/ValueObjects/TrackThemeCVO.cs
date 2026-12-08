@@ -1,4 +1,5 @@
 using System;
+using Modules.TrackModule.Enums;
 using UnityEngine;
 
 namespace Modules.TrackModule.Data.ValueObjects
@@ -8,6 +9,9 @@ namespace Modules.TrackModule.Data.ValueObjects
     public class TrackThemeCVO
     {
         public string Name = "Dawn";
+
+        /// <summary>What the zone is built of: its segments come from this district's set.</summary>
+        public District District;
 
         [Header("Structures")]
         public Color Ground = new(0.92f, 0.95f, 0.95f);
@@ -26,6 +30,7 @@ namespace Modules.TrackModule.Data.ValueObjects
         public void Blend(TrackThemeCVO from, TrackThemeCVO to, float t)
         {
             Name = t < 0.5f ? from.Name : to.Name;
+            District = t < 0.5f ? from.District : to.District;
             Ground = Color.Lerp(from.Ground, to.Ground, t);
             Accent = Color.Lerp(from.Accent, to.Accent, t);
             Glow = Color.Lerp(from.Glow, to.Glow, t);

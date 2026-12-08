@@ -25,6 +25,7 @@ namespace Modules.ConnectorModule.RootsContexts
         {
             _gameplaySignals.Outgoing.ShotGranted.Connect(_shooterSignals.Incoming.Fire);
             _gameplaySignals.Outgoing.RunEnded.Connect(_shooterSignals.Incoming.ClearBalls);
+            _gameplaySignals.Outgoing.BallSkinChanged.Connect(_shooterSignals.Incoming.ApplyBallSkin);
         }
 
         private void OutgoingSignals() =>
@@ -41,6 +42,7 @@ namespace Modules.ConnectorModule.RootsContexts
         {
             _gameplaySignals.Outgoing.ShotGranted.Disconnect();
             _gameplaySignals.Outgoing.RunEnded.Disconnect();
+            _gameplaySignals.Outgoing.BallSkinChanged.Disconnect();
         }
 
         private void UnbindOutgoingSignals() => _shooterSignals.Outgoing.ShotRequested.Disconnect();
