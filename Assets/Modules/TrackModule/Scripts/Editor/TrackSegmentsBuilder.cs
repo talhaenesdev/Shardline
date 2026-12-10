@@ -110,6 +110,17 @@ namespace Modules.TrackModule.Editor
                     Fragments(kit, new Vector3(side * kit.Range(14f, 34f), kit.Range(10f, 22f), kit.Range(0f, length)));
             }
 
+            // A far layer of slim towers that the fog washes into the sky: depth behind the skyline.
+            for (int side = -1; side <= 1; side += 2)
+            for (int t = 0; t < 2; t++)
+            {
+                float h = kit.Range(50f, 90f);
+                Vector3 at = new(side * kit.Range(105f, 150f), StructureBase + h * 0.5f, kit.Range(0f, length));
+                float w = kit.Range(6f, 12f);
+                kit.Box(Role.Ground, at, new Vector3(w, h, w));
+                kit.Box(Role.Glow, at + new Vector3(0f, h * 0.5f + 0.1f, 0f), new Vector3(w * 0.8f, 0.2f, w * 0.8f));
+            }
+
             // One variant in four carries a gate the walkway passes under.
             if (variant == 3)
                 Gate(kit, length * 0.5f);
@@ -157,7 +168,22 @@ namespace Modules.TrackModule.Editor
                     float h = kit.Range(14f, 38f);
                     float w = kit.Range(3f, 6.5f);
                     Quaternion lean = Quaternion.Euler(kit.Range(-8f, 8f), kit.Range(0f, 45f), side * -kit.Range(4f, 16f));
-                    kit.Box(s % 3 == 0 ? Role.Accent : Role.Ground, new Vector3(x, StructureBase + 10f + h * 0.5f, z), new Vector3(w, h + 20f, w), lean);
+                    Vector3 shardCentre = new(x, StructureBase + 10f + h * 0.5f, z);
+                    kit.Box(s % 3 == 0 ? Role.Accent : Role.Ground, shardCentre, new Vector3(w, h + 20f, w), lean);
+
+                    // Strata: thin bands across the rock, in the leaning frame of the shard itself.
+                    for (int band = 1; band <= 3; band++)
+                        kit.Box(s % 3 == 0 ? Role.Ground : Role.Accent, shardCentre + lean * new Vector3(0f, (h + 20f) * (band * 0.12f - 0.05f), 0f),
+                            new Vector3(w * 1.03f, 0.35f, w * 1.03f), lean);
+
+                    // A crystal crown on some peaks.
+                    if (s % 3 == 1)
+                    {
+                        Vector3 peak = shardCentre + lean * new Vector3(0f, (h + 20f) * 0.5f, 0f);
+                        for (int c = 0; c < 3; c++)
+                            kit.Box(Role.Glow, peak + new Vector3(kit.Range(-w, w) * 0.3f, kit.Range(0.5f, 2f), kit.Range(-w, w) * 0.3f),
+                                new Vector3(0.6f, kit.Range(2.5f, 5f), 0.6f), Quaternion.Euler(kit.Range(-25f, 25f), kit.Range(0f, 90f), kit.Range(-25f, 25f)));
+                    }
                     if (s % 2 == 0)
                         kit.Box(Role.Glow, new Vector3(x - side * w * 0.52f, kit.Range(2f, 14f), z), new Vector3(0.12f, kit.Range(5f, 12f), 0.3f), lean);
                 }
@@ -254,6 +280,10 @@ namespace Modules.TrackModule.Editor
                 kit.Box(Role.Accent, new Vector3(x, 8f, pylonZ), new Vector3(1.4f, 34f, 1.4f));
                 kit.Box(Role.Glow, new Vector3(x - side * 0.72f, 14f, pylonZ), new Vector3(0.08f, 18f, 0.3f));
                 kit.Box(Role.Accent, new Vector3(x, 25.5f, pylonZ), new Vector3(2.2f, 1f, 2.2f));
+                kit.Box(Role.Glow, new Vector3(x, 26.6f, pylonZ), new Vector3(0.7f, 1.2f, 0.7f));
+                // Banded collars down the pylon.
+                for (int collar = 0; collar < 3; collar++)
+                    kit.Box(Role.Accent, new Vector3(x, 6f + collar * 6f, pylonZ), new Vector3(1.7f, 0.4f, 1.7f));
 
                 // Cables fanning down to the walkway edge on both sides of the pylon.
                 for (int c = 1; c <= 4; c++)
@@ -276,6 +306,10 @@ namespace Modules.TrackModule.Editor
                     kit.Box(Role.Glow, centre + new Vector3(0f, 11.7f * k, 0f), new Vector3(1.6f * k, 0.3f, 1.6f * k));
                 }
             }
+
+            // A crossbeam high over the deck joins the pylon pair into a portal.
+            kit.Box(Role.Accent, new Vector3(0f, 23.5f, pylonZ), new Vector3(22f, 1.1f, 1.2f));
+            kit.Box(Role.Glow, new Vector3(0f, 22.9f, pylonZ), new Vector3(20f, 0.1f, 0.4f));
 
             // The cloud sea, thicker and closer than over the skyline.
             Clouds(kit, length);
@@ -405,6 +439,10 @@ namespace Modules.TrackModule.Editor
                 Vector3 centre = new(basePosition.x, y + h * 0.5f, basePosition.z);
                 kit.Box(Role.Ground, centre, new Vector3(w, h, w));
 
+                // Lit window bands round each tier, so a tower reads as inhabited from afar.
+                for (int band = 0; band < 2; band++)
+                    kit.Box(Role.Glow, centre + new Vector3(0f, (band == 0 ? -0.18f : 0.2f) * h, 0f), new Vector3(w * 1.01f, 0.14f * k, w * 1.01f));
+
                 // Grooved inset panels on all four faces.
                 for (int face = 0; face < 4; face++)
                 {
@@ -429,6 +467,7 @@ namespace Modules.TrackModule.Editor
             {
                 float spire = (s == 0 ? 8f : 5f) * k;
                 kit.Box(Role.Accent, new Vector3(basePosition.x + s * width * 0.18f, y + spire * 0.5f, basePosition.z), new Vector3(0.9f * k, spire, 0.9f * k));
+                kit.Box(Role.Glow, new Vector3(basePosition.x + s * width * 0.18f, y + spire + 0.35f * k, basePosition.z), new Vector3(0.6f * k, 0.6f * k, 0.6f * k));
             }
         }
 
@@ -482,6 +521,11 @@ namespace Modules.TrackModule.Editor
             }
 
             kit.Box(Role.Glow, basePosition + new Vector3(-depth * 0.51f, height * 0.6f, width * 0.42f), new Vector3(0.1f, height * 0.5f, 0.3f));
+
+            // Window rows on both long faces, and a cap that catches the light.
+            for (int row = 0; row < 7; row++)
+                kit.Box(Role.Glow, basePosition + new Vector3(0f, height * (0.55f + row * 0.06f), 0f), new Vector3(depth * 1.02f, 0.12f * k, width * 0.7f));
+            kit.Box(Role.Accent, basePosition + new Vector3(0f, height + 0.4f * k, 0f), new Vector3(depth * 1.15f, 0.8f * k, width * 1.08f));
             kit.Box(Role.Accent, basePosition + new Vector3(0f, height * 0.25f, 0f), new Vector3(depth * 1.4f, height * 0.5f, width * 0.5f));
         }
 
