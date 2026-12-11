@@ -25,7 +25,17 @@ namespace Modules.GameplayModule.Models
         float BestDistance { get; }
         bool  LastRunWasBest { get; }
 
-        void Begin(int balls, int ballsPerShot, float speed, int lives);
+        void Begin(int balls, int ballsPerShot, float speed, int lives, float startDistance);
+
+        /// <summary>The furthest zone ever reached and the zone the next run starts in, both from zero.</summary>
+        int BestZone  { get; }
+        int StartZone { get; }
+
+        /// <summary>Remembers <paramref name="zone"/> as reached if it is further than any before.</summary>
+        void RaiseBestZone(int zone);
+
+        /// <summary>Moves the start zone by <paramref name="step"/>, kept between the first zone and the best one.</summary>
+        void ShiftStartZone(int step);
         void End();
         void SpendBall();
         void AddBalls(int count);

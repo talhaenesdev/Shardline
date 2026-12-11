@@ -29,7 +29,13 @@ namespace Modules.TrackModule.Models
         /// <summary>Which zone this distance falls in.</summary>
         int ZoneAt(float distance);
 
+        /// <summary>The name of the theme a zone wears, such as Crystal Cave.</summary>
+        string ZoneName(int zone);
+
         void SetZone(int zone);
+
+        /// <summary>Moves where the next segment starts without building anything before it, for a run that starts further on.</summary>
+        void SkipTo(float startZ, int index);
         void SetDistance(float distance);
         void SetVisualQuality(int level);
         void AddSegment(SegmentVO segment, float length);

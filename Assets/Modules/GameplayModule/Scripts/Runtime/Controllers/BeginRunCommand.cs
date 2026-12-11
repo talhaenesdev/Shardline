@@ -18,7 +18,9 @@ namespace Modules.GameplayModule.Controllers
             // Bought upgrades shape every run from its start.
             int balls = RunConstants.StartBalls + _collectionModel.UpgradeLevel(Upgrade.StartBalls) * UpgradeConstants.BallsPerLevel;
             int lives = RunModel.MaxLives + _collectionModel.UpgradeLevel(Upgrade.ExtraLife);
-            _runModel.Begin(balls, RunConstants.BallsPerShot, RunConstants.StartSpeed, lives);
+            // The world rewinds to zero first; the next frame carries the camera on from the chosen zone.
+            float start = _runModel.StartZone * RunConstants.ZoneLength;
+            _runModel.Begin(balls, RunConstants.BallsPerShot, RunConstants.StartSpeed, lives, start);
             _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
             _signals.Outgoing.DistanceChanged.Dispatch(0f);
         }

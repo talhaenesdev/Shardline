@@ -18,7 +18,7 @@ namespace Modules.TrackModule.Controllers
                 return;
 
             _trackModel.SetZone(zone);
-            _signals.Outgoing.ZoneEntered.Dispatch(zone);
+            _signals.Outgoing.ZoneEntered.Dispatch(zone, _trackModel.ZoneName(zone));
         }
     }
 }

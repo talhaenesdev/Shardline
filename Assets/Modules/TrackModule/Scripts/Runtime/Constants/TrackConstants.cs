@@ -22,6 +22,10 @@ namespace Modules.TrackModule.Constants
             District.Canyon    => new[] { "track.canyon_01", "track.canyon_02", "track.canyon_03" },
             District.Tunnel    => new[] { "track.tunnel_01", "track.tunnel_02", "track.tunnel_03" },
             District.SkyBridge => new[] { "track.bridge_01", "track.bridge_02", "track.bridge_03" },
+            District.Ruins     => new[] { "track.ruins_01", "track.ruins_02", "track.ruins_03" },
+            District.Cave      => new[] { "track.cave_01", "track.cave_02", "track.cave_03" },
+            District.Orbital   => new[] { "track.orbital_01", "track.orbital_02", "track.orbital_03" },
+            District.Garden    => new[] { "track.garden_01", "track.garden_02", "track.garden_03" },
             _                  => SegmentPoolKeys,
         };
     }

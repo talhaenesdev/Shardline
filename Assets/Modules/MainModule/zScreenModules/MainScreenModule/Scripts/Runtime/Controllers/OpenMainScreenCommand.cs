@@ -40,6 +40,7 @@ namespace Modules.MainModule.MainScreenModule.Controllers
                     screen.ShowVibration(record.IsVibrationOn);
                     screen.ShowCameraMotion(record.IsCameraMotionOn);
                     screen.ShowGraphicsQuality(record.GraphicsQuality);
+                    screen.ShowStartZone(record.StartZone, record.BestZone);
                 }
 
                 Release();

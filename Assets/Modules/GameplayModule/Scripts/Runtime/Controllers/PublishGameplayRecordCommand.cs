@@ -28,6 +28,8 @@ namespace Modules.GameplayModule.Controllers
             }
 
             record.BestDistance = _runModel.BestDistance;
+            record.StartZone = _runModel.StartZone;
+            record.BestZone = _runModel.BestZone;
             record.IsMuted = _audioModel.IsMuted;
             record.IsVibrationOn = _audioModel.IsVibrationOn;
             record.IsCameraMotionOn = _audioModel.IsCameraMotionOn;

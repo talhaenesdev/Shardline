@@ -54,7 +54,18 @@ namespace Modules.GameplayModule.Models
         private bool  _shotUnscored;
         private float _lastShotDistance;
 
-        public void Begin(int balls, int ballsPerShot, float speed, int lives)
+        public int BestZone  => Progress.BestZone;
+        public int StartZone => Mathf.Clamp(Progress.StartZone, 0, Progress.BestZone);
+
+        public void RaiseBestZone(int zone)
+        {
+            if (zone > Progress.BestZone)
+                Progress.BestZone = zone;
+        }
+
+        public void ShiftStartZone(int step) => Progress.StartZone = Mathf.Clamp(StartZone + step, 0, Progress.BestZone);
+
+        public void Begin(int balls, int ballsPerShot, float speed, int lives, float startDistance)
         {
             IsRunning    = true;
             Checkpoint   = 0;
@@ -65,7 +76,8 @@ namespace Modules.GameplayModule.Models
             _startSpeed  = speed;
             CrystalsBroken = 0;
             BossesDefeated = 0;
-            Distance     = 0f;
+            Distance     = startDistance;
+            _lastShotDistance = startDistance;
             Lives        = lives;
             Combo        = 0;
             MaxCombo     = 0;

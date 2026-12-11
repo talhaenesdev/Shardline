@@ -29,6 +29,9 @@ namespace Modules.GlassModule.Constants
         /// <summary>No glass before this distance, so a run starts with a moment of open air.</summary>
         public const float ClearStart = 18f;
 
+        /// <summary>A camera that moves further than this in one step jumped ahead: a run starting in a later zone.</summary>
+        public const float CameraJump = 40f;
+
         /// <summary>Panes turn a little towards or away from the track, never more than this.</summary>
         public const float MaxYaw = 25f;
 

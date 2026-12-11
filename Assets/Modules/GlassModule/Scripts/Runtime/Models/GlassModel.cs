@@ -38,8 +38,13 @@ namespace Modules.GlassModule.Models
             return _removed;
         }
 
+        public float CameraZ { get; private set; }
+
+        public void SetCameraZ(float z) => CameraZ = z;
+
         public List<PaneVO> RemoveAll()
         {
+            CameraZ = 0f;
             _removed.Clear();
             _removed.AddRange(_panes.Values);
             _panes.Clear();

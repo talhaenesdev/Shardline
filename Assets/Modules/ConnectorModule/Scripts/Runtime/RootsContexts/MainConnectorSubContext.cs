@@ -40,6 +40,7 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplaySignals.Outgoing.VibrationChanged.Connect(_mainScreenSignals.Incoming.ShowVibration);
             _gameplaySignals.Outgoing.CameraMotionChanged.Connect(_mainScreenSignals.Incoming.ShowCameraMotion);
             _gameplaySignals.Outgoing.GraphicsQualityChanged.Connect(_mainScreenSignals.Incoming.ShowGraphicsQuality);
+            _gameplaySignals.Outgoing.StartZoneChanged.Connect(_mainScreenSignals.Incoming.ShowStartZone);
 
             // The loading screen's retry button asks Main to boot again; the set it names is Main's boot.
             _loadingScreenSignals.Outgoing.RetryClicked.Connect(_ => _mainSignals.Incoming.RetryBoot.Dispatch());
@@ -48,6 +49,8 @@ namespace Modules.ConnectorModule.RootsContexts
         private void OutgoingSignals()
         {
             _mainScreenSignals.Outgoing.PlayClicked.Connect(_gameplaySignals.Incoming.StartRun);
+            _mainScreenSignals.Outgoing.PreviousZoneClicked.Connect(_gameplaySignals.Incoming.PreviousStartZone);
+            _mainScreenSignals.Outgoing.NextZoneClicked.Connect(_gameplaySignals.Incoming.NextStartZone);
             _mainScreenSignals.Outgoing.ToggleAudioClicked.Connect(_gameplaySignals.Incoming.ToggleAudio);
             _mainScreenSignals.Outgoing.ToggleVibrationClicked.Connect(_gameplaySignals.Incoming.ToggleVibration);
             _mainScreenSignals.Outgoing.ToggleCameraMotionClicked.Connect(_gameplaySignals.Incoming.ToggleCameraMotion);
@@ -75,11 +78,14 @@ namespace Modules.ConnectorModule.RootsContexts
             _gameplaySignals.Outgoing.VibrationChanged.Disconnect();
             _gameplaySignals.Outgoing.CameraMotionChanged.Disconnect();
             _gameplaySignals.Outgoing.GraphicsQualityChanged.Disconnect();
+            _gameplaySignals.Outgoing.StartZoneChanged.Disconnect();
         }
 
         private void UnbindOutgoingSignals()
         {
             _mainScreenSignals.Outgoing.PlayClicked.Disconnect();
+            _mainScreenSignals.Outgoing.PreviousZoneClicked.Disconnect();
+            _mainScreenSignals.Outgoing.NextZoneClicked.Disconnect();
             _mainScreenSignals.Outgoing.ToggleAudioClicked.Disconnect();
             _mainScreenSignals.Outgoing.ToggleVibrationClicked.Disconnect();
             _mainScreenSignals.Outgoing.ToggleCameraMotionClicked.Disconnect();

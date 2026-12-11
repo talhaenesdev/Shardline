@@ -19,8 +19,19 @@ namespace Modules.TrackModule.Controllers
         [Inject]       private ITrackModel  _trackModel  { get; set; }
         [InjectSignal] private TrackSignals _signals     { get; set; }
 
+        private static readonly Color GlassDefault = new(0.15f, 2.3f, 3.6f);
+
         public override void Execute()
         {
+            // A run that starts in a later zone jumps the camera ahead: nothing is built for the
+            // stretch it skipped, the track picks up one segment behind it.
+            float length = TrackConstants.SegmentLength;
+            if (_trackModel.NextStartZ < _trackModel.Distance - length * 2f)
+            {
+                int index = Mathf.FloorToInt(_trackModel.Distance / length) - 1;
+                _trackModel.SkipTo(index * length, index);
+            }
+
             while (_trackModel.NextStartZ < _trackModel.Distance + TrackConstants.BuildAhead)
             {
                 // Each segment wears the colours at its middle, so the track shades from one theme
@@ -43,7 +54,7 @@ namespace Modules.TrackModule.Controllers
                     body.Wear(theme);
 
                 _trackModel.AddSegment(segment, TrackConstants.SegmentLength);
-                _signals.Outgoing.SegmentSpawned.Dispatch(segment.StartZ, TrackConstants.SegmentLength);
+                _signals.Outgoing.SegmentSpawned.Dispatch(segment.StartZ, TrackConstants.SegmentLength, theme?.Glass ?? GlassDefault);
             }
         }
     }

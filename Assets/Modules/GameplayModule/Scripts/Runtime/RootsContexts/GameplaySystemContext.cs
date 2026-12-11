@@ -161,6 +161,16 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<SignalDispatchCommand>(_internalSignals.CrackAudio)
                 .ToSequence<SignalDispatchCommand>(_internalSignals.ImpactFeedback);
 
+            CommandBinder.Bind(_signals.Incoming.PreviousStartZone)
+                .ToSequence<ShiftStartZoneCommand>(-1)
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
+
+            CommandBinder.Bind(_signals.Incoming.NextStartZone)
+                .ToSequence<ShiftStartZoneCommand>(1)
+                .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress);
+
             CommandBinder.Bind(_signals.Incoming.ShowLeaderboard).ToSequence<ShowLeaderboardCommand>();
             CommandBinder.Bind(_signals.Incoming.ShowAchievements).ToSequence<ShowAchievementsCommand>();
 
@@ -172,6 +182,7 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<ClearPauseCommand>()
                 .ToSequence<QuitRunCommand>()
                 .ToSequence<PublishGameplayRecordCommand>()
+                .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress)
                 .ToSequence<SignalDispatchCommand>(_signals.Outgoing.RunQuit);
         }
 

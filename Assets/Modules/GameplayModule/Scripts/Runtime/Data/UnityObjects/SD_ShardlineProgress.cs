@@ -23,6 +23,10 @@ namespace Modules.GameplayModule.Data.UnityObjects
 
         [Header("Records")]
         public float BestDistance;
+
+        /// <summary>The furthest zone ever reached, counted from zero, and the one the next run starts in.</summary>
+        public int BestZone;
+        public int StartZone;
         public int   BestCombo;
 
         [Header("Collection")]

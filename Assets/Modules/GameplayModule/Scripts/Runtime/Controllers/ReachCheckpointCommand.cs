@@ -13,6 +13,7 @@ namespace Modules.GameplayModule.Controllers
         [InjectSignal] private GameplaySignals         _signals         { get; set; }
         [InjectSignal] private GameplayInternalSignals _internalSignals { get; set; }
         [SignalParam]  private int                     _zone            { get; set; }
+        [SignalParam]  private string                  _zoneName        { get; set; }
 
         public override void Execute()
         {
@@ -20,9 +21,10 @@ namespace Modules.GameplayModule.Controllers
                 return;
 
             _runModel.SetCheckpoint(_zone + 1);
+            _runModel.RaiseBestZone(_zone);
             _runModel.AddBalls(RunConstants.BallsPerCheckpoint);
             _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
-            _signals.Outgoing.CheckpointReached.Dispatch(_runModel.Checkpoint);
+            _signals.Outgoing.CheckpointReached.Dispatch(_runModel.Checkpoint, _zoneName);
             _internalSignals.ZoneMusic.Dispatch(_zone);
         }
     }

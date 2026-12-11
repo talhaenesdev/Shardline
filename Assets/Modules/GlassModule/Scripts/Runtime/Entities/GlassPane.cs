@@ -35,6 +35,52 @@ namespace Modules.GlassModule.Entities
 
         public void Place(Vector3 position, Quaternion rotation) => transform.SetPositionAndRotation(position, rotation);
 
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int EdgeColorId = Shader.PropertyToID("_EdgeColor");
+        private static readonly int ElectricColorId = Shader.PropertyToID("_ElectricColor");
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+
+        private Renderer[] _glass;
+        private Renderer[] _frames;
+        private MaterialPropertyBlock _block;
+
+        /// <summary>
+        /// Glows the glass and its rim in <paramref name="edge"/>, an HDR colour. Only the plain
+        /// glass and frame materials take it; anything else on the pane keeps its own look.
+        /// </summary>
+        public void Tint(Color edge)
+        {
+            if (_glass == null)
+            {
+                System.Collections.Generic.List<Renderer> glass = new(), frames = new();
+                foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+                {
+                    string material = r.sharedMaterial != null ? r.sharedMaterial.name : string.Empty;
+                    if (material == "MT_Glass") glass.Add(r);
+                    else if (material == "MT_GlassFrame") frames.Add(r);
+                }
+                _glass = glass.ToArray();
+                _frames = frames.ToArray();
+                _block = new MaterialPropertyBlock();
+            }
+
+            float peak = Mathf.Max(edge.r, Mathf.Max(edge.g, edge.b), 0.001f);
+            Color hue = new(edge.r / peak, edge.g / peak, edge.b / peak, 1f);
+
+            _block.Clear();
+            _block.SetColor(EdgeColorId, edge);
+            _block.SetColor(ElectricColorId, edge * 1.35f);
+            _block.SetColor(BaseColorId, new Color(hue.r * 0.12f, hue.g * 0.12f, hue.b * 0.12f, 0.34f));
+            foreach (Renderer r in _glass)
+                r.SetPropertyBlock(_block);
+
+            _block.Clear();
+            _block.SetColor(ColorId, new Color(hue.r, hue.g, hue.b, 0.95f));
+            _block.SetColor(BaseColorId, new Color(hue.r, hue.g, hue.b, 0.95f));
+            foreach (Renderer r in _frames)
+                r.SetPropertyBlock(_block);
+        }
+
         public override void OnReturnToPool()
         {
             _hit = null;

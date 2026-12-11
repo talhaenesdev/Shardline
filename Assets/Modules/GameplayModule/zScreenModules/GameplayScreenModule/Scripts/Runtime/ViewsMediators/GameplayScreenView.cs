@@ -140,12 +140,14 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         }
 
         /// <summary>A banner naming the zone just reached; it pops in and fades out on its own.</summary>
-        public void ShowCheckpoint(int checkpoint)
+        public void ShowCheckpoint(int checkpoint, string zoneName)
         {
             if (_checkpointBanner == null)
                 return;
 
-            ShowBanner($"ZONE {checkpoint}\n<size=40>CHECKPOINT  +10</size>");
+            ShowBanner(string.IsNullOrEmpty(zoneName)
+                ? $"ZONE {checkpoint}\n<size=40>CHECKPOINT  +10</size>"
+                : $"{zoneName.ToUpperInvariant()}\n<size=40>ZONE {checkpoint}   CHECKPOINT  +10</size>");
         }
 
         public void ShowBossDefeated(int balls) => ShowBanner($"BOSS DOWN\n<size=40>+{balls}</size>");

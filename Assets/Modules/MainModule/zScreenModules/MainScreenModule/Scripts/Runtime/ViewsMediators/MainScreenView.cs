@@ -34,6 +34,10 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         [SerializeField] private Button        _leaderboardButton;
         [SerializeField] private Button        _achievementsButton;
         [SerializeField] private Text          _bestLabel;
+        [SerializeField] private GameObject    _startZone;
+        [SerializeField] private Button        _previousZoneButton;
+        [SerializeField] private Button        _nextZoneButton;
+        [SerializeField] private Text          _startZoneLabel;
         [SerializeField] private RectTransform _logo;
 
         public Action PlayClicked;
@@ -44,6 +48,8 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         public Action QualityClicked;
         public Action LeaderboardClicked;
         public Action AchievementsClicked;
+        public Action PreviousZoneClicked;
+        public Action NextZoneClicked;
 
         private float _time;
 
@@ -57,6 +63,8 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _qualityButton.onClick.AddListener(OnQualityClicked);
             _leaderboardButton.onClick.AddListener(OnLeaderboardClicked);
             _achievementsButton.onClick.AddListener(OnAchievementsClicked);
+            if (_previousZoneButton != null) _previousZoneButton.onClick.AddListener(OnPreviousZoneClicked);
+            if (_nextZoneButton != null) _nextZoneButton.onClick.AddListener(OnNextZoneClicked);
         }
 
         private void OnDisable()
@@ -69,6 +77,8 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _qualityButton.onClick.RemoveListener(OnQualityClicked);
             _leaderboardButton.onClick.RemoveListener(OnLeaderboardClicked);
             _achievementsButton.onClick.RemoveListener(OnAchievementsClicked);
+            if (_previousZoneButton != null) _previousZoneButton.onClick.RemoveListener(OnPreviousZoneClicked);
+            if (_nextZoneButton != null) _nextZoneButton.onClick.RemoveListener(OnNextZoneClicked);
         }
 
         private void OnPlayClicked() => PlayClicked?.Invoke();
@@ -79,6 +89,23 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         private void OnQualityClicked() => QualityClicked?.Invoke();
         private void OnLeaderboardClicked() => LeaderboardClicked?.Invoke();
         private void OnAchievementsClicked() => AchievementsClicked?.Invoke();
+        private void OnPreviousZoneClicked() => PreviousZoneClicked?.Invoke();
+        private void OnNextZoneClicked() => NextZoneClicked?.Invoke();
+
+        /// <summary>
+        /// The zone the next run starts in, counted from zero, out of the furthest one reached. The
+        /// picker stays hidden until a second zone has been reached, and each arrow dims at its end.
+        /// </summary>
+        public void ShowStartZone(int startZone, int bestZone)
+        {
+            if (_startZone == null)
+                return;
+
+            _startZone.SetActive(bestZone > 0);
+            _startZoneLabel.text = $"START  ZONE {startZone + 1}";
+            _previousZoneButton.interactable = startZone > 0;
+            _nextZoneButton.interactable = startZone < bestZone;
+        }
 
         public void ShowBest(float bestDistance) =>
             _bestLabel.text = bestDistance >= 1f ? $"BEST  {Mathf.FloorToInt(bestDistance)} m" : string.Empty;

@@ -49,10 +49,10 @@ namespace Shardline.Editor
                     throw new System.InvalidOperationException($"Expected one pane hit, observed {hits}.");
 
                 var run = new RunModel();
-                run.Begin(1, 1, 8f, RunModel.MaxLives);
+                run.Begin(1, 1, 8f, RunModel.MaxLives, 0f);
                 run.SpendBall();
                 run.End();
-                run.Begin(25, 1, 8f, RunModel.MaxLives);
+                run.Begin(25, 1, 8f, RunModel.MaxLives, 0f);
                 if (!run.IsRunning || run.Balls != 25 || run.Distance != 0f)
                     throw new System.InvalidOperationException("Run state did not reset to its initial values.");
 

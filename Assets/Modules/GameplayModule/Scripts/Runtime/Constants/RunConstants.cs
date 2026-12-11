@@ -23,6 +23,12 @@ namespace Modules.GameplayModule.Constants
         /// <summary>Balls paid for reaching a checkpoint.</summary>
         public const int BallsPerCheckpoint = 10;
 
+        /// <summary>
+        /// Metres per zone, the same as CD_TrackThemes.ThemeLength in the track module: a run that
+        /// starts in a later zone starts this far along per zone skipped.
+        /// </summary>
+        public const float ZoneLength = 250f;
+
         /// <summary>Balls paid for breaking a mini boss.</summary>
         public const int BallsPerBoss = 25;
 

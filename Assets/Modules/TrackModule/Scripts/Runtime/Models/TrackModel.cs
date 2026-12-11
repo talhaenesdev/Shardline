@@ -76,10 +76,19 @@ namespace Modules.TrackModule.Models
             return _blended;
         }
 
+        public string ZoneName(int zone) =>
+            _config == null ? string.Empty : _config.Themes[Mathf.Max(0, zone) % _config.Themes.Count].Name;
+
         public int ZoneAt(float distance) =>
             _config == null ? 0 : Mathf.FloorToInt(Mathf.Max(0f, distance) / _config.ThemeLength);
 
         public void SetZone(int zone) => Zone = zone;
+
+        public void SkipTo(float startZ, int index)
+        {
+            NextStartZ = startZ;
+            NextIndex = index;
+        }
 
         public void SetDistance(float distance) => Distance = distance;
 

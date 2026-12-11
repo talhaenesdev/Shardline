@@ -22,6 +22,8 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _view.QualityClicked += OnQualityClicked;
             _view.LeaderboardClicked += OnLeaderboardClicked;
             _view.AchievementsClicked += OnAchievementsClicked;
+            _view.PreviousZoneClicked += OnPreviousZoneClicked;
+            _view.NextZoneClicked += OnNextZoneClicked;
             _view.ShowCompleted += OnScreenShown;
             _view.HideCompleted += OnScreenHidden;
         }
@@ -36,6 +38,8 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _view.QualityClicked -= OnQualityClicked;
             _view.LeaderboardClicked -= OnLeaderboardClicked;
             _view.AchievementsClicked -= OnAchievementsClicked;
+            _view.PreviousZoneClicked -= OnPreviousZoneClicked;
+            _view.NextZoneClicked -= OnNextZoneClicked;
             _view.ShowCompleted -= OnScreenShown;
             _view.HideCompleted -= OnScreenHidden;
             OnScreenHidden(null);
@@ -47,6 +51,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _signals.Incoming.ShowVibration.AddListener(_view.ShowVibration);
             _signals.Incoming.ShowCameraMotion.AddListener(_view.ShowCameraMotion);
             _signals.Incoming.ShowGraphicsQuality.AddListener(_view.ShowGraphicsQuality);
+            _signals.Incoming.ShowStartZone.AddListener(_view.ShowStartZone);
         }
 
         private void OnScreenHidden(IScreenBody screen)
@@ -55,6 +60,7 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             _signals.Incoming.ShowVibration.RemoveListener(_view.ShowVibration);
             _signals.Incoming.ShowCameraMotion.RemoveListener(_view.ShowCameraMotion);
             _signals.Incoming.ShowGraphicsQuality.RemoveListener(_view.ShowGraphicsQuality);
+            _signals.Incoming.ShowStartZone.RemoveListener(_view.ShowStartZone);
         }
 
         private void OnPlayClicked()
@@ -100,6 +106,18 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         {
             if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
                 _signals.Outgoing.LeaderboardClicked.Dispatch();
+        }
+
+        private void OnPreviousZoneClicked()
+        {
+            if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
+                _signals.Outgoing.PreviousZoneClicked.Dispatch();
+        }
+
+        private void OnNextZoneClicked()
+        {
+            if (_view.Data.HasState(ScreenState.AvailableToSendSignal))
+                _signals.Outgoing.NextZoneClicked.Dispatch();
         }
 
         private void OnAchievementsClicked()

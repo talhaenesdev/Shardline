@@ -15,6 +15,10 @@ namespace Modules.GameplayModule.Signals
         /// <summary>Begin a fresh run: full ball count, camera back at the start.</summary>
         public Signal StartRun = new();
 
+        /// <summary>Start the next run one zone earlier or one zone later, within the zones reached.</summary>
+        public Signal PreviousStartZone = new();
+        public Signal NextStartZone = new();
+
         /// <summary>The player wants to throw. The run decides whether there is a ball to spend.</summary>
         public Signal RequestShot = new();
 
@@ -63,8 +67,8 @@ namespace Modules.GameplayModule.Signals
         /// <summary>A power crystal broke: 1 triple shot, 2 slow motion, 3 shield.</summary>
         public Signal<int> ActivatePowerUp = new();
 
-        /// <summary>The run crossed into this zone, counted from zero: a checkpoint.</summary>
-        public Signal<int> ReachZone = new();
+        /// <summary>The run crossed into this zone, counted from zero and named: a checkpoint.</summary>
+        public Signal<int, string> ReachZone = new();
     }
 
     public class GameplaySignalsOutgoing
@@ -96,8 +100,8 @@ namespace Modules.GameplayModule.Signals
         /// <summary>The active power-up and its seconds; 0 when none is active. A shield has no clock (0 seconds).</summary>
         public Signal<int, float> PowerUpChanged = new();
 
-        /// <summary>A checkpoint was reached; the value is the zone number shown to the player, from 1.</summary>
-        public Signal<int> CheckpointReached = new();
+        /// <summary>A checkpoint was reached: the zone number shown to the player, from 1, and the zone's name.</summary>
+        public Signal<int, string> CheckpointReached = new();
 
         /// <summary>The mini boss fell; the value is the balls it paid.</summary>
         public Signal<int> BossDefeated = new();
@@ -111,6 +115,9 @@ namespace Modules.GameplayModule.Signals
         public Signal<bool> VibrationChanged = new();
         public Signal<bool> CameraMotionChanged = new();
         public Signal<int> GraphicsQualityChanged = new();
+
+        /// <summary>The zone the next run starts in and the furthest one unlocked, both from zero.</summary>
+        public Signal<int, int> StartZoneChanged = new();
 
         /// <summary>The run is over: the player ran out of balls.</summary>
         public Signal RunEnded = new();

@@ -23,10 +23,12 @@ namespace Modules.GlassModule.Controllers
         [InjectSignal] private GlassInternalSignals _internalSignals { get; set; }
         [SignalParam(0)] private float              _startZ          { get; set; }
         [SignalParam(1)] private float              _length          { get; set; }
+        [SignalParam]    private Color              _glassTint       { get; set; }
 
         public override void Execute()
         {
-            float from = Mathf.Max(_startZ, GlassConstants.ClearStart);
+            // Never right in front of the camera, at the very start or where a run jumped in.
+            float from = Mathf.Max(_startZ, Mathf.Max(GlassConstants.ClearStart, _glassModel.CameraZ + GlassConstants.ClearStart));
             float to = _startZ + _length;
             if (from >= to)
                 return;
@@ -116,10 +118,15 @@ namespace Modules.GlassModule.Controllers
                 ? GlassConstants.Shapes[Random.Range(0, GlassConstants.Shapes.Length)]
                 : null;
 
-        private bool Place(string shape, PaneKind kind, Vector3 position, float yaw) =>
-            shape == null
-                ? Place(GlassConstants.PanePoolKey, GlassConstants.ShardsPoolKey, kind, position, yaw)
-                : Place(GlassConstants.ShapePoolKey(shape), GlassConstants.ShapeShardsPoolKey(shape), kind, position, yaw);
+        /// <summary>Plain glass wears the zone's colour; armoured, explosive and mirror glass keep their own.</summary>
+        private bool Place(string shape, PaneKind kind, Vector3 position, float yaw)
+        {
+            PaneVO pane = shape == null
+                ? Place(GlassConstants.PanePoolKey, GlassConstants.ShardsPoolKey, kind, position, yaw, 0, 1, false)
+                : Place(GlassConstants.ShapePoolKey(shape), GlassConstants.ShapeShardsPoolKey(shape), kind, position, yaw, 0, 1, false);
+            pane?.Body.Tint(_glassTint);
+            return pane != null;
+        }
 
         /// <summary>
         /// Further down the track more panes move. A blocking pane only slides within the camera's

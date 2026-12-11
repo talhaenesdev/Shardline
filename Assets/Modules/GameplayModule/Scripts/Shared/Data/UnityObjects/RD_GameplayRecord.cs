@@ -13,6 +13,10 @@ namespace Modules.GameplayModule.Shared.Data.UnityObjects
     public class RD_GameplayRecord : ScriptableObject
     {
         public float BestDistance;
+
+        /// <summary>The zone a run starts in and the furthest one unlocked, counted from zero.</summary>
+        public int StartZone;
+        public int BestZone;
         public bool  IsMuted;
         public bool  IsVibrationOn;
         public bool  IsCameraMotionOn;

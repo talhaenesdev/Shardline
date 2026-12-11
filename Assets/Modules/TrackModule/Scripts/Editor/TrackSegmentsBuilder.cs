@@ -31,6 +31,10 @@ namespace Modules.TrackModule.Editor
         /// <summary>Landmark kinds that stand up rather than run along the track: tower, monolith, spiral.</summary>
         private static readonly int[] NarrowKinds = { 0, 2, 3 };
 
+        /// <summary>Every district with segments of its own; Skyline uses the four original ones.</summary>
+        private static readonly District[] DistrictsWithSegments =
+            { District.Canyon, District.Tunnel, District.SkyBridge, District.Ruins, District.Cave, District.Orbital, District.Garden };
+
         private readonly int _seed;
 
         public TrackSegmentsBuilder(int seed) => _seed = seed;
@@ -66,11 +70,8 @@ namespace Modules.TrackModule.Editor
 
             // The districts: three variants each, every one a different roll of the same recipe.
             for (int variant = 0; variant < 3; variant++)
-            {
-                BuildDistrictSegment(District.Canyon, variant, new Kit(cube, sphere, beam, new System.Random(_seed + 1000 + variant * 31)), materials);
-                BuildDistrictSegment(District.Tunnel, variant, new Kit(cube, sphere, beam, new System.Random(_seed + 2000 + variant * 31)), materials);
-                BuildDistrictSegment(District.SkyBridge, variant, new Kit(cube, sphere, beam, new System.Random(_seed + 3000 + variant * 31)), materials);
-            }
+            for (int d = 0; d < DistrictsWithSegments.Length; d++)
+                BuildDistrictSegment(DistrictsWithSegments[d], variant, new Kit(cube, sphere, beam, new System.Random(_seed + 1000 * (d + 1) + variant * 31)), materials);
             RegisterDistrictPools();
 
             Object.DestroyImmediate(cubeSource);
@@ -136,7 +137,7 @@ namespace Modules.TrackModule.Editor
         {
             float length = TrackConstants.SegmentLength;
             string key = TrackConstants.DistrictPoolKeys(district)[variant];
-            string name = "PB_TrackSegment_" + key.Substring("track.".Length).Replace("canyon", "Canyon").Replace("tunnel", "Tunnel").Replace("bridge", "Bridge");
+            string name = SegmentName(key);
             GameObject root = new(name);
 
             BuildWalkway(kit, root, length);
@@ -147,6 +148,10 @@ namespace Modules.TrackModule.Editor
             {
                 case District.Canyon:    Canyon(kit, length, variant); break;
                 case District.Tunnel:    Tunnel(kit, length, variant); break;
+                case District.Ruins:     Ruins(kit, length, variant); break;
+                case District.Cave:      Cave(kit, length, variant); break;
+                case District.Orbital:   Orbital(kit, length, variant); break;
+                case District.Garden:    Garden(kit, length, variant); break;
                 default:                 SkyBridge(kit, length, variant); break;
             }
 
@@ -316,16 +321,375 @@ namespace Modules.TrackModule.Editor
             Clouds(kit, length);
         }
 
+        /// <summary>
+        /// Sandstone ruins in a dusk haze: broken colonnades either side, obelisks behind, chunks
+        /// of temple floating out in the air. Variant 1 passes under a ruined arch.
+        /// </summary>
+        private static void Ruins(Kit kit, float length, int variant)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                // The colonnade: whole columns, broken stumps, and a lintel across the odd pair.
+                int columns = 4;
+                float previousTop = -1f;
+                for (int c = 0; c < columns; c++)
+                {
+                    float z = length * (c + 0.5f) / columns;
+                    float x = side * 12.5f;
+                    bool broken = kit.Range(0f, 1f) < 0.4f;
+                    float h = broken ? kit.Range(3f, 7f) : 13f;
+                    kit.Box(Role.Ground, new Vector3(x, -0.5f, z), new Vector3(2.6f, 1f, 2.6f));
+                    kit.Box(Role.Accent, new Vector3(x, h * 0.5f, z), new Vector3(1.6f, h, 1.6f));
+                    for (int flute = 0; flute < 2; flute++)
+                        kit.Box(Role.Accent, new Vector3(x, h * 0.5f, z), new Vector3(1.8f, h, 0.5f), Quaternion.Euler(0f, 45f + flute * 90f, 0f));
+                    kit.Box(Role.Glow, new Vector3(x - side * 0.82f, h * 0.45f, z), new Vector3(0.06f, h * 0.5f, 0.22f));
+                    if (broken)
+                    {
+                        // The fallen drum lies beside its stump.
+                        kit.Box(Role.Accent, new Vector3(x + side * 2.6f, 0.4f, z + kit.Range(-2f, 2f)), new Vector3(1.6f, 1.6f, kit.Range(3f, 5f)),
+                            Quaternion.Euler(0f, kit.Range(-30f, 30f), kit.Range(-10f, 10f)));
+                    }
+                    else
+                    {
+                        kit.Box(Role.Ground, new Vector3(x, h + 0.45f, z), new Vector3(2.4f, 0.9f, 2.4f));
+                        if (previousTop > 0f)
+                            kit.Box(Role.Ground, new Vector3(x, h + 1.3f, z - length / columns * 0.5f), new Vector3(2f, 0.8f, length / columns + 2f));
+                    }
+                    previousTop = broken ? -1f : h;
+                }
+
+                // Obelisks standing back from the colonnade, a glowing cap on each.
+                for (int o = 0; o < 2; o++)
+                {
+                    float h = kit.Range(22f, 38f);
+                    Vector3 at = new(side * kit.Range(28f, 44f), StructureBase + h * 0.5f + 14f, kit.Range(0f, length));
+                    kit.Box(Role.Ground, at, new Vector3(3f, h, 3f));
+                    kit.Box(Role.Accent, at + new Vector3(0f, -h * 0.5f + 1f, 0f), new Vector3(5f, 2f, 5f));
+                    kit.Box(Role.Glow, at + new Vector3(0f, h * 0.5f + 1f, 0f), new Vector3(1.6f, 2f, 1.6f), Quaternion.Euler(0f, 45f, 0f));
+                    kit.Box(Role.Glow, at + new Vector3(-side * 1.52f, 0f, 0f), new Vector3(0.06f, h * 0.7f, 0.3f));
+                }
+
+                // A floating piece of temple floor with stumps on it.
+                if (kit.Range(0f, 1f) < 0.75f)
+                {
+                    Vector3 centre = new(side * kit.Range(26f, 60f), kit.Range(4f, 18f), kit.Range(0f, length));
+                    float w = kit.Range(7f, 12f);
+                    kit.Box(Role.Accent, centre, new Vector3(w, 1.2f, w * 0.7f), Quaternion.Euler(kit.Range(-6f, 6f), kit.Range(0f, 40f), kit.Range(-6f, 6f)));
+                    kit.Box(Role.Ground, centre - new Vector3(0f, 1.6f, 0f), new Vector3(w * 0.7f, 2f, w * 0.5f), Quaternion.Euler(0f, kit.Range(0f, 40f), 0f));
+                    kit.Box(Role.Ground, centre - new Vector3(0f, 3.4f, 0f), new Vector3(w * 0.35f, 1.6f, w * 0.3f));
+                    for (int stump = 0; stump < 3; stump++)
+                    {
+                        float sh = kit.Range(1.5f, 5f);
+                        kit.Box(Role.Accent, centre + new Vector3(kit.Range(-w, w) * 0.35f, 0.6f + sh * 0.5f, kit.Range(-w, w) * 0.25f), new Vector3(1.1f, sh, 1.1f));
+                    }
+                }
+            }
+
+            if (variant != 2)
+            {
+                // A gate of two obelisks and a lintel, lit along its underside.
+                float z = length * (variant == 0 ? 0.3f : 0.7f);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    kit.Box(Role.Ground, new Vector3(side * 11.5f, 0.5f, z), new Vector3(4f, 3f, 4f));
+                    kit.Box(Role.Accent, new Vector3(side * 11.5f, 8f, z), new Vector3(2.6f, 15f, 2.6f));
+                    kit.Box(Role.Accent, new Vector3(side * 11.5f, 16.5f, z), new Vector3(1.6f, 2f, 1.6f), Quaternion.Euler(0f, 45f, 0f));
+                    kit.Box(Role.Glow, new Vector3(side * 10.15f, 8f, z), new Vector3(0.08f, 11f, 0.4f));
+                }
+                kit.Box(Role.Ground, new Vector3(0f, 14.5f, z), new Vector3(27f, 2f, 3f));
+                kit.Box(Role.Accent, new Vector3(0f, 15.8f, z), new Vector3(28.5f, 0.6f, 3.4f));
+                kit.Box(Role.Glow, new Vector3(0f, 13.45f, z), new Vector3(20f, 0.1f, 0.5f));
+            }
+            else
+            {
+                // A ruined arch over the walkway, its keystone and one voussoir missing.
+                for (int side = -1; side <= 1; side += 2)
+                    kit.Box(Role.Accent, new Vector3(side * 11.5f, 7f, length * 0.5f), new Vector3(2.6f, 18f, 2.6f));
+                for (int b = 0; b <= 10; b++)
+                {
+                    if (b == 5 || b == 7)
+                        continue;
+                    float angle = Mathf.PI * b / 10f;
+                    Vector3 point = new(Mathf.Cos(angle) * 11.5f, 16f + Mathf.Sin(angle) * 6f, length * 0.5f);
+                    kit.Box(Role.Ground, point, new Vector3(3.6f, 1.6f, 2.6f), Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg - 90f));
+                }
+            }
+
+            Dunes(kit, length);
+        }
+
+        /// <summary>Low sand ridges under the walkway, drawn with the cloud material so the theme tints them.</summary>
+        private static void Dunes(Kit kit, float length)
+        {
+            for (int d = 0; d < 6; d++)
+            {
+                float side = d % 2 == 0 ? -1f : 1f;
+                float size = kit.Range(22f, 40f);
+                kit.Sphere(Role.Cloud, new Vector3(side * kit.Range(14f, 70f), kit.Range(-12f, -8f), kit.Range(0f, length)), new Vector3(size, size * 0.22f, size * 0.6f));
+            }
+        }
+
+        /// <summary>A hexagonal prism: three boxes turned 60 degrees apart.</summary>
+        private static void Hex(Kit kit, Role role, Vector3 centre, float radius, float height, Quaternion tilt)
+        {
+            for (int k = 0; k < 3; k++)
+                kit.Box(role, centre, new Vector3(radius, height, radius * 1.732f), tilt * Quaternion.Euler(0f, k * 60f, 0f));
+        }
+
+        /// <summary>
+        /// A cavern of hexagonal crystal pillars under a rock ceiling, stalactites hanging high over
+        /// the walkway. Variant 2 opens a skylight in the ceiling.
+        /// </summary>
+        private static void Cave(Kit kit, float length, int variant)
+        {
+            const float ceiling = 34f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                // Pillars from floor to ceiling, close in and far out.
+                for (int p = 0; p < 3; p++)
+                {
+                    float z = length * (p + kit.Range(0.2f, 0.8f)) / 3f;
+                    float r = kit.Range(2.2f, 3.6f);
+                    float x = side * kit.Range(14f, 22f);
+                    // Giant crystals: a lit hex column with a pointed tip, on a rock foot.
+                    float h = kit.Range(12f, 24f);
+                    Quaternion lean = Quaternion.Euler(kit.Range(-6f, 6f), kit.Range(0f, 60f), side * -kit.Range(0f, 10f));
+                    Vector3 foot = new(x, -2f, z);
+                    Hex(kit, p == 1 ? Role.Accent : Role.Glow, foot + lean * new Vector3(0f, h * 0.5f, 0f), r * 0.6f, h, lean);
+                    Hex(kit, p == 1 ? Role.Accent : Role.Glow, foot + lean * new Vector3(0f, h + r * 0.3f, 0f), r * 0.3f, r * 0.6f, lean);
+                    kit.Box(Role.Ground, foot, new Vector3(r * 2.4f, 4f, r * 2.4f), Quaternion.Euler(0f, kit.Range(0f, 45f), 0f));
+                }
+
+                for (int p = 0; p < 3; p++)
+                {
+                    float r = kit.Range(4f, 7f);
+                    Hex(kit, Role.Ground, new Vector3(side * kit.Range(30f, 46f), (StructureBase + ceiling) * 0.5f, kit.Range(0f, length)), r, ceiling - StructureBase, Quaternion.Euler(0f, kit.Range(0f, 60f), 0f));
+                }
+
+                // Crystal clusters at the walkway's foot, leaning outwards.
+                for (int c = 0; c < 2; c++)
+                {
+                    Vector3 root = new(side * kit.Range(10.5f, 12f), -1f, kit.Range(0f, length));
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float h = kit.Range(1.5f, 5f);
+                        Quaternion lean = Quaternion.Euler(kit.Range(-20f, 20f), kit.Range(0f, 60f), side * -kit.Range(8f, 35f));
+                        Hex(kit, Role.Glow, root + lean * new Vector3(0f, h * 0.5f, 0f) + new Vector3(0f, 0f, kit.Range(-1.5f, 1.5f)), kit.Range(0.3f, 0.6f), h, lean);
+                    }
+                }
+
+                // Rock shelf the pillars stand on, so the floor reads as ground and not as void.
+                kit.Box(Role.Ground, new Vector3(side * 30f, -6f, length * 0.5f), new Vector3(38f, 6f, length + 0.5f));
+            }
+
+            // The ceiling, with or without a skylight.
+            bool skylight = variant == 2;
+            for (int side = -1; side <= 1; side += 2)
+                kit.Box(Role.Ground, new Vector3(side * (skylight ? 34f : 26f), ceiling + 3f, length * 0.5f), new Vector3(skylight ? 52f : 52f, 6f, length + 0.5f));
+            if (!skylight)
+                kit.Box(Role.Ground, new Vector3(0f, ceiling + 3f, length * 0.5f), new Vector3(12f, 6f, length + 0.5f));
+
+            // Stalactites: hex points hanging off the ceiling, never below 18 m over the walkway.
+            for (int s = 0; s < 7; s++)
+            {
+                float x = kit.Range(-26f, 26f);
+                if (skylight && Mathf.Abs(x) < 9f)
+                    continue;
+                float h = Mathf.Abs(x) < 12f ? kit.Range(5f, 12f) : kit.Range(8f, 20f);
+                Vector3 at = new(x, ceiling - h * 0.5f, kit.Range(0f, length));
+                Hex(kit, s % 3 == 0 ? Role.Accent : Role.Ground, at, kit.Range(0.8f, 1.8f), h, Quaternion.Euler(0f, kit.Range(0f, 60f), 0f));
+                Hex(kit, Role.Glow, at - new Vector3(0f, h * 0.5f + 0.5f, 0f), 0.35f, 1.2f, Quaternion.identity);
+            }
+
+            if (skylight)
+                kit.Beam(new Vector3(0f, ceiling - 6f, length * 0.5f), new Vector2(3f, 30f), Quaternion.identity);
+
+            // An octagon portal the walkway runs through, its inner edge lit.
+            {
+                float radius = 13f, centreY = 4f, z = length * 0.5f;
+                for (int k = 0; k < 8; k++)
+                {
+                    float angle = k * Mathf.PI / 4f + Mathf.PI / 8f;
+                    if (Mathf.Sin(angle) < -0.5f)
+                        continue;
+                    Vector3 at = new(Mathf.Cos(angle) * radius, centreY + Mathf.Sin(angle) * radius, z);
+                    Quaternion turn = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg + 90f);
+                    float chord = 2f * radius * Mathf.Sin(Mathf.PI / 8f) + 0.6f;
+                    kit.Box(Role.Ground, at, new Vector3(chord, 2f, 2f), turn);
+                    kit.Box(Role.Glow, at + (new Vector3(0f, centreY, z) - at).normalized * 1.05f, new Vector3(chord * 0.85f, 0.15f, 0.5f), turn);
+                }
+            }
+        }
+
+        /// <summary>
+        /// A station truss the walkway runs through, solar wings out to both sides and habitat
+        /// modules far off, in open space.
+        /// </summary>
+        private static void Orbital(Kit kit, float length, int variant)
+        {
+            // Square truss frames around the walkway, braced to each other along the top.
+            int frames = variant == 2 ? 2 : 4;
+            float top = 17f, halfSpan = 11f;
+            for (int f = 0; f < frames; f++)
+            {
+                float z = length * (f + 0.5f) / frames;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    kit.Box(Role.Accent, new Vector3(side * halfSpan, top * 0.5f - 3f, z), new Vector3(0.9f, top + 6f, 0.9f));
+                    kit.Box(Role.Glow, new Vector3(side * (halfSpan - 0.47f), top * 0.5f, z), new Vector3(0.06f, top - 4f, 0.2f));
+                    // A knee brace into the corner.
+                    kit.Box(Role.Accent, new Vector3(side * (halfSpan - 2f), top - 2f, z), new Vector3(0.45f, 5.6f, 0.45f), Quaternion.Euler(0f, 0f, side * -45f));
+                }
+                kit.Box(Role.Accent, new Vector3(0f, top, z), new Vector3(halfSpan * 2f + 0.9f, 0.9f, 0.9f));
+                kit.Box(Role.Glow, new Vector3(0f, top - 0.47f, z), new Vector3(halfSpan * 2f - 2f, 0.06f, 0.2f));
+            }
+
+            // Longerons along the top corners tie the frames into one truss.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                kit.Box(Role.Ground, new Vector3(side * halfSpan, top, length * 0.5f), new Vector3(0.6f, 0.6f, length));
+                kit.Box(Role.Ground, new Vector3(side * halfSpan, top - 6f, length * 0.5f), new Vector3(0.4f, 0.4f, length));
+                // Zig-zag lacing between the two longerons.
+                for (int l = 0; l < 4; l++)
+                {
+                    float z = length * (l + 0.5f) / 4f;
+                    kit.Box(Role.Ground, new Vector3(side * halfSpan, top - 3f, z), new Vector3(0.25f, 0.25f, 7.6f), Quaternion.Euler(l % 2 == 0 ? 50f : -50f, 0f, 0f));
+                }
+            }
+
+            // Solar wings: a mast out from the truss with panels either side of it.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                if ((variant + (side > 0 ? 1 : 0)) % 2 == 0)
+                {
+                    float z = kit.Range(4f, length - 4f);
+                    float y = kit.Range(12f, 20f);
+                    kit.Box(Role.Ground, new Vector3(side * 30f, y, z), new Vector3(38f, 0.5f, 0.5f));
+                    for (int panel = 0; panel < 4; panel++)
+                    {
+                        float x = side * (16f + panel * 8.5f);
+                        for (int wing = -1; wing <= 1; wing += 2)
+                        {
+                            Vector3 at = new(x, y, z + wing * 4.2f);
+                            Quaternion tilt = Quaternion.Euler(20f, 0f, 0f);
+                            kit.Box(Role.Accent, at, new Vector3(7.6f, 0.15f, 7.4f), tilt);
+                            kit.Box(Role.Glow, at + tilt * new Vector3(0f, 0.09f, 0f), new Vector3(7.6f, 0.02f, 0.08f), tilt);
+                            kit.Box(Role.Glow, at + tilt * new Vector3(0f, 0.09f, 0f), new Vector3(0.08f, 0.02f, 7.4f), tilt);
+                        }
+                    }
+                }
+
+                // A habitat module drifting far out: a long body with rings and a lit band.
+                if (kit.Range(0f, 1f) < 0.7f)
+                {
+                    Vector3 at = new(side * kit.Range(55f, 90f), kit.Range(-10f, 25f), kit.Range(0f, length));
+                    float len = kit.Range(16f, 28f);
+                    Hex(kit, Role.Ground, at, 3.2f, len, Quaternion.Euler(90f, 0f, 0f));
+                    for (int ring = -1; ring <= 1; ring++)
+                        Hex(kit, Role.Accent, at + new Vector3(0f, 0f, ring * len * 0.4f), 4f, 1.2f, Quaternion.Euler(90f, 0f, 0f));
+                    kit.Box(Role.Glow, at + new Vector3(-side * 2.8f, 0f, 0f), new Vector3(0.1f, 0.5f, len * 0.8f));
+                }
+            }
+
+            // A long antenna mast rising from one side of the truss.
+            float mastX = variant % 2 == 0 ? -halfSpan : halfSpan;
+            kit.Box(Role.Ground, new Vector3(mastX, top + 9f, length * 0.3f), new Vector3(0.3f, 18f, 0.3f));
+            kit.Box(Role.Glow, new Vector3(mastX, top + 18.4f, length * 0.3f), new Vector3(0.7f, 0.7f, 0.7f));
+            kit.Beam(new Vector3(mastX, top + 30f, length * 0.3f), new Vector2(0.3f, 24f), Quaternion.identity);
+        }
+
+        /// <summary>
+        /// Floating grass islands with cube trees, block waterfalls pouring off their edges, and
+        /// hedges lining the walkway.
+        /// </summary>
+        private static void Garden(Kit kit, float length, int variant)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                // Hedges along the walkway, trimmed into blocks with gaps.
+                for (int h = 0; h < 5; h++)
+                {
+                    float z = length * (h + 0.5f) / 5f;
+                    if (kit.Range(0f, 1f) < 0.25f)
+                        continue;
+                    kit.Box(Role.Accent, new Vector3(side * 10.6f, 0.6f, z), new Vector3(1.4f, 1.6f, length / 5f - 0.8f));
+                }
+
+                // A couple of trees standing right beside the walkway.
+                for (int t = 0; t < 2; t++)
+                    CubeTree(kit, new Vector3(side * kit.Range(12.5f, 16f), -0.5f, kit.Range(0f, length)), kit.Range(0.8f, 1.2f));
+
+                // Islands: near, high, and far.
+                int islands = 2 + (variant == 1 ? 1 : 0);
+                for (int i = 0; i < islands; i++)
+                {
+                    float k = kit.Range(0.8f, 1.6f);
+                    Vector3 centre = new(side * kit.Range(20f + i * 18f, 34f + i * 24f), kit.Range(-2f, 14f) + i * 4f, kit.Range(0f, length));
+                    Island(kit, centre, k);
+                }
+            }
+
+            if (variant != 1)
+            {
+                float z = length * (variant == 0 ? 0.35f : 0.75f);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    kit.Box(Role.Ground, new Vector3(side * 11.5f, 6f, z), new Vector3(2.4f, 14f, 2.4f));
+                    kit.Box(Role.Glow, new Vector3(side * 10.25f, 6f, z), new Vector3(0.08f, 9f, 0.4f));
+                    kit.Box(Role.Accent, new Vector3(side * 11.5f, 0.2f, z), new Vector3(3.6f, 1.4f, 3.6f));
+                }
+                kit.Box(Role.Ground, new Vector3(0f, 13.6f, z), new Vector3(26f, 1.6f, 2.8f));
+                kit.Box(Role.Accent, new Vector3(0f, 14.8f, z), new Vector3(27f, 0.9f, 3.4f));
+                for (int tuft = -2; tuft <= 2; tuft++)
+                    kit.Box(Role.Accent, new Vector3(tuft * 5.2f + kit.Range(-1f, 1f), 15.6f, z), new Vector3(kit.Range(1.5f, 3f), 0.9f, 2.6f));
+            }
+
+            Clouds(kit, length);
+        }
+
+        private static void Island(Kit kit, Vector3 centre, float k)
+        {
+            float w = 10f * k;
+            kit.Box(Role.Accent, centre, new Vector3(w, 0.8f * k, w * 0.8f));                                  // grass
+            for (int s = 1; s <= 3; s++)                                                                         // earth, narrowing
+                kit.Box(Role.Ground, centre - new Vector3(0f, (0.2f + s * 1.1f) * k, 0f), new Vector3(w * (1f - s * 0.22f), 1.2f * k, w * 0.8f * (1f - s * 0.22f)));
+            for (int t = 0; t < 2; t++)
+                CubeTree(kit, centre + new Vector3(kit.Range(-w, w) * 0.3f, 0.4f * k, kit.Range(-w, w) * 0.25f), k * kit.Range(0.6f, 0.9f));
+
+            // A waterfall of blocks off one edge, thinning as it falls.
+            Vector3 lip = centre + new Vector3(w * 0.5f, 0f, 0f) * (centre.x > 0f ? -1f : 1f);
+            for (int b = 0; b < 7; b++)
+            {
+                float size = (1.1f - b * 0.12f) * k;
+                kit.Box(Role.Glow, lip + new Vector3(kit.Range(-0.3f, 0.3f), -b * 1.4f * k, kit.Range(-0.4f, 0.4f)), new Vector3(size, size * 1.3f, size));
+            }
+        }
+
+        private static void CubeTree(Kit kit, Vector3 basePosition, float k)
+        {
+            float trunk = 3f * k;
+            kit.Box(Role.Ground, basePosition + new Vector3(0f, trunk * 0.5f, 0f), new Vector3(0.6f * k, trunk, 0.6f * k));
+            kit.Box(Role.Accent, basePosition + new Vector3(0f, trunk + 1.2f * k, 0f), new Vector3(3.2f * k, 2.4f * k, 3.2f * k), Quaternion.Euler(0f, kit.Range(0f, 45f), 0f));
+            kit.Box(Role.Accent, basePosition + new Vector3(0.3f * k, trunk + 2.9f * k, 0f), new Vector3(2f * k, 1.6f * k, 2f * k), Quaternion.Euler(0f, kit.Range(0f, 45f), 0f));
+        }
+
+        /// <summary>track.canyon_01 is PB_TrackSegment_Canyon_01.</summary>
+        private static string SegmentName(string key)
+        {
+            string tail = key.Substring("track.".Length);
+            return "PB_TrackSegment_" + char.ToUpperInvariant(tail[0]) + tail.Substring(1);
+        }
+
         /// <summary>Puts every district segment in Pool_Track under its key.</summary>
         private static void RegisterDistrictPools()
         {
             ScriptableObject pool = AssetDatabase.LoadAssetAtPath<ScriptableObject>(DataFolder + "/Pool_Track.asset");
             SerializedObject serialized = new(pool);
             SerializedProperty items = serialized.FindProperty("_items");
-            foreach (District district in new[] { District.Canyon, District.Tunnel, District.SkyBridge })
+            foreach (District district in DistrictsWithSegments)
             foreach (string key in TrackConstants.DistrictPoolKeys(district))
             {
-                string name = "PB_TrackSegment_" + key.Substring("track.".Length).Replace("canyon", "Canyon").Replace("tunnel", "Tunnel").Replace("bridge", "Bridge");
+                string name = SegmentName(key);
                 GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabFolder}/{name}.prefab");
                 SerializedProperty item = null;
                 for (int i = 0; i < items.arraySize; i++)
@@ -613,25 +977,33 @@ namespace Modules.TrackModule.Editor
             if (isNew)
                 themes = ScriptableObject.CreateInstance<CD_TrackThemes>();
 
-            // A colour journey of eight zones, each paired with what it is built of: cool and open
+            // A colour journey of twelve zones, each paired with what it is built of: cool and open
             // first, then warm cliffs, a burning tunnel, a violet bridge, neon night and on.
             themes.Themes.Clear();
             themes.Themes.Add(Theme("Glacier", District.Skyline, C(0.86f, 0.93f, 0.96f), C(0.1f, 0.6f, 0.62f), C(0.25f, 1.8f, 1.9f), C(0.92f, 0.96f, 1f),
-                C(0.52f, 0.76f, 0.92f), C(0.7f, 0.86f, 0.96f), C(0.62f, 0.78f, 0.86f), C(0.35f, 0.48f, 0.58f), C(1f, 0.98f, 0.94f)));
+                C(0.52f, 0.76f, 0.92f), C(0.7f, 0.86f, 0.96f), C(0.62f, 0.78f, 0.86f), C(0.35f, 0.48f, 0.58f), C(1f, 0.98f, 0.94f), C(0.1f, 1.6f, 3.6f)));
+            themes.Themes.Add(Theme("Sky Garden", District.Garden, C(0.92f, 0.84f, 0.78f), C(0.42f, 0.78f, 0.36f), C(0.5f, 2f, 1.7f), C(1f, 0.95f, 0.97f),
+                C(0.68f, 0.82f, 1f), C(0.86f, 0.9f, 1f), C(0.82f, 0.86f, 0.88f), C(0.45f, 0.5f, 0.45f), C(1f, 0.94f, 0.9f), C(0.2f, 1.2f, 3.6f)));
             themes.Themes.Add(Theme("Coral Canyon", District.Canyon, C(0.98f, 0.7f, 0.62f), C(0.78f, 0.2f, 0.42f), C(2.2f, 1.2f, 0.3f), C(1f, 0.82f, 0.75f),
-                C(0.98f, 0.66f, 0.55f), C(1f, 0.76f, 0.65f), C(0.92f, 0.58f, 0.52f), C(0.42f, 0.2f, 0.25f), C(1f, 0.85f, 0.68f)));
+                C(0.98f, 0.66f, 0.55f), C(1f, 0.76f, 0.65f), C(0.92f, 0.58f, 0.52f), C(0.42f, 0.2f, 0.25f), C(1f, 0.85f, 0.68f), C(0.2f, 2.4f, 3.2f)));
             themes.Themes.Add(Theme("Ember Tunnel", District.Tunnel, C(0.24f, 0.18f, 0.2f), C(0.78f, 0.3f, 0.1f), C(3f, 0.95f, 0.15f), C(0.5f, 0.25f, 0.2f),
-                C(0.5f, 0.16f, 0.1f), C(0.75f, 0.38f, 0.25f), C(0.55f, 0.25f, 0.18f), C(0.15f, 0.06f, 0.05f), C(1f, 0.6f, 0.35f)));
+                C(0.5f, 0.16f, 0.1f), C(0.75f, 0.38f, 0.25f), C(0.55f, 0.25f, 0.18f), C(0.15f, 0.06f, 0.05f), C(1f, 0.6f, 0.35f), C(0.3f, 2.6f, 3.6f)));
+            themes.Themes.Add(Theme("Desert Ruins", District.Ruins, C(0.8f, 0.52f, 0.36f), C(0.93f, 0.68f, 0.48f), C(2.8f, 1.3f, 0.3f), C(0.98f, 0.72f, 0.56f),
+                C(0.98f, 0.62f, 0.48f), C(1f, 0.74f, 0.58f), C(0.9f, 0.6f, 0.48f), C(0.38f, 0.22f, 0.18f), C(1f, 0.78f, 0.55f), C(0.2f, 2.2f, 3.6f)));
             themes.Themes.Add(Theme("Violet Bridge", District.SkyBridge, C(0.74f, 0.64f, 0.94f), C(0.32f, 0.2f, 0.68f), C(2.2f, 0.5f, 1.8f), C(0.82f, 0.68f, 0.95f),
-                C(0.42f, 0.28f, 0.66f), C(0.7f, 0.55f, 0.88f), C(0.55f, 0.4f, 0.72f), C(0.2f, 0.12f, 0.32f), C(1f, 0.75f, 0.9f)));
+                C(0.42f, 0.28f, 0.66f), C(0.7f, 0.55f, 0.88f), C(0.55f, 0.4f, 0.72f), C(0.2f, 0.12f, 0.32f), C(1f, 0.75f, 0.9f), C(0.4f, 3.2f, 2.2f)));
+            themes.Themes.Add(Theme("Crystal Cave", District.Cave, C(0.1f, 0.24f, 0.28f), C(0.2f, 1f, 0.95f), C(2.4f, 0.3f, 2f), C(0.15f, 0.3f, 0.34f),
+                C(0.04f, 0.14f, 0.18f), C(0.12f, 0.3f, 0.34f), C(0.3f, 0.4f, 0.48f), C(0.1f, 0.1f, 0.16f), C(0.7f, 0.85f, 1f), C(3.2f, 2.5f, 0.5f)));
             themes.Themes.Add(Theme("Neon Night", District.Skyline, C(0.13f, 0.15f, 0.3f), C(0.1f, 0.4f, 0.85f), C(2.4f, 0.3f, 1.8f), C(0.18f, 0.2f, 0.42f),
-                C(0.03f, 0.04f, 0.13f), C(0.2f, 0.24f, 0.5f), C(0.14f, 0.15f, 0.34f), C(0.04f, 0.04f, 0.1f), C(0.5f, 0.6f, 1f)));
+                C(0.03f, 0.04f, 0.13f), C(0.2f, 0.24f, 0.5f), C(0.14f, 0.15f, 0.34f), C(0.04f, 0.04f, 0.1f), C(0.5f, 0.6f, 1f), C(0.4f, 3.4f, 2.4f)));
             themes.Themes.Add(Theme("Aurora Canyon", District.Canyon, C(0.3f, 0.4f, 0.5f), C(0.08f, 0.62f, 0.46f), C(0.3f, 2.3f, 1.1f), C(0.32f, 0.48f, 0.56f),
-                C(0.06f, 0.22f, 0.3f), C(0.25f, 0.48f, 0.52f), C(0.2f, 0.32f, 0.42f), C(0.05f, 0.1f, 0.12f), C(0.6f, 1f, 0.85f)));
+                C(0.06f, 0.22f, 0.3f), C(0.25f, 0.48f, 0.52f), C(0.2f, 0.32f, 0.42f), C(0.05f, 0.1f, 0.12f), C(0.6f, 1f, 0.85f), C(2.4f, 0.8f, 3.6f)));
             themes.Themes.Add(Theme("Gold Tunnel", District.Tunnel, C(0.96f, 0.82f, 0.56f), C(0.72f, 0.36f, 0.18f), C(2.4f, 1.5f, 0.4f), C(1f, 0.9f, 0.72f),
-                C(0.95f, 0.74f, 0.45f), C(1f, 0.85f, 0.62f), C(0.85f, 0.66f, 0.45f), C(0.4f, 0.26f, 0.15f), C(1f, 0.9f, 0.7f)));
+                C(0.95f, 0.74f, 0.45f), C(1f, 0.85f, 0.62f), C(0.85f, 0.66f, 0.45f), C(0.4f, 0.26f, 0.15f), C(1f, 0.9f, 0.7f), C(0.3f, 1.6f, 3.8f)));
+            themes.Themes.Add(Theme("Orbital", District.Orbital, C(0.08f, 0.1f, 0.18f), C(0.16f, 0.26f, 0.5f), C(0.3f, 1.6f, 2.6f), C(0.1f, 0.14f, 0.3f),
+                C(0.02f, 0.04f, 0.14f), C(0.1f, 0.16f, 0.36f), C(0.3f, 0.36f, 0.55f), C(0.05f, 0.05f, 0.1f), C(0.85f, 0.92f, 1f), C(3.4f, 1.6f, 0.5f)));
             themes.Themes.Add(Theme("Storm Bridge", District.SkyBridge, C(0.5f, 0.56f, 0.64f), C(0.22f, 0.26f, 0.32f), C(2.4f, 1.9f, 0.3f), C(0.55f, 0.6f, 0.68f),
-                C(0.32f, 0.38f, 0.46f), C(0.5f, 0.56f, 0.64f), C(0.4f, 0.44f, 0.5f), C(0.12f, 0.13f, 0.15f), C(0.9f, 0.92f, 1f)));
+                C(0.32f, 0.38f, 0.46f), C(0.5f, 0.56f, 0.64f), C(0.4f, 0.44f, 0.5f), C(0.12f, 0.13f, 0.15f), C(0.9f, 0.92f, 1f), C(0.3f, 2.6f, 3.6f)));
             themes.ThemeLength = 250f;
             themes.BlendShare = 0.3f;
 
@@ -645,8 +1017,9 @@ namespace Modules.TrackModule.Editor
         private static Color C(float r, float g, float b) => new(r, g, b);
 
         private static TrackThemeCVO Theme(string name, District district, Color ground, Color accent, Color glow, Color cloud,
-            Color sky, Color ambientSky, Color ambientEquator, Color ambientGround, Color sun) => new()
+            Color sky, Color ambientSky, Color ambientEquator, Color ambientGround, Color sun, Color glass) => new()
         {
+            Glass = glass,
             Name = name, District = district, Ground = ground, Accent = accent, Glow = glow, Cloud = cloud, Sky = sky,
             AmbientSky = ambientSky, AmbientEquator = ambientEquator, AmbientGround = ambientGround, Sun = sun,
         };

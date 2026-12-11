@@ -23,5 +23,9 @@ namespace Modules.GlassModule.Models
 
         /// <summary>Forgets every pane and hands them back.</summary>
         List<PaneVO> RemoveAll();
+
+        /// <summary>Where the camera last was along the track; back to zero when the glass is all cleared.</summary>
+        float CameraZ { get; }
+        void SetCameraZ(float z);
     }
 }

@@ -1,4 +1,5 @@
 using FlowIoC.BaseModule.Signals;
+using UnityEngine;
 
 namespace Modules.TrackModule.Signals
 {
@@ -19,8 +20,8 @@ namespace Modules.TrackModule.Signals
 
     public class TrackSignalsOutgoing
     {
-        /// <summary>A segment was built: it starts at the first value and is the second long.</summary>
-        public Signal<float, float> SegmentSpawned = new();
+        /// <summary>A segment was built: it starts at the first value, is the second long, and its glass glows in the colour.</summary>
+        public Signal<float, float, Color> SegmentSpawned = new();
 
         /// <summary>Everything before this distance is behind the camera and gone.</summary>
         public Signal<float> SegmentRecycled = new();
@@ -28,7 +29,7 @@ namespace Modules.TrackModule.Signals
         /// <summary>The track was cleared for a new run.</summary>
         public Signal TrackReset = new();
 
-        /// <summary>The camera crossed into a new zone, counted from zero; its theme takes over here.</summary>
-        public Signal<int> ZoneEntered = new();
+        /// <summary>The camera crossed into a new zone, counted from zero and named; its theme takes over here.</summary>
+        public Signal<int, string> ZoneEntered = new();
     }
 }
