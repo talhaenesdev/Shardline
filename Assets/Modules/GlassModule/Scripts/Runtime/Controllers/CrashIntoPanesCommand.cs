@@ -60,6 +60,7 @@ namespace Modules.GlassModule.Controllers
                 {
                     shards.transform.SetPositionAndRotation(pane.Position, pane.Rotation);
                     // The pane bursts forward, past the camera, as if the camera smashed through it.
+                    shards.Tint(pane.Tint);
                     shards.Shatter(pane.Position - Vector3.forward * 0.4f, Vector3.forward * 14f);
                 }
 

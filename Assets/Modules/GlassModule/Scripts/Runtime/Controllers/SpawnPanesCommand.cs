@@ -124,8 +124,11 @@ namespace Modules.GlassModule.Controllers
             PaneVO pane = shape == null
                 ? Place(GlassConstants.PanePoolKey, GlassConstants.ShardsPoolKey, kind, position, yaw, 0, 1, false)
                 : Place(GlassConstants.ShapePoolKey(shape), GlassConstants.ShapeShardsPoolKey(shape), kind, position, yaw, 0, 1, false);
-            pane?.Body.Tint(_glassTint);
-            return pane != null;
+            if (pane == null)
+                return false;
+            pane.Body.Tint(_glassTint);
+            pane.Tint = _glassTint;
+            return true;
         }
 
         /// <summary>

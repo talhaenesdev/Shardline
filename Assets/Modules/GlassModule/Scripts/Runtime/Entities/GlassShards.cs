@@ -49,6 +49,34 @@ namespace Modules.GlassModule.Entities
             }
         }
 
+        private static readonly int BaseColorId     = Shader.PropertyToID("_BaseColor");
+        private static readonly int EdgeColorId     = Shader.PropertyToID("_EdgeColor");
+        private static readonly int ElectricColorId = Shader.PropertyToID("_ElectricColor");
+
+        private Renderer[] _renderers;
+        private MaterialPropertyBlock _block;
+
+        /// <summary>
+        /// Gives the pieces the colour of the pane they came from, so glass does not change colour as
+        /// it breaks. Null clears it: the shards are pooled, and the next pane may be untinted.
+        /// </summary>
+        public void Tint(Color? edge)
+        {
+            _renderers ??= GetComponentsInChildren<MeshRenderer>(true);
+            _block ??= new MaterialPropertyBlock();
+            _block.Clear();
+            if (edge.HasValue)
+            {
+                Color e = edge.Value;
+                float peak = Mathf.Max(e.r, Mathf.Max(e.g, e.b), 0.001f);
+                _block.SetColor(EdgeColorId, e);
+                _block.SetColor(ElectricColorId, e * 1.35f);
+                _block.SetColor(BaseColorId, new Color(e.r / peak * 0.12f, e.g / peak * 0.12f, e.b / peak * 0.12f, 0.34f));
+            }
+            foreach (Renderer r in _renderers)
+                r.SetPropertyBlock(edge.HasValue ? _block : null);
+        }
+
         public void Shatter(Vector3 point, Vector3 velocity)
         {
             // The shockwave is decoration: without it the glass must still break.

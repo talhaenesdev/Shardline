@@ -15,6 +15,8 @@ namespace Modules.GlassModule.Data.ValueObjects
 
         /// <summary>The pool its shards come from, cut to this pane's shape.</summary>
         public string     ShardsPoolKey;
+        /// <summary>The zone colour the plain glass was tinted with, carried to its shards; null keeps the material's own.</summary>
+        public Color?     Tint;
         public bool       IsBroken;
 
         /// <summary>For a power crystal, which power it carries: 1 triple shot, 2 slow motion, 3 shield.</summary>

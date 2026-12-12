@@ -28,6 +28,7 @@ namespace Modules.GlassModule.Controllers
             }
 
             shards.transform.SetPositionAndRotation(pane.Position, pane.Rotation);
+            shards.Tint(pane.Tint);
             shards.Shatter(_hit.Point, _hit.Velocity);
         }
     }

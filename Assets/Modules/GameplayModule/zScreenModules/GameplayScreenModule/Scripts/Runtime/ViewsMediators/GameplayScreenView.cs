@@ -62,6 +62,25 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         };
         private int _shownLives;
         private float _flash;
+        private int _shownBalls = -1;
+        private float _ballsPunch;
+        private float _lowAmmoTime;
+        private float _lifeShake;
+        private int _lostLife = -1;
+        private float _pausePop = 1f;
+        private Color _ballsColor = Color.white;
+        private const int LowAmmo = 5;
+        private const int CriticalAmmo = 2;
+        private static readonly Color WarningColor  = new(1f, 0.72f, 0.25f);
+        private static readonly Color CriticalColor = new(1f, 0.3f, 0.25f);
+
+        private void Awake()
+        {
+            _ballsColor = _ballsLabel.color;
+            foreach (Button button in new[] { _pauseButton, _resumeButton, _restartButton, _quitButton, _audioButton, _qualityButton, _retryButton, _menuButton })
+                if (button != null && button.GetComponent<ButtonPressFeedback>() == null)
+                    button.gameObject.AddComponent<ButtonPressFeedback>();
+        }
         public System.Action ToggleAudio;
         public System.Action CycleGraphicsQuality;
         public System.Action Retry;
@@ -109,6 +128,14 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         {
             _pauseRoot.SetActive(paused);
             _pauseButton.gameObject.SetActive(!paused);
+            if (paused)
+            {
+                _pausePop = 0f;
+                _pauseRoot.transform.localScale = Vector3.one * 0.85f;
+                _resumeButton.GetComponent<ButtonPressFeedback>().PopIn(0.08f);
+                _restartButton.GetComponent<ButtonPressFeedback>().PopIn(0.14f);
+                _quitButton.GetComponent<ButtonPressFeedback>().PopIn(0.2f);
+            }
         }
         public void ShowGraphicsQuality(int level) => _qualityLabel.text = level == 0 ? "BATTERY" : level == 2 ? "ULTRA" : "BALANCED";
 
@@ -131,12 +158,23 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _pauseRoot.SetActive(false);
             _shownLives = _lifeIcons.Length;
             foreach (Image icon in _lifeIcons)
+            {
                 icon.color = Color.white;
+                icon.transform.localRotation = Quaternion.identity;
+                icon.transform.localScale = Vector3.one;
+            }
             _flash = 0f;
             _crashFlash.alpha = 0f;
+            _shownBalls = -1;
+            _ballsPunch = 0f;
+            _lifeShake = 0f;
+            _lostLife = -1;
+            _pausePop = 1f;
+            _ballsLabel.color = _ballsColor;
+            _ballsLabel.transform.localScale = Vector3.one;
+            _pauseButton.GetComponent<ButtonPressFeedback>().PopIn(0.25f);
             ShowPowerUp(0, 0f);
-            if (_checkpointBanner != null)
-                _checkpointBanner.alpha = 0f;
+            ResetBanner();
         }
 
         /// <summary>A banner naming the zone just reached; it pops in and fades out on its own.</summary>
@@ -158,20 +196,50 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
                 return;
 
             _checkpointLabel.text = text;
-            StartCoroutine(FadeCheckpoint());
+            // A second banner restarts the animation rather than fighting the first one.
+            if (_bannerRoutine != null)
+                StopCoroutine(_bannerRoutine);
+            _bannerRoutine = StartCoroutine(FadeCheckpoint());
         }
 
         private System.Collections.IEnumerator FadeCheckpoint()
         {
-            const float duration = 2.2f;
+            // Slams in a little oversized and settles with a bounce, holds, then drifts up and away.
+            const float duration = 2.4f;
+            var rect = (RectTransform)_checkpointBanner.transform;
+            _bannerHome ??= rect.anchoredPosition;
+            Vector2 home = _bannerHome.Value;
             for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
             {
-                float k = t / duration;
-                _checkpointBanner.alpha = k < 0.12f ? k / 0.12f : 1f - Mathf.Clamp01((k - 0.6f) / 0.4f);
-                _checkpointBanner.transform.localScale = Vector3.one * (1f + (1f - Mathf.Clamp01(k / 0.12f)) * 0.3f);
+                float enter = Mathf.Clamp01(t / 0.35f);
+                float leave = Mathf.Clamp01((t - 1.75f) / 0.65f);
+                float settle = EaseOutBack(enter, 2.4f);
+                _checkpointBanner.alpha = Mathf.Clamp01(t / 0.12f) * (1f - leave);
+                _checkpointBanner.transform.localScale = new Vector3(Mathf.Lerp(1.6f, 1f, settle), Mathf.Lerp(0.4f, 1f, settle), 1f);
+                rect.anchoredPosition = home + new Vector2(0f, leave * leave * 140f);
                 yield return null;
             }
+            ResetBanner();
+        }
+
+        /// <summary>A banner cut short - by the run ending, or the screen going back to the pool - must not stay up.</summary>
+        private void ResetBanner()
+        {
+            if (_checkpointBanner == null)
+                return;
             _checkpointBanner.alpha = 0f;
+            _checkpointBanner.transform.localScale = Vector3.one;
+            if (_bannerHome != null)
+                ((RectTransform)_checkpointBanner.transform).anchoredPosition = _bannerHome.Value;
+        }
+
+        private Vector2? _bannerHome;
+        private Coroutine _bannerRoutine;
+
+        private static float EaseOutBack(float t, float overshoot)
+        {
+            float u = t - 1f;
+            return 1f + u * u * ((overshoot + 1f) * u + overshoot);
         }
 
         /// <summary>The power-up in effect, with a bar running down its seconds. A shield shows a full bar.</summary>
@@ -211,11 +279,22 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
                 _lifeIcons[i].color = i < lives ? Color.white : new Color(1f, 1f, 1f, 0.18f);
 
             if (lives < _shownLives)
+            {
                 _flash = 1f;
+                _lifeShake = 1f;
+                _lostLife = Mathf.Clamp(lives, 0, _lifeIcons.Length - 1);
+            }
             _shownLives = lives;
         }
 
-        public void ShowBalls(int balls) => _ballsLabel.text = balls.ToString();
+        /// <summary>The count punches up when it changes - harder on a gain - and pulses red when low.</summary>
+        public void ShowBalls(int balls)
+        {
+            _ballsLabel.text = balls.ToString();
+            if (_shownBalls >= 0 && balls != _shownBalls)
+                _ballsPunch = balls > _shownBalls ? 1f : 0.45f;
+            _shownBalls = balls;
+        }
         public void ShowDistance(float distance) => _distanceLabel.text = $"{Mathf.FloorToInt(distance)} m";
         public void ShowCombo(int combo)
         {
@@ -226,7 +305,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         public void ShowRunResult(RunResultVO result)
         {
             StopAllCoroutines();
-            _distanceResultLabel.text = $"{Mathf.FloorToInt(result.Distance)} m";
+            ResetBanner();
+            _resultDistance = result.Distance;
+            _distanceResultLabel.text = "0 m";
             _bestLabel.text = $"BEST  {Mathf.FloorToInt(result.BestDistance)} m";
             _comboResultLabel.text = $"MAX COMBO  x{result.MaxCombo}";
             _panesLabel.text = $"PANES  {result.PanesBroken}";
@@ -236,6 +317,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _distanceResultLabel.color = result.IsNewBest
                 ? new Color(0.55f, 1f, 1f, 1f)
                 : Color.white;
+            (_newBestBadge != null ? _newBestBadge : _newBestLabel.gameObject).transform.localScale = Vector3.one;
             ApplyResponsiveLayout();
             StartCoroutine(PlayRunOverSequence());
         }
@@ -267,7 +349,30 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
                 yield return null;
             }
             _resultPanel.localScale = finalScale;
+            _retryButton.GetComponent<ButtonPressFeedback>().PopIn(0f);
+            _menuButton.GetComponent<ButtonPressFeedback>().PopIn(0.08f);
+
+            // The distance counts up to the result rather than appearing at once.
+            float target = _resultDistance;
+            const float countLength = 0.7f;
+            for (float t = 0f; t < countLength; t += Time.unscaledDeltaTime)
+            {
+                float k = 1f - Mathf.Pow(1f - t / countLength, 3f);
+                _distanceResultLabel.text = $"{Mathf.FloorToInt(target * k)} m";
+                yield return null;
+            }
+            _distanceResultLabel.text = $"{Mathf.FloorToInt(target)} m";
+
+            // A new best keeps its badge throbbing for as long as the panel is up.
+            GameObject badge = _newBestBadge != null ? _newBestBadge : _newBestLabel.gameObject;
+            for (float t = 0f; badge.activeSelf; t += Time.unscaledDeltaTime)
+            {
+                badge.transform.localScale = Vector3.one * (1f + Mathf.Abs(Mathf.Sin(t * 4f)) * 0.12f);
+                yield return null;
+            }
         }
+
+        private float _resultDistance;
 
         private static IEnumerator FadeLabel(Text label, float from, float to, float duration)
         {
@@ -351,12 +456,46 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
                 _crashFlash.alpha = _flash * 0.55f;
             }
 
+            AnimateBalls();
+            AnimateLives();
+            if (_pausePop < 1f)
+            {
+                _pausePop = Mathf.Min(1f, _pausePop + Time.unscaledDeltaTime / 0.3f);
+                _pauseRoot.transform.localScale = Vector3.one * Mathf.Lerp(0.85f, 1f, EaseOutBack(_pausePop, 1.8f));
+            }
+
             if (_comboPulse <= 0f)
                 return;
 
             _comboPulse = Mathf.Max(0f, _comboPulse - Time.unscaledDeltaTime * 5.5f);
             var bounce = Mathf.Sin(_comboPulse * Mathf.PI) * 0.22f;
             _comboLabel.transform.localScale = Vector3.one * (1f + bounce);
+        }
+
+        private void AnimateBalls()
+        {
+            float dt = Time.unscaledDeltaTime;
+            _ballsPunch = Mathf.Max(0f, _ballsPunch - dt * 4f);
+            bool low = _shownBalls >= 0 && _shownBalls <= LowAmmo;
+            _lowAmmoTime = low ? _lowAmmoTime + dt : 0f;
+            // Amber from five balls left, red and faster from two: the count itself is the warning.
+            bool critical = low && _shownBalls <= CriticalAmmo;
+            float warn = low ? (Mathf.Sin(_lowAmmoTime * (critical ? 18f : 12f)) * 0.5f + 0.5f) : 0f;
+            float punch = Mathf.Sin(_ballsPunch * Mathf.PI) * 0.3f;
+            _ballsLabel.transform.localScale = Vector3.one * (1f + punch + warn * 0.06f);
+            _ballsLabel.color = low
+                ? Color.Lerp(_ballsColor, critical ? CriticalColor : WarningColor, 0.5f + warn * 0.5f)
+                : _ballsColor;
+        }
+
+        private void AnimateLives()
+        {
+            if (_lifeShake <= 0f || _lostLife < 0)
+                return;
+            _lifeShake = Mathf.Max(0f, _lifeShake - Time.unscaledDeltaTime * 2.5f);
+            Transform icon = _lifeIcons[_lostLife].transform;
+            icon.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(_lifeShake * 40f) * 22f * _lifeShake);
+            icon.localScale = Vector3.one * (1f + _lifeShake * 0.5f);
         }
 
         protected override void PlayShowAnimation() => ShowCompleted?.Invoke(this);

@@ -52,6 +52,88 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         public Action NextZoneClicked;
 
         private float _time;
+        private float _intro;
+        private CanvasGroup _bestGroup;
+        private CanvasGroup _startZoneGroup;
+        private Button[] _roundButtons;
+
+        private const float IntroLength = 1.1f;
+        private int _shownStartZone = -1;
+        private float _zoneSlide;
+        private Vector2 _zoneLabelHome;
+
+        private void Awake()
+        {
+            _roundButtons = new[]
+            {
+                _soundButton, _vibrationButton, _cameraButton, _collectionButton,
+                _qualityButton, _leaderboardButton, _achievementsButton,
+                _previousZoneButton, _nextZoneButton,
+            };
+            foreach (Button button in _roundButtons)
+                if (button != null && button.GetComponent<ButtonPressFeedback>() == null)
+                    button.gameObject.AddComponent<ButtonPressFeedback>();
+
+            _bestGroup = GroupOf(BestPlate);
+            if (_startZoneLabel != null)
+                _zoneLabelHome = _startZoneLabel.rectTransform.anchoredPosition;
+            if (_startZone != null)
+                _startZoneGroup = GroupOf(_startZone);
+        }
+
+        private static CanvasGroup GroupOf(GameObject target) =>
+            target.TryGetComponent(out CanvasGroup group) ? group : target.AddComponent<CanvasGroup>();
+
+        /// <summary>
+        /// Every opening plays the menu in: the logo drops from above, Play bounces up from nothing,
+        /// the best distance and the zone picker fade up, then the round buttons pop in one by one.
+        /// The screen is usable throughout - this is the look of it, not a gate.
+        /// </summary>
+        public override void BeforeScreenActivation()
+        {
+            base.BeforeScreenActivation();
+            _intro = 0f;
+            _time = 0f;
+            for (int i = 0; i < _roundButtons.Length; i++)
+                if (_roundButtons[i] != null)
+                    _roundButtons[i].GetComponent<ButtonPressFeedback>().PopIn(0.42f + i * 0.045f);
+            ApplyIntro();
+        }
+
+        private void ApplyIntro()
+        {
+            float logo = EaseOutCubic(Phase(0f, 0.55f));
+            float play = EaseOutBack(Phase(0.15f, 0.5f), 2.2f);
+            float info = EaseOutCubic(Phase(0.3f, 0.45f));
+
+            _logo.anchoredPosition = new Vector2(0f, Mathf.Sin(_time * 0.9f) * 12f + (1f - logo) * 260f);
+            float breathe = 1f + Mathf.Sin(_time * 2.4f) * 0.025f * play;
+            _playButton.transform.localScale = Vector3.one * (play * breathe);
+            _bestGroup.alpha = info;
+            _bestGroup.transform.localScale = Vector3.one * Mathf.Lerp(0.85f, 1f, info);
+            if (_startZoneGroup != null)
+                _startZoneGroup.alpha = info;
+
+            if (_startZoneLabel != null)
+            {
+                _zoneSlide = Mathf.MoveTowards(_zoneSlide, 0f, Time.unscaledDeltaTime * 5f);
+                float slide = _zoneSlide * Mathf.Abs(_zoneSlide);
+                _startZoneLabel.rectTransform.anchoredPosition = _zoneLabelHome + new Vector2(slide * 60f, 0f);
+                var c = _startZoneLabel.color;
+                c.a = 1f - Mathf.Abs(slide);
+                _startZoneLabel.color = c;
+            }
+        }
+
+        private float Phase(float delay, float duration) => Mathf.Clamp01((_intro - delay) / duration);
+
+        private static float EaseOutCubic(float t) => 1f - Mathf.Pow(1f - t, 3f);
+
+        private static float EaseOutBack(float t, float overshoot)
+        {
+            float u = t - 1f;
+            return 1f + u * u * ((overshoot + 1f) * u + overshoot);
+        }
 
         private void OnEnable()
         {
@@ -102,13 +184,25 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
                 return;
 
             _startZone.SetActive(bestZone > 0);
+            // Paging slides the new number in from the side the arrow points to.
+            if (_shownStartZone >= 0 && startZone != _shownStartZone)
+                _zoneSlide = startZone > _shownStartZone ? 1f : -1f;
+            _shownStartZone = startZone;
             _startZoneLabel.text = $"START  ZONE {startZone + 1}";
             _previousZoneButton.interactable = startZone > 0;
             _nextZoneButton.interactable = startZone < bestZone;
         }
 
-        public void ShowBest(float bestDistance) =>
-            _bestLabel.text = bestDistance >= 1f ? $"BEST  {Mathf.FloorToInt(bestDistance)} m" : string.Empty;
+        public void ShowBest(float bestDistance)
+        {
+            bool any = bestDistance >= 1f;
+            _bestLabel.text = any ? $"BEST  {Mathf.FloorToInt(bestDistance)} m" : string.Empty;
+            BestPlate.SetActive(any);
+        }
+
+        /// <summary>The glass plate the best distance sits on, or the label itself where there is none.</summary>
+        private GameObject BestPlate =>
+            _bestLabel.transform.parent != transform ? _bestLabel.transform.parent.gameObject : _bestLabel.gameObject;
 
         public void ShowMuted(bool muted) => _soundIcon.sprite = muted ? _soundOffSprite : _soundOnSprite;
 
@@ -121,9 +215,10 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
         private void Update()
         {
             // The Play button breathes and the logo floats a little: the menu is never quite still.
-            _time += Time.unscaledDeltaTime;
-            _playButton.transform.localScale = Vector3.one * (1f + Mathf.Sin(_time * 2.4f) * 0.025f);
-            _logo.anchoredPosition = new Vector2(0f, Mathf.Sin(_time * 0.9f) * 12f);
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            _time += dt;
+            _intro = Mathf.Min(_intro + dt, IntroLength);
+            ApplyIntro();
         }
 
         protected override void PlayShowAnimation() => ShowCompleted?.Invoke(this);

@@ -35,7 +35,57 @@ namespace Modules.GameplayModule.CollectionScreenModule.ViewsMediators
         private readonly List<BallSkinCVO> _skins = new();
         private readonly List<Action> _skinHandlers = new();
 
+        private float[] _fillTargets;
+        private float   _open;
+
         public Action Close;
+
+        private void Awake()
+        {
+            _fillTargets = new float[_missionFills.Length];
+            AddFeedback(_closeButton);
+            foreach (Button button in _skinButtons) AddFeedback(button);
+            foreach (Button button in _upgradeButtons) AddFeedback(button);
+        }
+
+        private static void AddFeedback(Button button)
+        {
+            if (button != null && button.GetComponent<ButtonPressFeedback>() == null)
+                button.gameObject.AddComponent<ButtonPressFeedback>();
+        }
+
+        /// <summary>
+        /// The popup swells in from slightly small, its cards pop in one after another, and the
+        /// mission bars fill from empty to where they stand.
+        /// </summary>
+        public override void BeforeScreenActivation()
+        {
+            base.BeforeScreenActivation();
+            _open = 0f;
+            transform.localScale = Vector3.one * 0.9f;
+            for (int i = 0; i < _missionFills.Length; i++)
+                _missionFills[i].fillAmount = 0f;
+            float delay = 0.12f;
+            foreach (Button button in _upgradeButtons)
+                if (button != null) { button.GetComponent<ButtonPressFeedback>().PopIn(delay); delay += 0.05f; }
+            foreach (Button button in _skinButtons)
+                if (button != null) { button.GetComponent<ButtonPressFeedback>().PopIn(delay); delay += 0.04f; }
+        }
+
+        private void Update()
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            if (_open < 1f)
+            {
+                _open = Mathf.Min(1f, _open + dt / 0.28f);
+                float u = _open - 1f;
+                transform.localScale = Vector3.one * Mathf.Lerp(0.9f, 1f, 1f + u * u * (2.7f * u + 1.7f));
+            }
+
+            for (int i = 0; i < _missionFills.Length; i++)
+                _missionFills[i].fillAmount = Mathf.MoveTowards(
+                    _missionFills[i].fillAmount, _fillTargets[i], dt * 1.6f);
+        }
         public Action<int> SkinClicked;
         public Action<int> UpgradeClicked;
 
@@ -96,7 +146,7 @@ namespace Modules.GameplayModule.CollectionScreenModule.ViewsMediators
                 MissionRVO mission = record.Missions[i];
                 _missionLabels[i].text = mission.Text;
                 _missionProgress[i].text = mission.IsDone ? $"DONE  +{mission.Reward}" : $"{mission.Progress}/{mission.Target}   +{mission.Reward}";
-                _missionFills[i].fillAmount = mission.Target > 0 ? (float) mission.Progress / mission.Target : 0f;
+                _fillTargets[i] = mission.Target > 0 ? Mathf.Clamp01((float) mission.Progress / mission.Target) : 0f;
                 _missionFills[i].color = mission.IsDone ? DoneColor : BarColor;
             }
 
