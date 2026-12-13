@@ -21,10 +21,10 @@ namespace Modules.GameplayModule.Controllers
                 return;
 
             _runModel.SetCheckpoint(_zone + 1);
-            _runModel.RaiseBestZone(_zone);
+            bool isNew = _runModel.RaiseBestZone(_zone);
             _runModel.AddBalls(RunConstants.BallsPerCheckpoint);
             _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
-            _signals.Outgoing.CheckpointReached.Dispatch(_runModel.Checkpoint, _zoneName);
+            _signals.Outgoing.CheckpointReached.Dispatch(_runModel.Checkpoint, _zoneName, isNew);
             _internalSignals.ZoneMusic.Dispatch(_zone);
         }
     }

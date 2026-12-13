@@ -23,6 +23,8 @@ namespace Modules.GameplayModule.Models
         public int   BallsPerShot => ActivePower == Enums.PowerUp.TripleShot ? Mathf.Max(3, _comboBallsPerShot) : _comboBallsPerShot;
         public float Speed        { get; private set; }
         public float Distance     { get; private set; }
+        public float RunDistance  => Mathf.Max(0f, Distance - _startDistance);
+        private float _startDistance;
         public int Checkpoint { get; private set; }
 
         public void SetCheckpoint(int checkpoint) => Checkpoint = checkpoint;
@@ -57,11 +59,16 @@ namespace Modules.GameplayModule.Models
         public int BestZone  => Progress.BestZone;
         public int StartZone => Mathf.Clamp(Progress.StartZone, 0, Progress.BestZone);
 
-        public void RaiseBestZone(int zone)
+        public bool RaiseBestZone(int zone)
         {
-            if (zone > Progress.BestZone)
-                Progress.BestZone = zone;
+            if (zone <= Progress.BestZone)
+                return false;
+            Progress.BestZone = zone;
+            return true;
         }
+
+        public void ContinueFrom(float distance) =>
+            Progress.StartZone = Mathf.Clamp(Mathf.FloorToInt(distance / Constants.RunConstants.ZoneLength), 0, Progress.BestZone);
 
         public void ShiftStartZone(int step) => Progress.StartZone = Mathf.Clamp(StartZone + step, 0, Progress.BestZone);
 
@@ -77,6 +84,7 @@ namespace Modules.GameplayModule.Models
             CrystalsBroken = 0;
             BossesDefeated = 0;
             Distance     = startDistance;
+            _startDistance = startDistance;
             _lastShotDistance = startDistance;
             Lives        = lives;
             Combo        = 0;
@@ -207,13 +215,14 @@ namespace Modules.GameplayModule.Models
         public void CompleteRun()
         {
             SD_ShardlineProgress progress = Progress;
-            LastRunWasBest = Distance > progress.BestDistance;
+            // The score is what this run covered, wherever on the map it began.
+            LastRunWasBest = RunDistance > progress.BestDistance;
             if (LastRunWasBest)
-                progress.BestDistance = Distance;
+                progress.BestDistance = RunDistance;
             if (MaxCombo > progress.BestCombo)
                 progress.BestCombo = MaxCombo;
             progress.TotalRuns++;
-            progress.TotalDistance += Distance;
+            progress.TotalDistance += RunDistance;
             progress.TotalPanes    += PanesBroken;
             progress.TotalCrystals += CrystalsBroken;
             if (EndedByCrash)

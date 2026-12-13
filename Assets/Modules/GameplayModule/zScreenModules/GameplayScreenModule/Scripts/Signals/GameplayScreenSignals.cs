@@ -33,7 +33,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
         public Signal<int, float> ShowPowerUp = new();
 
         /// <summary>Flash the banner for this checkpoint, counted from 1, under the zone's name.</summary>
-        public Signal<int, string> ShowCheckpoint = new();
+        public Signal<int, string, bool> ShowCheckpoint = new();
 
         /// <summary>Flash the boss-down banner with the balls it paid.</summary>
         public Signal<int> ShowBossDefeated = new();

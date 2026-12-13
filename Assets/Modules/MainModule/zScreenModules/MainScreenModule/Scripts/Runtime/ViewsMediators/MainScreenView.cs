@@ -188,7 +188,11 @@ namespace Modules.MainModule.MainScreenModule.ViewsMediators
             if (_shownStartZone >= 0 && startZone != _shownStartZone)
                 _zoneSlide = startZone > _shownStartZone ? 1f : -1f;
             _shownStartZone = startZone;
-            _startZoneLabel.text = $"START  ZONE {startZone + 1}";
+            // Where the next run picks up, and under it how far the map has been opened.
+            _startZoneLabel.supportRichText = true;
+            _startZoneLabel.text = startZone == bestZone
+                ? $"CONTINUE  ZONE {startZone + 1}"
+                : $"START  ZONE {startZone + 1}\n<size={_startZoneLabel.fontSize * 6 / 10}>FURTHEST  ZONE {bestZone + 1}</size>";
             _previousZoneButton.interactable = startZone > 0;
             _nextZoneButton.interactable = startZone < bestZone;
         }

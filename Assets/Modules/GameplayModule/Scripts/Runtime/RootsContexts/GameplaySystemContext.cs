@@ -77,6 +77,7 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<WaitSecondsCommand>(RunConstants.LastBallGrace)
                 .ToSequence<JudgeOutOfBallsCommand>()
                 .ToSequence<EndRunCommand>()
+                .ToSequence<ContinueFromHereCommand>()
                 .ToSequence<ProgressMissionsCommand>()
                 .ToSequence<PublishGameplayRecordCommand>()
                 .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress)
@@ -115,6 +116,7 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<CrashCommand>()
                 .ToSequence<JudgeLivesGoneCommand>()
                 .ToSequence<EndRunCommand>()
+                .ToSequence<ContinueFromHereCommand>()
                 .ToSequence<ProgressMissionsCommand>()
                 .ToSequence<PublishGameplayRecordCommand>()
                 .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress)
@@ -181,6 +183,7 @@ namespace Modules.GameplayModule.RootsContexts
             CommandBinder.Bind(_signals.Incoming.QuitRun)
                 .ToSequence<ClearPauseCommand>()
                 .ToSequence<QuitRunCommand>()
+                .ToSequence<ContinueFromHereCommand>()
                 .ToSequence<PublishGameplayRecordCommand>()
                 .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress)
                 .ToSequence<SignalDispatchCommand>(_signals.Outgoing.RunQuit);

@@ -22,7 +22,7 @@ namespace Modules.GameplayModule.Controllers
             float start = _runModel.StartZone * RunConstants.ZoneLength;
             _runModel.Begin(balls, RunConstants.BallsPerShot, RunConstants.StartSpeed, lives, start);
             _signals.Outgoing.BallsChanged.Dispatch(_runModel.Balls);
-            _signals.Outgoing.DistanceChanged.Dispatch(0f);
+            _signals.Outgoing.ScoreChanged.Dispatch(0f);
         }
     }
 }

@@ -23,7 +23,7 @@ namespace Modules.GameplayModule.Controllers
 
             int earned = _runModel.PanesBroken / CollectionConstants.PanesPerShard;
             earned += Pay(MissionType.Panes, _runModel.PanesBroken);
-            earned += Pay(MissionType.Distance, Mathf.FloorToInt(_runModel.Distance));
+            earned += Pay(MissionType.Distance, Mathf.FloorToInt(_runModel.RunDistance));
             earned += Pay(MissionType.Combo, _runModel.MaxCombo);
             earned += Pay(MissionType.Crystals, _runModel.CrystalsBroken);
             earned += Pay(MissionType.Bosses, _runModel.BossesDefeated);

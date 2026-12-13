@@ -18,6 +18,9 @@ namespace Modules.GameplayModule.Models
         float Speed        { get; }
         float Distance     { get; }
 
+        /// <summary>How far this run has gone from where it started: the run's score.</summary>
+        float RunDistance  { get; }
+
         /// <summary>The last checkpoint reached this run, shown from 1; 0 before the first.</summary>
         int Checkpoint     { get; }
         void SetCheckpoint(int checkpoint);
@@ -32,7 +35,11 @@ namespace Modules.GameplayModule.Models
         int StartZone { get; }
 
         /// <summary>Remembers <paramref name="zone"/> as reached if it is further than any before.</summary>
-        void RaiseBestZone(int zone);
+        /// <summary>Raises the furthest zone reached; true when this zone was never reached before.</summary>
+        bool RaiseBestZone(int zone);
+
+        /// <summary>The next run picks up at the start of the zone this distance lies in.</summary>
+        void ContinueFrom(float distance);
 
         /// <summary>Moves the start zone by <paramref name="step"/>, kept between the first zone and the best one.</summary>
         void ShiftStartZone(int step);

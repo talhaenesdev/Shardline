@@ -27,7 +27,7 @@ namespace Modules.ConnectorModule.RootsContexts
         {
             _gameplaySignals.Outgoing.RunStarted.Connect(_gameplayScreenSignals.Incoming.OpenGameplayScreen);
             _gameplaySignals.Outgoing.BallsChanged.Connect(_gameplayScreenSignals.Incoming.ShowBalls);
-            _gameplaySignals.Outgoing.DistanceChanged.Connect(_gameplayScreenSignals.Incoming.ShowDistance);
+            _gameplaySignals.Outgoing.ScoreChanged.Connect(_gameplayScreenSignals.Incoming.ShowDistance);
             _gameplaySignals.Outgoing.ComboChanged.Connect(_gameplayScreenSignals.Incoming.ShowCombo);
             _gameplayScreenSignals.Outgoing.ToggleAudio.Connect(_gameplaySignals.Incoming.ToggleAudio);
             _gameplayScreenSignals.Outgoing.CycleGraphicsQuality.Connect(_gameplaySignals.Incoming.CycleGraphicsQuality);
@@ -58,7 +58,7 @@ namespace Modules.ConnectorModule.RootsContexts
         {
             _gameplaySignals.Outgoing.RunStarted.Disconnect();
             _gameplaySignals.Outgoing.BallsChanged.Disconnect();
-            _gameplaySignals.Outgoing.DistanceChanged.Disconnect();
+            _gameplaySignals.Outgoing.ScoreChanged.Disconnect();
             _gameplaySignals.Outgoing.ComboChanged.Disconnect();
             _gameplayScreenSignals.Outgoing.ToggleAudio.Disconnect();
             _gameplayScreenSignals.Outgoing.CycleGraphicsQuality.Disconnect();

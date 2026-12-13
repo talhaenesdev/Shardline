@@ -10,6 +10,11 @@ namespace Modules.GameplayModule.Controllers
         [Inject]       private IRunModel       _runModel { get; set; }
         [InjectSignal] private GameplaySignals _signals  { get; set; }
 
-        public override void Execute() => _signals.Outgoing.DistanceChanged.Dispatch(_runModel.Distance);
+        public override void Execute()
+        {
+            // The world follows the camera's real distance; the HUD shows what this run has covered.
+            _signals.Outgoing.DistanceChanged.Dispatch(_runModel.Distance);
+            _signals.Outgoing.ScoreChanged.Dispatch(_runModel.RunDistance);
+        }
     }
 }

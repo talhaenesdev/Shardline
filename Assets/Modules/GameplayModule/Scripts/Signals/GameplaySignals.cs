@@ -91,6 +91,9 @@ namespace Modules.GameplayModule.Signals
         /// <summary>How far along the run the camera is. Sent every frame of a run.</summary>
         public Signal<float> DistanceChanged = new(hideCommandLog: true);
 
+        /// <summary>How far this run has gone from where it started - the score the HUD shows.</summary>
+        public Signal<float> ScoreChanged = new(hideCommandLog: true);
+
         /// <summary>Consecutive panes broken in the current run.</summary>
         public Signal<int> ComboChanged = new();
 
@@ -101,7 +104,7 @@ namespace Modules.GameplayModule.Signals
         public Signal<int, float> PowerUpChanged = new();
 
         /// <summary>A checkpoint was reached: the zone number shown to the player, from 1, and the zone's name.</summary>
-        public Signal<int, string> CheckpointReached = new();
+        public Signal<int, string, bool> CheckpointReached = new();
 
         /// <summary>The mini boss fell; the value is the balls it paid.</summary>
         public Signal<int> BossDefeated = new();

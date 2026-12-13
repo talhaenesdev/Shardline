@@ -22,7 +22,7 @@ namespace Modules.GameplayModule.Controllers
             _signals.Outgoing.RunEnded.Dispatch();
             _signals.Outgoing.RunResultReady.Dispatch(new RunResultVO
             {
-                Distance = _runModel.Distance,
+                Distance = _runModel.RunDistance,
                 BestDistance = _runModel.BestDistance,
                 MaxCombo = _runModel.MaxCombo,
                 PanesBroken = _runModel.PanesBroken,
