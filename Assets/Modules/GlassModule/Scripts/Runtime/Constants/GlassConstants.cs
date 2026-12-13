@@ -76,6 +76,8 @@ namespace Modules.GlassModule.Constants
         /// <summary>The powers a crystal can carry, numbered as Gameplay reads them.</summary>
         public static readonly int[] Powers = { 1, 2, 3 };
         public static string PowerCrystalPoolKey(int power) => "glass.crystal.power" + power;
+        public const string CrystalShardsPoolKey = "glass.crystal_shards";
+        public static string PowerCrystalShardsPoolKey(int power) => "glass.crystal_shards.power" + power;
 
         /// <summary>Side panes keep clear of the camera's path by at least this much.</summary>
         public const float SideClearance = 2.4f;

@@ -98,7 +98,7 @@ namespace Modules.GlassModule.Controllers
                     Random.Range(-5f, 5f),
                     Random.Range(1.6f, 4.2f),
                     Mathf.Lerp(from, to, Random.Range(0.1f, 0.9f)));
-                Place(GlassConstants.CrystalPoolKey, null, PaneKind.Crystal, position, 0f);
+                Place(GlassConstants.CrystalPoolKey, GlassConstants.CrystalShardsPoolKey, PaneKind.Crystal, position, 0f);
             }
 
             if (from >= GlassConstants.PowerStart && Random.value < GlassConstants.PowerChance)
@@ -108,7 +108,7 @@ namespace Modules.GlassModule.Controllers
                     Random.Range(-3.5f, 3.5f),
                     Random.Range(2f, 3.8f),
                     Mathf.Lerp(from, to, Random.Range(0.2f, 0.8f)));
-                Place(GlassConstants.PowerCrystalPoolKey(power), null, PaneKind.PowerCrystal, position, 0f, power);
+                Place(GlassConstants.PowerCrystalPoolKey(power), GlassConstants.PowerCrystalShardsPoolKey(power), PaneKind.PowerCrystal, position, 0f, power);
             }
         }
 
