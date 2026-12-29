@@ -122,6 +122,8 @@ namespace Modules.GameplayModule.RootsContexts
                 .ToSequence<ILocalSaveService.Commands.Save>(SaveConstants.Progress)
                 .ToSequence<ReportToPlayGamesCommand>();
 
+            CommandBinder.Bind(_signals.Incoming.AwardNearMiss).ToSequence<AwardNearMissCommand>();
+
             CommandBinder.Bind(_signals.Incoming.AwardCrystalBalls)
                 .ToSequence<AwardCrystalBallsCommand>()
                 .ToSequence<PlayHitPauseCommand>();

@@ -40,10 +40,6 @@ namespace Modules.GameplayModule.Models
         /// <summary>Lives a run starts with before upgrades; flying into a blocking pane costs one.</summary>
         public const int MaxLives = 3;
 
-        /// <summary>The run speeds up by this much per metre travelled, up to MaxSpeed.</summary>
-        private const float SpeedPerMetre = 0.008f;
-        private const float MaxSpeed      = 18f;
-
         private float _startSpeed;
 
         /// <summary>
@@ -79,12 +75,12 @@ namespace Modules.GameplayModule.Models
             Balls        = balls;
             _comboBallsPerShot = ballsPerShot;
             ClearPower();
-            Speed        = speed;
             _startSpeed  = speed;
             CrystalsBroken = 0;
             BossesDefeated = 0;
             Distance     = startDistance;
             _startDistance = startDistance;
+            Speed        = SpeedNow();
             _lastShotDistance = startDistance;
             Lives        = lives;
             Combo        = 0;
@@ -201,8 +197,12 @@ namespace Modules.GameplayModule.Models
         public void Advance(float deltaTime)
         {
             Distance += Speed * deltaTime;
-            Speed = Mathf.Min(_startSpeed + Distance * SpeedPerMetre, MaxSpeed);
+            Speed = SpeedNow();
         }
+
+        private float SpeedNow() => _startSpeed
+            + Constants.RunConstants.MapSpeedGain * Mathf.Clamp01(Distance / Constants.RunConstants.MapSpeedMetres)
+            + Constants.RunConstants.RunSpeedGain * Mathf.Clamp01(RunDistance / Constants.RunConstants.RunSpeedMetres);
 
 
         public void RecordCrystal() => CrystalsBroken++;

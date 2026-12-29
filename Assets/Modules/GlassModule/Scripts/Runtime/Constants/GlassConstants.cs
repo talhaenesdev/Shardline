@@ -88,6 +88,9 @@ namespace Modules.GlassModule.Constants
         /// <summary>How far inside a pane's outline the camera must be for it to count as flying into it.</summary>
         public const float CrashInset = 0.12f;
 
+        /// <summary>Glass left standing this close to the camera as it flies by is a near miss.</summary>
+        public const float NearMissReach = 0.6f;
+
         /// <summary>Metal gates: their pools, from where they appear and how often at most, and how they lift.</summary>
         public const string GatePoolKey    = "glass.gate.metal";
         public const string LockPoolKey    = "glass.gate.lock";

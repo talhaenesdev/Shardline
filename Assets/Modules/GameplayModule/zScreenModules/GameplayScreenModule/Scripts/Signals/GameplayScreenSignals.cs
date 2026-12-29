@@ -37,6 +37,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.Signals
 
         /// <summary>Flash the boss-down banner with the balls it paid.</summary>
         public Signal<int> ShowBossDefeated = new();
+
+        /// <summary>Pop CLOSE! with the balls the near miss paid.</summary>
+        public Signal<int> ShowNearMiss = new();
         public Signal<RunResultVO> ShowRunResult = new();
     }
 

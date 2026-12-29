@@ -34,6 +34,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _signals.Incoming.ShowPowerUp.RemoveListener(_view.ShowPowerUp);
             _signals.Incoming.ShowCheckpoint.RemoveListener(_view.ShowCheckpoint);
             _signals.Incoming.ShowBossDefeated.RemoveListener(_view.ShowBossDefeated);
+            _signals.Incoming.ShowNearMiss.RemoveListener(_view.ShowNearMiss);
         }
 
         private void OnToggleAudio()
@@ -94,6 +95,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _signals.Incoming.ShowPowerUp.AddListener(_view.ShowPowerUp);
             _signals.Incoming.ShowCheckpoint.AddListener(_view.ShowCheckpoint);
             _signals.Incoming.ShowBossDefeated.AddListener(_view.ShowBossDefeated);
+            _signals.Incoming.ShowNearMiss.AddListener(_view.ShowNearMiss);
         }
 
         private void OnScreenHidden(IScreenBody screen)
@@ -114,6 +116,10 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _view.Quit -= OnQuit;
             _signals.Incoming.ShowPaused.RemoveListener(_view.ShowPaused);
             _signals.Incoming.ShowLives.RemoveListener(_view.ShowLives);
+            _signals.Incoming.ShowPowerUp.RemoveListener(_view.ShowPowerUp);
+            _signals.Incoming.ShowCheckpoint.RemoveListener(_view.ShowCheckpoint);
+            _signals.Incoming.ShowBossDefeated.RemoveListener(_view.ShowBossDefeated);
+            _signals.Incoming.ShowNearMiss.RemoveListener(_view.ShowNearMiss);
 
             ExitAction action = _exitAction;
             _exitAction = ExitAction.None;

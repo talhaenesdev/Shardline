@@ -7,6 +7,17 @@ namespace Modules.GameplayModule.Constants
         public const int   BallsPerShot  = 1;
         public const float StartSpeed    = 8f;
 
+        /// <summary>
+        /// A run gains speed two ways, each easing to a stop: a little for how deep in the map it
+        /// is, and a little for how long it has lasted. A run that continues in a late zone so
+        /// starts calm and warms up, instead of opening at full speed.
+        /// </summary>
+        public const float MapSpeedGain    = 3f;
+        public const float MapSpeedMetres  = 3000f;
+        public const float RunSpeedGain    = 2f;
+        public const float RunSpeedMetres  = 500f;
+        public const float MaxSpeed        = StartSpeed + MapSpeedGain + RunSpeedGain;
+
         /// <summary>Balls a shattered pane gives back: a hit pays for its throw, a miss costs one.</summary>
         public const int BallsPerPane = 1;
 
@@ -29,6 +40,9 @@ namespace Modules.GameplayModule.Constants
         /// </summary>
         public const float ZoneLength = 250f;
 
+        /// <summary>Balls paid for slipping past standing glass by a hair.</summary>
+        public const int BallsPerNearMiss = 1;
+
         /// <summary>Balls paid for breaking a mini boss.</summary>
         public const int BallsPerBoss = 25;
 
@@ -39,7 +53,7 @@ namespace Modules.GameplayModule.Constants
 
         /// <summary>The speeds between which the music's pulse layer swells from quiet to full.</summary>
         public const float MusicSlowSpeed = 8f;
-        public const float MusicFastSpeed = 18f;
+        public const float MusicFastSpeed = MaxSpeed;
 
         public const float TripleShotSeconds = 8f;
         public const float SlowMotionSeconds = 6f;

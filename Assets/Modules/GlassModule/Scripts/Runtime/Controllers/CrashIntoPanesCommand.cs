@@ -15,7 +15,7 @@ namespace Modules.GlassModule.Controllers
     /// <summary>
     /// Every frame: glass the camera has reached is passed. An unbroken blocking pane it reaches
     /// shatters against the camera and is announced as a crash; side panes and crystals are just
-    /// left behind.
+    /// left behind. Slipping past standing glass by a hair, with no crash beside it, is a near miss.
     /// </summary>
     internal class CrashIntoPanesCommand : Command
     {
@@ -28,6 +28,7 @@ namespace Modules.GlassModule.Controllers
         {
             // Collected first and broken after: breaking changes the records being walked.
             List<PaneVO> crashed = null;
+            bool burned = false, near = false;
             foreach (PaneVO pane in _glassModel.Panes)
             {
                 if (pane.IsPassed || pane.Position.z > _cameraZ + GlassConstants.CrashDistance)
@@ -38,20 +39,36 @@ namespace Modules.GlassModule.Controllers
                 {
                     // A lit beam burns: a crash, but the gate stays where it is.
                     if (pane.IsLit)
+                    {
+                        burned = true;
                         _signals.Outgoing.PaneCrashed.Dispatch();
+                    }
+                    else
+                    {
+                        near = true;
+                    }
                     continue;
                 }
 
                 // Only glass actually in the way counts: the camera can fly through a ring's hole or past
                 // the edge of a pane that slid aside.
                 Vector3 camera = new(0f, GlassConstants.CameraHeight, pane.Position.z);
-                if (pane.Kind == PaneKind.Blocking && !pane.IsBroken && pane.Body != null &&
-                    pane.Body.Covers(camera, GlassConstants.CrashInset))
+                if (pane.Kind != PaneKind.Blocking || pane.IsBroken || pane.Body == null)
+                    continue;
+
+                if (pane.Body.Covers(camera, GlassConstants.CrashInset))
                     (crashed ??= new List<PaneVO>()).Add(pane);
+                else if (pane.Body.IsWithin(camera, GlassConstants.NearMissReach))
+                    near = true;
             }
 
             if (crashed == null)
+            {
+                // Once a frame at most: the blades of one fan go by together and are one near miss.
+                if (near && !burned)
+                    _signals.Outgoing.NearMissed.Dispatch();
                 return;
+            }
 
             foreach (PaneVO pane in crashed)
             {

@@ -41,6 +41,9 @@ namespace Modules.GlassModule.Signals
         /// <summary>The camera flew into an unbroken blocking pane.</summary>
         public Signal PaneCrashed = new();
 
+        /// <summary>The camera slipped past unbroken glass by a hair, or through a laser gate while it was dark.</summary>
+        public Signal NearMissed = new();
+
         /// <summary>A ball hit a metal gate and bounced off.</summary>
         public Signal MetalClanged = new();
 

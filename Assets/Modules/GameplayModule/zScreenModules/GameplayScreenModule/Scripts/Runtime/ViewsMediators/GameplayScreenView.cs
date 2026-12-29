@@ -14,6 +14,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Text _ballsLabel;
         [SerializeField] private Text _distanceLabel;
         [SerializeField] private Text _comboLabel;
+        [SerializeField] private Text _nearMissLabel;
         [SerializeField] private Button _audioButton;
         [SerializeField] private Button _qualityButton;
         [SerializeField] private Text _qualityLabel;
@@ -53,6 +54,9 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         [SerializeField] private Button _menuButton;
 
         private float _comboPulse;
+        private float _nearMissAge = NearMissLength;
+        private Vector2 _nearMissHome;
+        private const float NearMissLength = 0.8f;
         private float _powerSeconds;
         private float _powerLeft;
         private static readonly string[] PowerNames = { "", "TRIPLE SHOT", "SLOW MOTION", "SHIELD" };
@@ -77,6 +81,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
         private void Awake()
         {
             _ballsColor = _ballsLabel.color;
+            _nearMissHome = _nearMissLabel.rectTransform.anchoredPosition;
             foreach (Button button in new[] { _pauseButton, _resumeButton, _restartButton, _quitButton, _audioButton, _qualityButton, _retryButton, _menuButton })
                 if (button != null && button.GetComponent<ButtonPressFeedback>() == null)
                     button.gameObject.AddComponent<ButtonPressFeedback>();
@@ -175,6 +180,8 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _pauseButton.GetComponent<ButtonPressFeedback>().PopIn(0.25f);
             ShowPowerUp(0, 0f);
             ResetBanner();
+            _nearMissAge = NearMissLength;
+            AnimateNearMiss();
         }
 
         /// <summary>A banner naming the zone just reached; it pops in and fades out on its own.</summary>
@@ -304,6 +311,25 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             _comboPulse = combo > 1 ? 1f : 0f;
         }
 
+        /// <summary>CLOSE! snaps in, hangs for a moment, then rises and fades. Another one starts it over.</summary>
+        public void ShowNearMiss(int balls)
+        {
+            _nearMissLabel.text = $"CLOSE!  +{balls}";
+            _nearMissAge = 0f;
+            AnimateNearMiss();
+        }
+
+        private void AnimateNearMiss()
+        {
+            float enter = Mathf.Clamp01(_nearMissAge / 0.18f);
+            float leave = Mathf.Clamp01((_nearMissAge - 0.45f) / (NearMissLength - 0.45f));
+            _nearMissLabel.transform.localScale = Vector3.one * Mathf.Lerp(0.5f, 1f, EaseOutBack(enter, 2.6f));
+            _nearMissLabel.rectTransform.anchoredPosition = _nearMissHome + new Vector2(0f, leave * 70f);
+            Color color = _nearMissLabel.color;
+            color.a = 1f - leave;
+            _nearMissLabel.color = color;
+        }
+
         public void ShowRunResult(RunResultVO result)
         {
             StopAllCoroutines();
@@ -398,6 +424,7 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
             (counter != null && counter != transform ? counter.gameObject : _ballsLabel.gameObject).SetActive(visible);
             _distanceLabel.gameObject.SetActive(visible);
             _comboLabel.gameObject.SetActive(visible);
+            _nearMissLabel.gameObject.SetActive(visible);
             if (!visible && _powerRoot != null)
                 _powerRoot.SetActive(false);
             // Sound and quality live on the pause panel; during play only the pause button shows.
@@ -460,6 +487,11 @@ namespace Modules.GameplayModule.GameplayScreenModule.ViewsMediators
 
             AnimateBalls();
             AnimateLives();
+            if (_nearMissAge < NearMissLength)
+            {
+                _nearMissAge += Time.unscaledDeltaTime;
+                AnimateNearMiss();
+            }
             if (_pausePop < 1f)
             {
                 _pausePop = Mathf.Min(1f, _pausePop + Time.unscaledDeltaTime / 0.3f);

@@ -61,6 +61,9 @@ namespace Modules.GameplayModule.Signals
         /// <summary>The camera flew into an unbroken pane in its path.</summary>
         public Signal Crash = new();
 
+        /// <summary>The camera slipped past standing glass by a hair: the run pays for the nerve.</summary>
+        public Signal AwardNearMiss = new();
+
         /// <summary>A crystal broke: the run pays extra balls for it.</summary>
         public Signal AwardCrystalBalls = new();
 
@@ -108,6 +111,9 @@ namespace Modules.GameplayModule.Signals
 
         /// <summary>The mini boss fell; the value is the balls it paid.</summary>
         public Signal<int> BossDefeated = new();
+
+        /// <summary>A near miss was paid; the value is the balls it paid.</summary>
+        public Signal<int> NearMissed = new();
 
         /// <summary>Shards, missions or skins changed; the published record holds the new values.</summary>
         public Signal<RD_GameplayRecord> CollectionChanged = new();

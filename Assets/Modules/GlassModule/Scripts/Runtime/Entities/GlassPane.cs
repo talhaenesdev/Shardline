@@ -119,6 +119,28 @@ namespace Modules.GlassModule.Entities
             return true;
         }
 
+        /// <summary>Whether any of the glass comes within <paramref name="reach"/> of this world point.</summary>
+        public bool IsWithin(Vector3 worldPoint, float reach)
+        {
+            if (_outlineCounts == null || _outlineCounts.Length == 0)
+                return true;
+
+            Vector3 local = transform.InverseTransformPoint(worldPoint);
+            var point = new Vector2(local.x, local.y);
+            if (InsideAny(point))
+                return true;
+
+            // Two rings of samples, so a thin rim lying between the point and the reach is not stepped over.
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = i * Mathf.PI * 0.125f;
+                Vector2 step = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * reach;
+                if (InsideAny(point + step) || InsideAny(point + step * 0.5f))
+                    return true;
+            }
+            return false;
+        }
+
         private bool InsideAny(Vector2 point)
         {
             int start = 0;
